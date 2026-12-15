@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#6366f1" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Mi Clóset" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>Mi Clóset · PWA v0.4</title>
+  <title>Mi Clóset · PWA v0.5</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -22,7 +22,6 @@
       --border: #2c313d;
       --ok: #10b981;
       --err: #ef4444;
-      --warn: #f59e0b;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -37,26 +36,30 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      gap: 10px;
       margin-bottom: 12px;
     }
-    h1 { font-size: 1.4rem; margin: 0; }
-    p.sub { color: var(--muted); font-size: 0.88rem; margin: 2px 0 0; }
+    .brand-title { min-width: 0; }
+    h1 { font-size: 1.32rem; margin: 0; white-space: nowrap; }
+    p.sub { color: var(--muted); font-size: 0.82rem; margin: 2px 0 0; }
+
+    /* Selector compacto para que "Natalia" nunca tire el bloque a otra fila */
     .profile-switch {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       background: var(--card);
       border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 12px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      flex-shrink: 0;
     }
-    .profile-switch label { margin: 0; font-size: 0.78rem; color: var(--muted); }
+    .profile-switch label { margin: 0; font-size: 0.72rem; color: var(--muted); }
     .profile-switch select {
       width: auto;
-      padding: 6px 10px;
-      font-size: 0.88rem;
+      min-width: 82px;
+      padding: 5px 8px;
+      font-size: 0.82rem;
       border-radius: 8px;
     }
 
@@ -77,31 +80,41 @@
       margin-bottom: 6px;
     }
     .install-steps {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: #e5e7eb;
       line-height: 1.45;
     }
 
+    /* Pestañas compactas para que "(0)" nunca baje de línea */
     .tabs {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 16px;
     }
     .tab {
       flex: 1;
-      padding: 10px;
+      padding: 9px 6px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--muted);
       font-weight: 600;
+      font-size: 0.78rem;
       cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tab span {
+      font-size: 0.72rem;
+      opacity: 0.9;
     }
     .tab.active {
       background: var(--accent);
       color: #fff;
       border-color: var(--accent);
     }
+
     .panel { display: none; }
     .panel.active { display: block; }
     .card {
@@ -134,7 +147,7 @@
       border: 1px solid var(--border);
       background: var(--card-2);
       color: var(--text);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
     button.primary {
       background: var(--accent);
@@ -147,7 +160,7 @@
     button.ghost {
       background: var(--card-2);
       cursor: pointer;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       padding: 7px 10px;
       width: auto;
     }
@@ -212,9 +225,7 @@
       color: #c7d2fe;
       margin-left: 4px;
     }
-    .category-section {
-      margin-bottom: 18px;
-    }
+    .category-section { margin-bottom: 18px; }
     .category-title {
       display: flex;
       justify-content: space-between;
@@ -239,10 +250,29 @@
     .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .empty { color: var(--muted); font-size: 0.9rem; text-align: center; padding: 18px; }
     .note-hint { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+
+    .daily-alert-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+
+    .easter-egg {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(156, 163, 175, 0.2);
+      text-align: center;
+      font-size: 0.75rem;
+      color: rgba(156, 163, 175, 0.45);
+      user-select: none;
+    }
   </style>
 </head>
 <body>
-  <!-- Banner de instalación solo visible en navegador web (no en PWA instalada) -->
   <div id="install-banner" class="install-banner">
     <div class="install-header">
       <strong>📲 Instala Mi Clóset en tu celular</strong>
@@ -252,12 +282,12 @@
   </div>
 
   <div class="topbar">
-    <div>
+    <div class="brand-title">
       <h1>👗 Mi Clóset</h1>
-      <p class="sub" id="profile-sub">Perfil activo: Diego · PWA v0.4</p>
+      <p class="sub" id="profile-sub">Perfil: Diego · PWA v0.5</p>
     </div>
     <div class="profile-switch">
-      <label for="profile-select">Perfil:</label>
+      <label for="profile-select">Perfil</label>
       <select id="profile-select">
         <option value="diego">Diego</option>
         <option value="natalia">Natalia</option>
@@ -266,12 +296,12 @@
   </div>
 
   <div class="tabs">
-    <button class="tab active" data-tab="outfit">Generar outfit</button>
-    <button class="tab" data-tab="closet">Mi clóset (<span id="count">0</span>)</button>
-    <button class="tab" data-tab="saved">Guardados (<span id="saved-count">0</span>)</button>
+    <button class="tab active" data-tab="outfit">Outfit</button>
+    <button class="tab" data-tab="closet">Clóset <span>(<span id="count">0</span>)</span></button>
+    <button class="tab" data-tab="saved">Guardados <span>(<span id="saved-count">0</span>)</span></button>
   </div>
 
-  <!-- TAB 1: OUTFIT -->
+  <!-- TAB 1: OUTFIT + NOTIFICACIÓN DIARIA -->
   <section id="outfit" class="panel active">
     <div class="card">
       <div class="row">
@@ -295,6 +325,25 @@
       <div class="actions" id="outfit-actions" style="display:none;">
         <button class="ghost" id="save-outfit-btn">💾 Guardar outfit</button>
       </div>
+    </div>
+
+    <div class="card">
+      <strong>⏰ Notificación diaria (mensaje + outfit)</strong>
+      <p class="note-hint">Configura tu hora diaria (ej. 08:00 o 16:00 para probar hoy). Requiere permiso de notificaciones y funciona mejor con la app/pestaña activa; sin servidor externo, el navegador no garantiza alertas programadas cuando el teléfono está dormido.</p>
+
+      <div class="row" style="margin-top:10px;">
+        <div>
+          <label for="notif-time">Hora de envío</label>
+          <input id="notif-time" type="time" value="16:00" />
+        </div>
+        <div style="display:flex; align-items:flex-end; gap:8px;">
+          <button class="ghost" id="enable-notif-btn" type="button">🔔 Activar y programar</button>
+          <button class="ghost" id="test-notif-btn" type="button">⚡ Probar ahora</button>
+        </div>
+      </div>
+
+      <div id="notif-status" class="note-hint"></div>
+      <div id="daily-preview" class="daily-alert-box" style="display:none;"></div>
     </div>
   </section>
 
@@ -339,10 +388,9 @@
       <div id="status-msg" class="status-msg"></div>
     </form>
 
-    <!-- Respaldo rápido para pruebas sin volver a tomar fotos -->
     <div class="card">
       <strong>💾 Respaldo rápido para pruebas (JSON)</strong>
-      <p class="note-hint">Exporta todas las prendas y outfits del perfil actual a un archivo para no volver a tomar fotos en pruebas, o impórtalo cuando quieras.</p>
+      <p class="note-hint">Exporta todas las prendas y outfits del perfil actual a un archivo para no volver a tomar fotos en pruebas.</p>
       <div class="actions">
         <button class="ghost" id="export-btn" type="button">⬇️ Exportar JSON</button>
         <label class="ghost" style="margin:0; display:inline-flex; align-items:center; gap:6px;">
@@ -352,7 +400,6 @@
       </div>
     </div>
 
-    <!-- Filtros -->
     <div class="card">
       <div class="row-3" style="margin-bottom:0;">
         <div>
@@ -381,7 +428,6 @@
       </div>
     </div>
 
-    <!-- Lista dividida por categoría -->
     <div id="closet-grouped"></div>
   </section>
 
@@ -390,21 +436,33 @@
     <div id="saved-list"></div>
   </section>
 
+  <footer class="easter-egg" id="easter-egg">Para Natalia — Con amor ✨</footer>
+
   <script>
     const CATEGORIES = ["Top", "Bottom", "Calzado", "Calcetines", "Gorras", "Accesorios", "Extra"];
-    const PROFILE_KEY = "vibe_closet_active_profile_v4";
+    const PROFILE_KEY = "vibe_closet_active_profile_v5";
+    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v5";
+    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v5";
+
+    const MOTIVATIONAL_QUOTES = [
+      "Hoy es un gran día para empezar con buena actitud y romperla en lo que hagas.",
+      "Pequeños pasos constantes construyen grandes resultados. ¡A darle con todo!",
+      "Tu estilo suma confianza, pero tu actitud marca la diferencia hoy.",
+      "Respira, enfócate en lo importante y haz que este día cuente.",
+      "Cada día es una nueva oportunidad para avanzar un poco más."
+    ];
 
     let activeProfile = localStorage.getItem(PROFILE_KEY) || "diego";
     let items = [];
     let savedOutfits = [];
     let currentOutfit = {};
     let pinnedCategories = new Set();
-    let deferredInstallPrompt = null;
+    let notifTimerId = null;
 
     function getStorageKeys(profile) {
       return {
-        itemsKey: `vibe_closet_${profile}_items_v4`,
-        savedKey: `vibe_closet_${profile}_saved_v4`
+        itemsKey: `vibe_closet_${profile}_items_v5`,
+        savedKey: `vibe_closet_${profile}_saved_v5`
       };
     }
 
@@ -433,7 +491,11 @@
       pinnedCategories.clear();
       document.getElementById("profile-select").value = activeProfile;
       const label = activeProfile === "natalia" ? "Natalia" : "Diego";
-      document.getElementById("profile-sub").textContent = `Perfil activo: ${label} · PWA v0.4`;
+      document.getElementById("profile-sub").textContent = `Perfil: ${label} · PWA v0.5`;
+      document.getElementById("easter-egg").textContent =
+        activeProfile === "natalia"
+          ? "Para Natalia — Con amor ❤️"
+          : "Para Natalia — Con amor ✨";
     }
 
     function saveState() {
@@ -442,7 +504,6 @@
       localStorage.setItem(savedKey, JSON.stringify(savedOutfits));
     }
 
-    // Detectar si está en navegador web y NO en app instalada
     function isStandaloneApp() {
       return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
     }
@@ -463,14 +524,7 @@
       } else {
         instructions.innerHTML = "Toca el menú del navegador (<strong>⋮</strong>) y elige <strong>Instalar app</strong> o <strong>Agregar a pantalla de inicio</strong>.";
       }
-
       banner.classList.add("show");
-
-      window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        banner.classList.add("show");
-      });
 
       dismissBtn.addEventListener("click", () => {
         banner.classList.remove("show");
@@ -549,15 +603,7 @@
           photo = await compressImage(fileInput.files[0], 800, 0.72);
         }
 
-        const newItem = {
-          id: createId(),
-          name,
-          category,
-          brand,
-          color,
-          photo
-        };
-
+        const newItem = { id: createId(), name, category, brand, color, photo };
         items.unshift(newItem);
 
         try {
@@ -588,7 +634,6 @@
       renderAll();
     }
 
-    // Regla: si el bottom es largo (pantalón, jeans, jogger, etc.), no se muestran calcetines
     function isLongBottom(bottomItem) {
       if (!bottomItem) return false;
       const text = `${bottomItem.name} ${bottomItem.color}`.toLowerCase();
@@ -633,19 +678,17 @@
       const socksNote = document.getElementById("socks-note");
 
       if (!items.length) {
-        container.innerHTML = `<div class="empty">Agrega prendas en <b>Mi clóset</b> para generar outfits.</div>`;
+        container.innerHTML = `<div class="empty">Agrega prendas en <b>Clóset</b> para generar outfits.</div>`;
         actions.style.display = "none";
         socksNote.textContent = "";
         return;
       }
 
       const hideSocks = isLongBottom(currentOutfit["Bottom"]);
-      const visibleCats = hideSocks
-        ? CATEGORIES.filter(c => c !== "Calcetines")
-        : CATEGORIES;
+      const visibleCats = hideSocks ? CATEGORIES.filter(c => c !== "Calcetines") : CATEGORIES;
 
       socksNote.textContent = hideSocks
-        ? "👖 Bottom largo detectado: se omiten calcetines en la sugerencia porque no se notarían."
+        ? "👖 Bottom largo detectado: se omiten calcetines en la sugerencia."
         : "🧦 Calcetines habilitados según tu bottom actual.";
 
       container.innerHTML = visibleCats.map(cat => {
@@ -698,16 +741,104 @@
       }
     });
 
+    function buildDailyMessage() {
+      if (!Object.keys(currentOutfit).length && items.length) {
+        generateOutfit();
+      }
+      const quote = MOTIVATIONAL_QUOTES[Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length)];
+      const piecesText = Object.entries(currentOutfit)
+        .filter(([, v]) => Boolean(v))
+        .map(([cat, v]) => `${cat}: ${v.name}`)
+        .join(" · ");
+
+      return {
+        title: `✨ Tu outfit y boost del día (${activeProfile === "natalia" ? "Natalia" : "Diego"})`,
+        quote,
+        outfitSummary: piecesText || "Aún no tienes prendas suficientes para armar un outfit."
+      };
+    }
+
+    async function triggerDailyNotification(isManualTest = false) {
+      const msg = buildDailyMessage();
+      const preview = document.getElementById("daily-preview");
+      preview.style.display = "block";
+      preview.innerHTML = `
+        <strong>${msg.title}</strong><br/>
+        <em>"${msg.quote}"</em><br/>
+        <span style="color:#d1d5db;"><strong>Outfit sugerido:</strong> ${msg.outfitSummary}</span>
+      `;
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+            const reg = await navigator.serviceWorker.ready;
+            await reg.showNotification(msg.title, {
+              body: `${msg.quote}\nOutfit: ${msg.outfitSummary}`,
+              icon: "./icon-192.png",
+              badge: "./icon-192.png"
+            });
+            return;
+          }
+          new Notification(msg.title, {
+            body: `${msg.quote} | Outfit: ${msg.outfitSummary}`,
+            icon: "./icon-192.png"
+          });
+        } catch {
+          if (isManualTest) {
+            alert(`${msg.title}\n\n${msg.quote}\n\nOutfit: ${msg.outfitSummary}`);
+          }
+        }
+      } else if (isManualTest) {
+        alert(`${msg.title}\n\n${msg.quote}\n\nOutfit: ${msg.outfitSummary}`);
+      }
+    }
+
+    function scheduleDailyCheck() {
+      if (notifTimerId) clearInterval(notifTimerId);
+      const timeVal = document.getElementById("notif-time").value || "08:00";
+      localStorage.setItem(NOTIF_TIME_KEY, timeVal);
+
+      const perm = "Notification" in window ? Notification.permission : "unsupported";
+      document.getElementById("notif-status").textContent =
+        `Hora configurada: ${timeVal} · Permiso del navegador: ${perm}`;
+
+      notifTimerId = setInterval(() => {
+        const targetTime = localStorage.getItem(NOTIF_TIME_KEY) || "08:00";
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        const currentHHMM = `${hh}:${mm}`;
+        const todayKey = `${now.toISOString().slice(0, 10)}_${targetTime}`;
+        const lastSent = localStorage.getItem(NOTIF_LAST_SENT_KEY);
+
+        if (currentHHMM === targetTime && lastSent !== todayKey) {
+          localStorage.setItem(NOTIF_LAST_SENT_KEY, todayKey);
+          triggerDailyNotification(false);
+        }
+      }, 15000);
+    }
+
+    document.getElementById("enable-notif-btn").addEventListener("click", async () => {
+      if ("Notification" in window && Notification.permission === "default") {
+        await Notification.requestPermission();
+      }
+      scheduleDailyCheck();
+      alert("Horario guardado ✅ Si cambias la hora (por ejemplo a las 16:00), déjala lista para la prueba.");
+    });
+
+    document.getElementById("test-notif-btn").addEventListener("click", async () => {
+      if ("Notification" in window && Notification.permission === "default") {
+        await Notification.requestPermission();
+      }
+      triggerDailyNotification(true);
+    });
+
     function populateBrandFilter() {
       const select = document.getElementById("filter-brand");
       const currentVal = select.value;
       const brands = [...new Set(items.map(i => (i.brand || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
       select.innerHTML = `<option value="ALL">Todas las marcas</option>` + brands.map(b => `<option value="${b}">${b}</option>`).join("");
-      if ([...select.options].some(o => o.value === currentVal)) {
-        select.value = currentVal;
-      } else {
-        select.value = "ALL";
-      }
+      select.value = [...select.options].some(o => o.value === currentVal) ? currentVal : "ALL";
     }
 
     function renderCloset() {
@@ -735,11 +866,9 @@
       }
 
       const categoriesToShow = catFilter === "ALL" ? CATEGORIES : [catFilter];
-
       groupedContainer.innerHTML = categoriesToShow.map(cat => {
         const catItems = filtered.filter(i => i.category === cat);
         if (!catItems.length) return "";
-
         return `
           <div class="category-section">
             <div class="category-title">
@@ -789,11 +918,10 @@
       `).join("");
     }
 
-    // Exportar / Importar JSON para pruebas rápidas
     document.getElementById("export-btn").addEventListener("click", () => {
       const payload = {
         app: "mi-closet-pwa",
-        version: "0.4",
+        version: "0.5",
         profile: activeProfile,
         exportedAt: new Date().toISOString(),
         items,
@@ -812,18 +940,15 @@
     document.getElementById("import-file").addEventListener("change", async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-
       try {
         const text = await file.text();
         const data = JSON.parse(text);
-        if (!Array.isArray(data.items)) {
-          throw new Error("El archivo JSON no tiene una estructura válida de prendas.");
-        }
+        if (!Array.isArray(data.items)) throw new Error("Archivo JSON inválido.");
         items = data.items;
         savedOutfits = Array.isArray(data.savedOutfits) ? data.savedOutfits : [];
         saveState();
         renderAll();
-        setStatus(`Se importaron ${items.length} prendas correctamente ✅`, "ok");
+        setStatus(`Se importaron ${items.length} prendas ✅`, "ok");
       } catch (err) {
         setStatus(err.message || "Error al importar JSON.", "err");
       } finally {
@@ -843,9 +968,13 @@
       });
     }
 
+    const savedTime = localStorage.getItem(NOTIF_TIME_KEY);
+    if (savedTime) document.getElementById("notif-time").value = savedTime;
+
     setupInstallBanner();
     loadProfileData();
     renderAll();
+    scheduleDailyCheck();
   </script>
 </body>
 </html>
