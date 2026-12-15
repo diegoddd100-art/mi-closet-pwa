@@ -1,4 +1,4 @@
-const CACHE_NAME = "mi-closet-pwa-v6";
+const CACHE_NAME = "mi-closet-pwa-v7";
 const ASSETS = [
   "./",
   "./index.html",
