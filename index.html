@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Mi Clóset" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>Mi Clóset · PWA v0.5</title>
+  <title>Mi Clóset · PWA v0.6 (Supabase)</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -42,8 +42,6 @@
     .brand-title { min-width: 0; }
     h1 { font-size: 1.32rem; margin: 0; white-space: nowrap; }
     p.sub { color: var(--muted); font-size: 0.82rem; margin: 2px 0 0; }
-
-    /* Selector compacto para que "Natalia" nunca tire el bloque a otra fila */
     .profile-switch {
       display: flex;
       align-items: center;
@@ -62,7 +60,6 @@
       font-size: 0.82rem;
       border-radius: 8px;
     }
-
     .install-banner {
       display: none;
       background: linear-gradient(135deg, rgba(99,102,241,0.18), rgba(16,185,129,0.12));
@@ -79,18 +76,8 @@
       gap: 8px;
       margin-bottom: 6px;
     }
-    .install-steps {
-      font-size: 0.84rem;
-      color: #e5e7eb;
-      line-height: 1.45;
-    }
-
-    /* Pestañas compactas para que "(0)" nunca baje de línea */
-    .tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 16px;
-    }
+    .install-steps { font-size: 0.84rem; color: #e5e7eb; line-height: 1.45; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 16px; }
     .tab {
       flex: 1;
       padding: 9px 6px;
@@ -105,16 +92,8 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .tab span {
-      font-size: 0.72rem;
-      opacity: 0.9;
-    }
-    .tab.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-
+    .tab span { font-size: 0.72rem; opacity: 0.9; }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     .panel { display: none; }
     .panel.active { display: block; }
     .card {
@@ -124,21 +103,9 @@
       padding: 14px;
       margin-bottom: 14px;
     }
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .row-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    @media (max-width: 600px) {
-      .row, .row-3 { grid-template-columns: 1fr; }
-    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+    @media (max-width: 600px) { .row, .row-3 { grid-template-columns: 1fr; } }
     label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
     input, select, button {
       width: 100%;
@@ -164,11 +131,7 @@
       padding: 7px 10px;
       width: auto;
     }
-    .status-msg {
-      margin-top: 10px;
-      font-size: 0.85rem;
-      min-height: 20px;
-    }
+    .status-msg { margin-top: 10px; font-size: 0.85rem; min-height: 20px; }
     .status-msg.ok { color: var(--ok); }
     .status-msg.err { color: var(--err); }
     .outfit-grid {
@@ -250,7 +213,6 @@
     .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .empty { color: var(--muted); font-size: 0.9rem; text-align: center; padding: 18px; }
     .note-hint { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
-
     .daily-alert-box {
       margin-top: 12px;
       padding: 12px;
@@ -260,7 +222,6 @@
       font-size: 0.86rem;
       line-height: 1.45;
     }
-
     .easter-egg {
       margin-top: 28px;
       padding-top: 14px;
@@ -284,7 +245,7 @@
   <div class="topbar">
     <div class="brand-title">
       <h1>👗 Mi Clóset</h1>
-      <p class="sub" id="profile-sub">Perfil: Diego · PWA v0.5</p>
+      <p class="sub" id="profile-sub">Perfil: Diego · PWA v0.6</p>
     </div>
     <div class="profile-switch">
       <label for="profile-select">Perfil</label>
@@ -329,7 +290,7 @@
 
     <div class="card">
       <strong>⏰ Notificación diaria (mensaje + outfit)</strong>
-      <p class="note-hint">Configura tu hora diaria (ej. 08:00 o 16:00 para probar hoy). Requiere permiso de notificaciones y funciona mejor con la app/pestaña activa; sin servidor externo, el navegador no garantiza alertas programadas cuando el teléfono está dormido.</p>
+      <p class="note-hint">Configura tu hora diaria (ej. 08:00 o 16:00 para probar hoy). Requiere permiso de notificaciones y funciona mejor con la app/pestaña abierta.</p>
 
       <div class="row" style="margin-top:10px;">
         <div>
@@ -379,7 +340,7 @@
           <input id="color" placeholder="Ej. Negro, Blanco, Azul marino" />
         </div>
         <div>
-          <label for="photo">Foto (cámara o galería)</label>
+          <label for="photo">Foto (máx. ~150 KB al comprimir)</label>
           <input id="photo" type="file" accept="image/*" />
         </div>
       </div>
@@ -390,7 +351,7 @@
 
     <div class="card">
       <strong>💾 Respaldo rápido para pruebas (JSON)</strong>
-      <p class="note-hint">Exporta todas las prendas y outfits del perfil actual a un archivo para no volver a tomar fotos en pruebas.</p>
+      <p class="note-hint">Exporta o importa tus prendas y outfits del perfil actual.</p>
       <div class="actions">
         <button class="ghost" id="export-btn" type="button">⬇️ Exportar JSON</button>
         <label class="ghost" style="margin:0; display:inline-flex; align-items:center; gap:6px;">
@@ -438,11 +399,20 @@
 
   <footer class="easter-egg" id="easter-egg">Para Natalia — Con amor ✨</footer>
 
-  <script>
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://cocnegxoidvhpkpqogvo.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_kgEJ8HnSYcCUE7AKalXKPw_8nZwRw8e";
+    const STORAGE_BUCKET = "closet-photos";
+    const MAX_PHOTO_KB = 150;
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
     const CATEGORIES = ["Top", "Bottom", "Calzado", "Calcetines", "Gorras", "Accesorios", "Extra"];
-    const PROFILE_KEY = "vibe_closet_active_profile_v5";
-    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v5";
-    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v5";
+    const PROFILE_KEY = "vibe_closet_active_profile_v6";
+    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v6";
+    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v6";
 
     const MOTIVATIONAL_QUOTES = [
       "Hoy es un gran día para empezar con buena actitud y romperla en lo que hagas.",
@@ -461,8 +431,8 @@
 
     function getStorageKeys(profile) {
       return {
-        itemsKey: `vibe_closet_${profile}_items_v5`,
-        savedKey: `vibe_closet_${profile}_saved_v5`
+        itemsKey: `vibe_closet_${profile}_items_v6`,
+        savedKey: `vibe_closet_${profile}_saved_v6`
       };
     }
 
@@ -473,7 +443,7 @@
       return "id_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9);
     }
 
-    function loadArray(key) {
+    function loadLocalArray(key) {
       try {
         const raw = localStorage.getItem(key);
         const parsed = raw ? JSON.parse(raw) : [];
@@ -483,25 +453,69 @@
       }
     }
 
-    function loadProfileData() {
+    function saveLocalCache() {
       const { itemsKey, savedKey } = getStorageKeys(activeProfile);
-      items = loadArray(itemsKey);
-      savedOutfits = loadArray(savedKey);
-      currentOutfit = {};
-      pinnedCategories.clear();
+      try {
+        localStorage.setItem(itemsKey, JSON.stringify(items));
+        localStorage.setItem(savedKey, JSON.stringify(savedOutfits));
+      } catch {
+        // Ignorar si se llena la caché local
+      }
+    }
+
+    async function loadProfileData() {
       document.getElementById("profile-select").value = activeProfile;
       const label = activeProfile === "natalia" ? "Natalia" : "Diego";
-      document.getElementById("profile-sub").textContent = `Perfil: ${label} · PWA v0.5`;
+      document.getElementById("profile-sub").textContent = `Perfil: ${label} · Supabase conectado`;
       document.getElementById("easter-egg").textContent =
         activeProfile === "natalia"
           ? "Para Natalia — Con amor ❤️"
           : "Para Natalia — Con amor ✨";
-    }
 
-    function saveState() {
+      currentOutfit = {};
+      pinnedCategories.clear();
+
       const { itemsKey, savedKey } = getStorageKeys(activeProfile);
-      localStorage.setItem(itemsKey, JSON.stringify(items));
-      localStorage.setItem(savedKey, JSON.stringify(savedOutfits));
+      items = loadLocalArray(itemsKey);
+      savedOutfits = loadLocalArray(savedKey);
+
+      try {
+        const { data: dbItems, error: itemsErr } = await supabase
+          .from("items")
+          .select("*")
+          .eq("profile", activeProfile)
+          .order("created_at", { ascending: false });
+
+        if (!itemsErr && Array.isArray(dbItems)) {
+          items = dbItems.map(row => ({
+            id: row.id,
+            name: row.name,
+            category: row.category,
+            brand: row.brand || "",
+            color: row.color || "Sin color",
+            photo: row.photo_url || ""
+          }));
+        }
+
+        const { data: dbOutfits, error: outfitsErr } = await supabase
+          .from("saved_outfits")
+          .select("*")
+          .eq("profile", activeProfile)
+          .order("created_at", { ascending: false });
+
+        if (!outfitsErr && Array.isArray(dbOutfits)) {
+          savedOutfits = dbOutfits.map(row => ({
+            id: row.id,
+            occasion: row.occasion || "Cualquiera",
+            date: row.created_at ? new Date(row.created_at).toLocaleDateString() : new Date().toLocaleDateString(),
+            pieces: Array.isArray(row.pieces) ? row.pieces : []
+          }));
+        }
+
+        saveLocalCache();
+      } catch {
+        // Si falla la red, usa caché local
+      }
     }
 
     function isStandaloneApp() {
@@ -519,22 +533,17 @@
       }
 
       const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
-      if (isIOS) {
-        instructions.innerHTML = "En Safari, toca el botón <strong>Compartir</strong> (cuadro con flecha hacia arriba) y selecciona <strong>Agregar a inicio</strong>.";
-      } else {
-        instructions.innerHTML = "Toca el menú del navegador (<strong>⋮</strong>) y elige <strong>Instalar app</strong> o <strong>Agregar a pantalla de inicio</strong>.";
-      }
+      instructions.innerHTML = isIOS
+        ? "En Safari, toca el botón <strong>Compartir</strong> (cuadro con flecha hacia arriba) y selecciona <strong>Agregar a inicio</strong>."
+        : "Toca el menú del navegador (<strong>⋮</strong>) y elige <strong>Instalar app</strong> o <strong>Agregar a pantalla de inicio</strong>.";
       banner.classList.add("show");
-
-      dismissBtn.addEventListener("click", () => {
-        banner.classList.remove("show");
-      });
+      dismissBtn.addEventListener("click", () => banner.classList.remove("show"));
     }
 
-    document.getElementById("profile-select").addEventListener("change", (e) => {
+    document.getElementById("profile-select").addEventListener("change", async (e) => {
       activeProfile = e.target.value;
       localStorage.setItem(PROFILE_KEY, activeProfile);
-      loadProfileData();
+      await loadProfileData();
       renderAll();
     });
 
@@ -555,24 +564,59 @@
       });
     });
 
-    function compressImage(file, maxWidth = 800, quality = 0.72) {
+    function dataUrlSizeKB(dataUrl) {
+      const base64 = (dataUrl || "").split(",")[1] || "";
+      return Math.round((base64.length * 3) / 4 / 1024);
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const [header, base64] = dataUrl.split(",");
+      const mimeMatch = header.match(/data:(.*?);base64/);
+      const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
+      const binary = atob(base64);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new Blob([bytes], { type: mime });
+    }
+
+    function compressToMaxKB(file, maxKB = MAX_PHOTO_KB) {
       return new Promise((resolve, reject) => {
         const img = new Image();
         const url = URL.createObjectURL(file);
 
         img.onload = () => {
           URL.revokeObjectURL(url);
-          let { width, height } = img;
-          if (width > maxWidth) {
-            height = Math.round((height * maxWidth) / width);
-            width = maxWidth;
-          }
+          const widths = [800, 640, 480];
+          const qualities = [0.75, 0.62, 0.5, 0.38];
           const canvas = document.createElement("canvas");
-          canvas.width = width;
-          canvas.height = height;
           const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, width, height);
-          resolve(canvas.toDataURL("image/jpeg", quality));
+          let bestDataUrl = "";
+
+          for (const maxW of widths) {
+            let { width, height } = img;
+            if (width > maxW) {
+              height = Math.round((height * maxW) / width);
+              width = maxW;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            ctx.clearRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+
+            for (const q of qualities) {
+              const candidate = canvas.toDataURL("image/jpeg", q);
+              bestDataUrl = candidate;
+              if (dataUrlSizeKB(candidate) <= maxKB) {
+                resolve({ dataUrl: candidate, sizeKB: dataUrlSizeKB(candidate) });
+                return;
+              }
+            }
+          }
+
+          resolve({ dataUrl: bestDataUrl, sizeKB: dataUrlSizeKB(bestDataUrl) });
         };
 
         img.onerror = () => {
@@ -582,6 +626,27 @@
 
         img.src = url;
       });
+    }
+
+    async function uploadPhotoToSupabase(dataUrl, itemId) {
+      if (!dataUrl) return "";
+      const blob = dataUrlToBlob(dataUrl);
+      const filePath = `${activeProfile}/${itemId}.jpg`;
+
+      const { error: uploadErr } = await supabase.storage
+        .from(STORAGE_BUCKET)
+        .upload(filePath, blob, {
+          contentType: "image/jpeg",
+          upsert: true
+        });
+
+      if (uploadErr) throw uploadErr;
+
+      const { data } = supabase.storage
+        .from(STORAGE_BUCKET)
+        .getPublicUrl(filePath);
+
+      return `${data.publicUrl}?t=${Date.now()}`;
     }
 
     document.getElementById("add-form").addEventListener("submit", async (e) => {
@@ -595,32 +660,53 @@
 
       if (!name) return;
       btn.disabled = true;
-      setStatus("Guardando prenda...", "");
+      setStatus("Comprimiendo y subiendo prenda...", "");
 
       try {
-        let photo = "";
+        let compressedDataUrl = "";
+        let sizeInfo = "";
+
         if (fileInput.files && fileInput.files[0]) {
-          photo = await compressImage(fileInput.files[0], 800, 0.72);
+          const comp = await compressToMaxKB(fileInput.files[0], MAX_PHOTO_KB);
+          compressedDataUrl = comp.dataUrl;
+          sizeInfo = ` (~${comp.sizeKB} KB)`;
         }
 
-        const newItem = { id: createId(), name, category, brand, color, photo };
+        const itemId = createId();
+        let finalPhotoUrl = "";
+
+        if (compressedDataUrl) {
+          finalPhotoUrl = await uploadPhotoToSupabase(compressedDataUrl, itemId);
+        }
+
+        const newItem = {
+          id: itemId,
+          name,
+          category,
+          brand,
+          color,
+          photo: finalPhotoUrl
+        };
+
+        const { error: insertErr } = await supabase
+          .from("items")
+          .insert({
+            id: itemId,
+            profile: activeProfile,
+            name,
+            category,
+            brand: brand || null,
+            color,
+            photo_url: finalPhotoUrl || null
+          });
+
+        if (insertErr) throw insertErr;
+
         items.unshift(newItem);
-
-        try {
-          saveState();
-        } catch {
-          if (newItem.photo) {
-            newItem.photo = await compressImage(fileInput.files[0], 480, 0.5);
-            saveState();
-          } else {
-            items.shift();
-            throw new Error("El almacenamiento del navegador está lleno.");
-          }
-        }
-
+        saveLocalCache();
         e.target.reset();
         renderAll();
-        setStatus("Prenda agregada ✅", "ok");
+        setStatus(`Prenda guardada en Supabase${sizeInfo} ✅`, "ok");
       } catch (err) {
         setStatus(err.message || "Error al guardar la prenda.", "err");
       } finally {
@@ -628,11 +714,19 @@
       }
     });
 
-    function deleteItem(id) {
+    async function deleteItem(id) {
       items = items.filter(i => i.id !== id);
-      saveState();
+      saveLocalCache();
       renderAll();
+
+      try {
+        await supabase.from("items").delete().eq("id", id);
+        await supabase.storage.from(STORAGE_BUCKET).remove([`${activeProfile}/${id}.jpg`]);
+      } catch {
+        // Ignorar errores secundarios
+      }
     }
+    window.deleteItem = deleteItem;
 
     function isLongBottom(bottomItem) {
       if (!bottomItem) return false;
@@ -671,6 +765,7 @@
       else pinnedCategories.add(cat);
       renderOutfit();
     }
+    window.togglePin = togglePin;
 
     function renderOutfit() {
       const container = document.getElementById("outfit-result");
@@ -719,26 +814,37 @@
 
     document.getElementById("gen-btn").addEventListener("click", generateOutfit);
 
-    document.getElementById("save-outfit-btn").addEventListener("click", () => {
+    document.getElementById("save-outfit-btn").addEventListener("click", async () => {
       const occasion = document.getElementById("occasion").value;
       const snapshot = Object.entries(currentOutfit)
         .filter(([, v]) => Boolean(v))
         .map(([cat, v]) => ({ ...v, category: cat }));
 
       if (!snapshot.length) return;
-      savedOutfits.unshift({
-        id: createId(),
+      const outfitId = createId();
+      const newOutfit = {
+        id: outfitId,
         occasion,
         date: new Date().toLocaleDateString(),
         pieces: snapshot
-      });
+      };
+
+      savedOutfits.unshift(newOutfit);
+      saveLocalCache();
+      renderAll();
+
       try {
-        saveState();
-        renderAll();
-        alert("Outfit guardado ✅");
+        await supabase.from("saved_outfits").insert({
+          id: outfitId,
+          profile: activeProfile,
+          occasion,
+          pieces: snapshot
+        });
       } catch {
-        alert("No hay espacio suficiente para guardar más outfits.");
+        // Mantener guardado local si hay error de red
       }
+
+      alert("Outfit guardado ✅");
     });
 
     function buildDailyMessage() {
@@ -784,9 +890,7 @@
             icon: "./icon-192.png"
           });
         } catch {
-          if (isManualTest) {
-            alert(`${msg.title}\n\n${msg.quote}\n\nOutfit: ${msg.outfitSummary}`);
-          }
+          if (isManualTest) alert(`${msg.title}\n\n${msg.quote}\n\nOutfit: ${msg.outfitSummary}`);
         }
       } else if (isManualTest) {
         alert(`${msg.title}\n\n${msg.quote}\n\nOutfit: ${msg.outfitSummary}`);
@@ -800,7 +904,7 @@
 
       const perm = "Notification" in window ? Notification.permission : "unsupported";
       document.getElementById("notif-status").textContent =
-        `Hora configurada: ${timeVal} · Permiso del navegador: ${perm}`;
+        `Hora configurada: ${timeVal} · Permiso: ${perm}`;
 
       notifTimerId = setInterval(() => {
         const targetTime = localStorage.getItem(NOTIF_TIME_KEY) || "08:00";
@@ -823,7 +927,7 @@
         await Notification.requestPermission();
       }
       scheduleDailyCheck();
-      alert("Horario guardado ✅ Si cambias la hora (por ejemplo a las 16:00), déjala lista para la prueba.");
+      alert("Horario guardado ✅");
     });
 
     document.getElementById("test-notif-btn").addEventListener("click", async () => {
@@ -921,7 +1025,7 @@
     document.getElementById("export-btn").addEventListener("click", () => {
       const payload = {
         app: "mi-closet-pwa",
-        version: "0.5",
+        version: "0.6",
         profile: activeProfile,
         exportedAt: new Date().toISOString(),
         items,
@@ -946,7 +1050,7 @@
         if (!Array.isArray(data.items)) throw new Error("Archivo JSON inválido.");
         items = data.items;
         savedOutfits = Array.isArray(data.savedOutfits) ? data.savedOutfits : [];
-        saveState();
+        saveLocalCache();
         renderAll();
         setStatus(`Se importaron ${items.length} prendas ✅`, "ok");
       } catch (err) {
@@ -972,7 +1076,7 @@
     if (savedTime) document.getElementById("notif-time").value = savedTime;
 
     setupInstallBanner();
-    loadProfileData();
+    await loadProfileData();
     renderAll();
     scheduleDailyCheck();
   </script>
