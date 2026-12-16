@@ -7,10 +7,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Mi Clóset" />
-  <link rel="manifest" href="./manifest.json?v=6" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=6" />
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=6" />
-  <title>Mi Clóset · PWA v0.7</title>
+  <link rel="manifest" href="./manifest.json?v=8" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=8" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=8" />
+  <title>Mi Clóset · PWA v0.8</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -61,6 +61,16 @@
       font-size: 0.82rem;
       border-radius: 8px;
     }
+    .sync-btn {
+      width: auto;
+      padding: 5px 8px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+    }
     .install-banner {
       display: none;
       background: linear-gradient(135deg, rgba(99,102,241,0.18), rgba(16,185,129,0.12));
@@ -104,6 +114,19 @@
       padding: 14px;
       margin-bottom: 14px;
     }
+    .editing-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+    }
+    .editing-banner.show { display: flex; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
     @media (max-width: 600px) { .row, .row-3 { grid-template-columns: 1fr; } }
@@ -132,6 +155,15 @@
       padding: 7px 10px;
       width: auto;
     }
+    button.danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      cursor: pointer;
+      font-size: 0.82rem;
+      padding: 7px 10px;
+      width: auto;
+    }
     .status-msg { margin-top: 10px; font-size: 0.85rem; min-height: 20px; }
     .status-msg.ok { color: var(--ok); }
     .status-msg.err { color: var(--err); }
@@ -149,7 +181,7 @@
       text-align: center;
     }
     .slot.pinned { border-color: var(--ok); }
-    .slot img, .item-card img {
+    .slot img, .item-card img, .saved-piece img {
       width: 100%;
       height: 115px;
       object-fit: cover;
@@ -159,7 +191,7 @@
       cursor: zoom-in;
       transition: transform 0.15s ease, opacity 0.15s ease;
     }
-    .slot img:hover, .item-card img:hover {
+    .slot img:hover, .item-card img:hover, .saved-piece img:hover {
       opacity: 0.92;
       transform: scale(1.01);
     }
@@ -217,6 +249,46 @@
       border-radius: 12px;
       padding: 10px;
     }
+
+    /* Tarjetas expandibles en Guardados */
+    .saved-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      transition: border-color 0.15s ease;
+    }
+    .saved-card.expanded {
+      border-color: rgba(99, 102, 241, 0.55);
+    }
+    .saved-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .saved-pieces-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .saved-piece {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+    .saved-piece img, .saved-piece .placeholder-img {
+      height: 95px;
+    }
+
     .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .empty { color: var(--muted); font-size: 0.9rem; text-align: center; padding: 18px; }
     .note-hint { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
@@ -229,6 +301,22 @@
       font-size: 0.86rem;
       line-height: 1.45;
     }
+
+    /* Respaldo JSON escondido en un acordeón discreto */
+    details.advanced-tools {
+      margin-top: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+    details.advanced-tools summary {
+      cursor: pointer;
+      font-size: 0.8rem;
+      color: var(--muted);
+      user-select: none;
+    }
+
     .easter-egg {
       margin-top: 28px;
       padding-top: 14px;
@@ -251,9 +339,7 @@
       z-index: 9999;
       backdrop-filter: blur(4px);
     }
-    .photo-modal.open {
-      display: flex;
-    }
+    .photo-modal.open { display: flex; }
     .photo-modal-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -315,7 +401,7 @@
   <div class="topbar">
     <div class="brand-title">
       <h1>👗 Mi Clóset</h1>
-      <p class="sub" id="profile-sub">Perfil: Diego · PWA v0.7</p>
+      <p class="sub" id="profile-sub">Perfil: Diego · PWA v0.8</p>
     </div>
     <div class="profile-switch">
       <label for="profile-select">Perfil</label>
@@ -323,6 +409,7 @@
         <option value="diego">Diego</option>
         <option value="natalia">Natalia</option>
       </select>
+      <button id="refresh-sync-btn" class="sync-btn" type="button" title="Sincronizar ahora">↻</button>
     </div>
   </div>
 
@@ -335,6 +422,11 @@
   <!-- TAB 1: OUTFIT + NOTIFICACIÓN DIARIA -->
   <section id="outfit" class="panel active">
     <div class="card">
+      <div id="editing-banner" class="editing-banner">
+        <span>✏️ Editando outfit guardado</span>
+        <button id="cancel-edit-btn" class="ghost" type="button">Cancelar edición</button>
+      </div>
+
       <div class="row">
         <div>
           <label for="occasion">Ocasión / Vibe</label>
@@ -355,21 +447,22 @@
 
       <div class="actions" id="outfit-actions" style="display:none;">
         <button class="ghost" id="save-outfit-btn">💾 Guardar outfit</button>
+        <button class="ghost" id="save-as-new-btn" style="display:none;">➕ Guardar como nuevo</button>
       </div>
     </div>
 
     <div class="card">
       <strong>⏰ Notificación diaria (mensaje + outfit)</strong>
-      <p class="note-hint">Configura tu hora diaria (ej. 08:00 o 16:00 para probar hoy). Requiere permiso de notificaciones y funciona mejor con la app/pestaña abierta.</p>
+      <p class="note-hint">Configura tu hora diaria (ej. 08:00 o 16:00). Este horario se sincroniza en Supabase para enviarte el resumen por WhatsApp.</p>
 
       <div class="row" style="margin-top:10px;">
         <div>
           <label for="notif-time">Hora de envío</label>
-          <input id="notif-time" type="time" value="16:00" />
+          <input id="notif-time" type="time" value="08:00" />
         </div>
         <div style="display:flex; align-items:flex-end; gap:8px;">
-          <button class="ghost" id="enable-notif-btn" type="button">🔔 Activar y programar</button>
-          <button class="ghost" id="test-notif-btn" type="button">⚡ Probar ahora</button>
+          <button class="ghost" id="enable-notif-btn" type="button">💾 Guardar horario</button>
+          <button class="ghost" id="test-notif-btn" type="button">⚡ Vista previa</button>
         </div>
       </div>
 
@@ -420,18 +513,6 @@
     </form>
 
     <div class="card">
-      <strong>💾 Respaldo rápido para pruebas (JSON)</strong>
-      <p class="note-hint">Exporta o importa tus prendas y outfits del perfil actual.</p>
-      <div class="actions">
-        <button class="ghost" id="export-btn" type="button">⬇️ Exportar JSON</button>
-        <label class="ghost" style="margin:0; display:inline-flex; align-items:center; gap:6px;">
-          ⬆️ Importar JSON
-          <input id="import-file" type="file" accept="application/json,.json" style="display:none;" />
-        </label>
-      </div>
-    </div>
-
-    <div class="card">
       <div class="row-3" style="margin-bottom:0;">
         <div>
           <label for="filter-category">Filtrar por categoría</label>
@@ -460,6 +541,19 @@
     </div>
 
     <div id="closet-grouped"></div>
+
+    <!-- Respaldo JSON escondido en un menú discreto -->
+    <details class="advanced-tools">
+      <summary>⚙️ Herramientas avanzadas (respaldo JSON)</summary>
+      <p class="note-hint">Exporta o importa una copia local de prendas y outfits de este perfil.</p>
+      <div class="actions">
+        <button class="ghost" id="export-btn" type="button">⬇️ Exportar JSON</button>
+        <label class="ghost" style="margin:0; display:inline-flex; align-items:center; gap:6px;">
+          ⬆️ Importar JSON
+          <input id="import-file" type="file" accept="application/json,.json" style="display:none;" />
+        </label>
+      </div>
+    </details>
   </section>
 
   <!-- TAB 3: SAVED -->
@@ -494,12 +588,16 @@
     const STORAGE_BUCKET = "closet-photos";
     const MAX_PHOTO_KB = 150;
 
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      global: {
+        fetch: (url, options = {}) => fetch(url, { ...options, cache: "no-store" })
+      }
+    });
 
     const CATEGORIES = ["Top", "Bottom", "Calzado", "Calcetines", "Gorras", "Accesorios", "Extra"];
-    const PROFILE_KEY = "vibe_closet_active_profile_v7";
-    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v7";
-    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v7";
+    const PROFILE_KEY = "vibe_closet_active_profile_v8";
+    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v8";
+    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v8";
 
     const MOTIVATIONAL_QUOTES = [
       "Hoy es un gran día para empezar con buena actitud y romperla en lo que hagas.",
@@ -514,12 +612,15 @@
     let savedOutfits = [];
     let currentOutfit = {};
     let pinnedCategories = new Set();
+    let expandedSavedIds = new Set();
+    let editingOutfitId = null;
     let notifTimerId = null;
+    let activeLoadToken = 0;
 
     function getStorageKeys(profile) {
       return {
-        itemsKey: `vibe_closet_${profile}_items_v7`,
-        savedKey: `vibe_closet_${profile}_saved_v7`
+        itemsKey: `vibe_closet_${profile}_items_v8`,
+        savedKey: `vibe_closet_${profile}_saved_v8`
       };
     }
 
@@ -548,35 +649,45 @@
       }
     }
 
-    function saveLocalCache() {
-      const { itemsKey, savedKey } = getStorageKeys(activeProfile);
+    function saveLocalCache(profileToSave = activeProfile) {
+      const { itemsKey, savedKey } = getStorageKeys(profileToSave);
       try {
         localStorage.setItem(itemsKey, JSON.stringify(items));
         localStorage.setItem(savedKey, JSON.stringify(savedOutfits));
       } catch {
-        // Ignorar si se llena la caché local
+        // Ignorar si se llena caché local
       }
     }
 
-    // Visor de imagen grande
+    // Visor de imagen grande (busca en items, outfit actual y outfits guardados)
     const photoModal = document.getElementById("photo-modal");
     const modalImg = document.getElementById("modal-item-img");
     const modalTitle = document.getElementById("modal-item-title");
     const modalBadges = document.getElementById("modal-item-badges");
     const modalMeta = document.getElementById("modal-item-meta");
 
-    function openPhotoModalById(itemId) {
-      const item = items.find(i => i.id === itemId)
-        || Object.values(currentOutfit).find(i => i && i.id === itemId);
-      if (!item || !item.photo) return;
-
-      modalImg.src = item.photo;
-      modalImg.alt = item.name;
-      modalTitle.textContent = item.name;
-      modalBadges.innerHTML = `<span class="badge">${escapeHtml(item.category)}</span>`
-        + (item.brand ? `<span class="brand-tag">${escapeHtml(item.brand)}</span>` : "");
-      modalMeta.textContent = `Color: ${item.color || "Sin color"}`;
+    function openPhotoModalDirect(photo, name, category, brand, color) {
+      if (!photo) return;
+      modalImg.src = photo;
+      modalImg.alt = name || "Prenda";
+      modalTitle.textContent = name || "Prenda";
+      modalBadges.innerHTML = `<span class="badge">${escapeHtml(category || "Prenda")}</span>`
+        + (brand ? `<span class="brand-tag">${escapeHtml(brand)}</span>` : "");
+      modalMeta.textContent = `Color: ${color || "Sin color"}`;
       photoModal.classList.add("open");
+    }
+
+    function openPhotoModalById(itemId) {
+      const fromItems = items.find(i => i.id === itemId);
+      const fromCurrent = Object.values(currentOutfit).find(i => i && i.id === itemId);
+      let fromSaved = null;
+      for (const outfit of savedOutfits) {
+        const found = (outfit.pieces || []).find(p => p && p.id === itemId);
+        if (found) { fromSaved = found; break; }
+      }
+      const item = fromItems || fromCurrent || fromSaved;
+      if (!item || !item.photo) return;
+      openPhotoModalDirect(item.photo, item.name, item.category, item.brand, item.color);
     }
     window.openPhotoModalById = openPhotoModalById;
 
@@ -596,57 +707,81 @@
     });
 
     async function loadProfileData() {
-      document.getElementById("profile-select").value = activeProfile;
-      const label = activeProfile === "natalia" ? "Natalia" : "Diego";
-      document.getElementById("profile-sub").textContent = `Perfil: ${label} · Supabase v0.7`;
+      const token = ++activeLoadToken;
+      const targetProfile = activeProfile;
+
+      document.getElementById("profile-select").value = targetProfile;
+      const label = targetProfile === "natalia" ? "Natalia" : "Diego";
+      const subEl = document.getElementById("profile-sub");
+      subEl.textContent = `Perfil: ${label} · Sincronizando...`;
       document.getElementById("easter-egg").textContent =
-        activeProfile === "natalia"
+        targetProfile === "natalia"
           ? "Para Natalia — Con amor ❤️"
           : "Para Natalia — Con amor ✨";
 
       currentOutfit = {};
       pinnedCategories.clear();
+      setEditingMode(null);
 
-      const { itemsKey, savedKey } = getStorageKeys(activeProfile);
+      // Primero cargamos caché local de ese perfil si existe para no dejar en ceros mientras responde red
+      const { itemsKey, savedKey } = getStorageKeys(targetProfile);
       items = loadLocalArray(itemsKey);
       savedOutfits = loadLocalArray(savedKey);
+      renderAll();
 
       try {
-        const { data: dbItems, error: itemsErr } = await supabase
-          .from("items")
-          .select("*")
-          .eq("profile", activeProfile)
-          .order("created_at", { ascending: false });
+        const [itemsRes, outfitsRes, settingsRes] = await Promise.all([
+          supabase
+            .from("items")
+            .select("*")
+            .eq("profile", targetProfile)
+            .order("created_at", { ascending: false }),
+          supabase
+            .from("saved_outfits")
+            .select("*")
+            .eq("profile", targetProfile)
+            .order("created_at", { ascending: false }),
+          supabase
+            .from("notification_settings")
+            .select("*")
+            .eq("profile", targetProfile)
+            .maybeSingle()
+        ]);
 
-        if (!itemsErr && Array.isArray(dbItems)) {
-          items = dbItems.map(row => ({
-            id: row.id,
-            name: row.name,
-            category: row.category,
-            brand: row.brand || "",
-            color: row.color || "Sin color",
-            photo: row.photo_url || ""
-          }));
+        // Si el usuario cambió de perfil mientras cargaba, descartamos esta respuesta vieja
+        if (token !== activeLoadToken || targetProfile !== activeProfile) return;
+
+        if (itemsRes.error) throw itemsRes.error;
+        if (outfitsRes.error) throw outfitsRes.error;
+
+        items = (itemsRes.data || []).map(row => ({
+          id: row.id,
+          name: row.name,
+          category: row.category,
+          brand: row.brand || "",
+          color: row.color || "Sin color",
+          photo: row.photo_url || ""
+        }));
+
+        savedOutfits = (outfitsRes.data || []).map(row => ({
+          id: row.id,
+          occasion: row.occasion || "Cualquiera",
+          date: row.created_at ? new Date(row.created_at).toLocaleDateString() : new Date().toLocaleDateString(),
+          pieces: Array.isArray(row.pieces) ? row.pieces : []
+        }));
+
+        if (settingsRes?.data?.notify_time) {
+          document.getElementById("notif-time").value = settingsRes.data.notify_time;
+          localStorage.setItem(`${NOTIF_TIME_KEY}_${targetProfile}`, settingsRes.data.notify_time);
         }
 
-        const { data: dbOutfits, error: outfitsErr } = await supabase
-          .from("saved_outfits")
-          .select("*")
-          .eq("profile", activeProfile)
-          .order("created_at", { ascending: false });
-
-        if (!outfitsErr && Array.isArray(dbOutfits)) {
-          savedOutfits = dbOutfits.map(row => ({
-            id: row.id,
-            occasion: row.occasion || "Cualquiera",
-            date: row.created_at ? new Date(row.created_at).toLocaleDateString() : new Date().toLocaleDateString(),
-            pieces: Array.isArray(row.pieces) ? row.pieces : []
-          }));
-        }
-
-        saveLocalCache();
-      } catch {
-        // Si falla la red, usa caché local
+        saveLocalCache(targetProfile);
+        subEl.textContent = `Perfil: ${label} · Supabase v0.8`;
+        renderAll();
+      } catch (err) {
+        if (token !== activeLoadToken) return;
+        subEl.textContent = `Perfil: ${label} · Error de red (toca ↻)`;
+        console.error("Error cargando perfil:", err);
       }
     }
 
@@ -676,7 +811,10 @@
       activeProfile = e.target.value;
       localStorage.setItem(PROFILE_KEY, activeProfile);
       await loadProfileData();
-      renderAll();
+    });
+
+    document.getElementById("refresh-sync-btn").addEventListener("click", async () => {
+      await loadProfileData();
     });
 
     function setStatus(msg, type = "") {
@@ -685,15 +823,15 @@
       el.className = "status-msg " + type;
     }
 
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tabName));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === tabName));
+      setStatus("");
+      renderAll();
+    }
+
     document.querySelectorAll(".tab").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.dataset.tab).classList.add("active");
-        setStatus("");
-        renderAll();
-      });
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
     function dataUrlSizeKB(dataUrl) {
@@ -869,9 +1007,13 @@
       return longKeywords.some(k => text.includes(k));
     }
 
-    function pickRandom(cat) {
+    function pickRandom(cat, excludeId = null) {
       const pool = items.filter(i => i.category === cat);
       if (!pool.length) return null;
+      if (pool.length > 1 && excludeId) {
+        const filtered = pool.filter(i => i.id !== excludeId);
+        return filtered[Math.floor(Math.random() * filtered.length)];
+      }
       return pool[Math.floor(Math.random() * pool.length)];
     }
 
@@ -892,6 +1034,16 @@
       renderOutfit();
     }
 
+    function rerollSingleCategory(cat) {
+      const prevId = currentOutfit[cat]?.id || null;
+      currentOutfit[cat] = pickRandom(cat, prevId);
+      if (cat === "Bottom" && isLongBottom(currentOutfit["Bottom"])) {
+        currentOutfit["Calcetines"] = null;
+      }
+      renderOutfit();
+    }
+    window.rerollSingleCategory = rerollSingleCategory;
+
     function togglePin(cat) {
       if (pinnedCategories.has(cat)) pinnedCategories.delete(cat);
       else pinnedCategories.add(cat);
@@ -899,12 +1051,35 @@
     }
     window.togglePin = togglePin;
 
+    function setEditingMode(outfitId) {
+      editingOutfitId = outfitId;
+      const banner = document.getElementById("editing-banner");
+      const saveBtn = document.getElementById("save-outfit-btn");
+      const saveAsNewBtn = document.getElementById("save-as-new-btn");
+
+      if (outfitId) {
+        banner.classList.add("show");
+        saveBtn.textContent = "💾 Actualizar outfit";
+        saveAsNewBtn.style.display = "inline-block";
+      } else {
+        banner.classList.remove("show");
+        saveBtn.textContent = "💾 Guardar outfit";
+        saveAsNewBtn.style.display = "none";
+      }
+    }
+
+    document.getElementById("cancel-edit-btn").addEventListener("click", () => {
+      setEditingMode(null);
+      pinnedCategories.clear();
+      renderOutfit();
+    });
+
     function renderOutfit() {
       const container = document.getElementById("outfit-result");
       const actions = document.getElementById("outfit-actions");
       const socksNote = document.getElementById("socks-note");
 
-      if (!items.length) {
+      if (!items.length && !Object.values(currentOutfit).some(Boolean)) {
         container.innerHTML = `<div class="empty">Agrega prendas en <b>Clóset</b> para generar outfits.</div>`;
         actions.style.display = "none";
         socksNote.textContent = "";
@@ -916,7 +1091,7 @@
 
       socksNote.textContent = hideSocks
         ? "👖 Bottom largo detectado: se omiten calcetines en la sugerencia."
-        : "🧦 Calcetines habilitados según tu bottom actual. Toca cualquier foto para verla en grande.";
+        : "🧦 Toca una foto para ampliarla, 🔄 para cambiar solo esa prenda o 📍 para fijarla.";
 
       container.innerHTML = visibleCats.map(cat => {
         const item = currentOutfit[cat];
@@ -932,12 +1107,16 @@
               <div style="color:var(--muted); font-size:0.76rem;">
                 ${escapeHtml(item.color)}${item.brand ? ` · ${escapeHtml(item.brand)}` : ""}
               </div>
-              <button class="ghost" style="margin-top:6px;" onclick="togglePin('${cat}')">
-                ${isPinned ? "📌 Fijado" : "📍 Fijar"}
-              </button>
+              <div style="display:flex; gap:4px; justify-content:center; margin-top:6px;">
+                <button class="ghost" onclick="togglePin('${cat}')">
+                  ${isPinned ? "📌 Fijado" : "📍 Fijar"}
+                </button>
+                <button class="ghost" title="Cambiar solo esta prenda" onclick="rerollSingleCategory('${cat}')">🔄</button>
+              </div>
             ` : `
               <div class="placeholder-img">Vacío</div>
               <div style="color:var(--muted); font-size:0.78rem;">Sin ${cat.toLowerCase()}</div>
+              <button class="ghost" style="margin-top:6px;" onclick="rerollSingleCategory('${cat}')">+ Elegir</button>
             `}
           </div>
         `;
@@ -948,38 +1127,107 @@
 
     document.getElementById("gen-btn").addEventListener("click", generateOutfit);
 
-    document.getElementById("save-outfit-btn").addEventListener("click", async () => {
+    async function persistOutfit(asNew = false) {
       const occasion = document.getElementById("occasion").value;
       const snapshot = Object.entries(currentOutfit)
         .filter(([, v]) => Boolean(v))
         .map(([cat, v]) => ({ ...v, category: cat }));
 
       if (!snapshot.length) return;
-      const outfitId = createId();
-      const newOutfit = {
-        id: outfitId,
+
+      const isUpdating = Boolean(editingOutfitId) && !asNew;
+      const targetId = isUpdating ? editingOutfitId : createId();
+      const outfitObj = {
+        id: targetId,
         occasion,
         date: new Date().toLocaleDateString(),
         pieces: snapshot
       };
 
-      savedOutfits.unshift(newOutfit);
+      if (isUpdating) {
+        const idx = savedOutfits.findIndex(o => o.id === targetId);
+        if (idx >= 0) savedOutfits[idx] = outfitObj;
+        else savedOutfits.unshift(outfitObj);
+
+        const { error } = await supabase
+          .from("saved_outfits")
+          .update({ occasion, pieces: snapshot })
+          .eq("id", targetId);
+
+        if (error) console.error("Error actualizando outfit:", error);
+      } else {
+        savedOutfits.unshift(outfitObj);
+
+        const { error } = await supabase
+          .from("saved_outfits")
+          .insert({
+            id: targetId,
+            profile: activeProfile,
+            occasion,
+            pieces: snapshot
+          });
+
+        if (error) console.error("Error guardando outfit:", error);
+      }
+
+      setEditingMode(null);
+      saveLocalCache();
+      renderAll();
+      alert(isUpdating ? "Outfit actualizado ✅" : "Outfit guardado ✅");
+    }
+
+    document.getElementById("save-outfit-btn").addEventListener("click", () => persistOutfit(false));
+    document.getElementById("save-as-new-btn").addEventListener("click", () => persistOutfit(true));
+
+    // Funciones para Guardados: expandir con fotos, editar y eliminar
+    function toggleSavedExpand(outfitId) {
+      if (expandedSavedIds.has(outfitId)) expandedSavedIds.delete(outfitId);
+      else expandedSavedIds.add(outfitId);
+      renderSaved();
+    }
+    window.toggleSavedExpand = toggleSavedExpand;
+
+    function editSavedOutfit(outfitId) {
+      const outfit = savedOutfits.find(o => o.id === outfitId);
+      if (!outfit) return;
+
+      currentOutfit = {};
+      pinnedCategories.clear();
+
+      (outfit.pieces || []).forEach(piece => {
+        if (!piece || !piece.category) return;
+        // Sincronizamos con la foto más reciente del item si sigue en el clóset
+        const latestItem = items.find(i => i.id === piece.id);
+        currentOutfit[piece.category] = latestItem ? { ...latestItem } : { ...piece };
+        pinnedCategories.add(piece.category);
+      });
+
+      const occasionSelect = document.getElementById("occasion");
+      if ([...occasionSelect.options].some(o => o.value === outfit.occasion)) {
+        occasionSelect.value = outfit.occasion;
+      }
+
+      setEditingMode(outfitId);
+      switchTab("outfit");
+    }
+    window.editSavedOutfit = editSavedOutfit;
+
+    async function deleteSavedOutfit(outfitId) {
+      if (!confirm("¿Eliminar este outfit guardado?")) return;
+      savedOutfits = savedOutfits.filter(o => o.id !== outfitId);
+      expandedSavedIds.delete(outfitId);
+      if (editingOutfitId === outfitId) setEditingMode(null);
       saveLocalCache();
       renderAll();
 
-      try {
-        await supabase.from("saved_outfits").insert({
-          id: outfitId,
-          profile: activeProfile,
-          occasion,
-          pieces: snapshot
-        });
-      } catch {
-        // Mantener guardado local si hay error de red
-      }
+      const { error } = await supabase
+        .from("saved_outfits")
+        .delete()
+        .eq("id", outfitId);
 
-      alert("Outfit guardado ✅");
-    });
+      if (error) console.error("Error eliminando outfit:", error);
+    }
+    window.deleteSavedOutfit = deleteSavedOutfit;
 
     function buildDailyMessage() {
       if (!Object.keys(currentOutfit).length && items.length) {
@@ -1014,14 +1262,14 @@
             const reg = await navigator.serviceWorker.ready;
             await reg.showNotification(msg.title, {
               body: `${msg.quote}\nOutfit: ${msg.outfitSummary}`,
-              icon: "./icon-192.png?v=7",
-              badge: "./icon-192.png?v=7"
+              icon: "./icon-192.png?v=8",
+              badge: "./icon-192.png?v=8"
             });
             return;
           }
           new Notification(msg.title, {
             body: `${msg.quote} | Outfit: ${msg.outfitSummary}`,
-            icon: "./icon-192.png?v=7"
+            icon: "./icon-192.png?v=8"
           });
         } catch {
           if (isManualTest) alert(`${msg.title}\n\n${msg.quote}\n\nOutfit: ${msg.outfitSummary}`);
@@ -1034,14 +1282,13 @@
     function scheduleDailyCheck() {
       if (notifTimerId) clearInterval(notifTimerId);
       const timeVal = document.getElementById("notif-time").value || "08:00";
-      localStorage.setItem(NOTIF_TIME_KEY, timeVal);
+      localStorage.setItem(`${NOTIF_TIME_KEY}_${activeProfile}`, timeVal);
 
-      const perm = "Notification" in window ? Notification.permission : "unsupported";
       document.getElementById("notif-status").textContent =
-        `Hora configurada: ${timeVal} · Permiso: ${perm}`;
+        `Hora configurada para ${activeProfile === "natalia" ? "Natalia" : "Diego"}: ${timeVal}`;
 
       notifTimerId = setInterval(() => {
-        const targetTime = localStorage.getItem(NOTIF_TIME_KEY) || "08:00";
+        const targetTime = localStorage.getItem(`${NOTIF_TIME_KEY}_${activeProfile}`) || "08:00";
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, "0");
         const mm = String(now.getMinutes()).padStart(2, "0");
@@ -1057,11 +1304,22 @@
     }
 
     document.getElementById("enable-notif-btn").addEventListener("click", async () => {
+      const timeVal = document.getElementById("notif-time").value || "08:00";
       if ("Notification" in window && Notification.permission === "default") {
         await Notification.requestPermission();
       }
       scheduleDailyCheck();
-      alert("Horario guardado ✅");
+
+      const { error } = await supabase
+        .from("notification_settings")
+        .update({ notify_time: timeVal, enabled: true, updated_at: new Date().toISOString() })
+        .eq("profile", activeProfile);
+
+      if (error) {
+        alert("Guardado local, pero hubo un error sincronizando hora en Supabase.");
+      } else {
+        alert(`Horario (${timeVal}) guardado en Supabase ✅`);
+      }
     });
 
     document.getElementById("test-notif-btn").addEventListener("click", async () => {
@@ -1145,23 +1403,58 @@
         list.innerHTML = `<div class="empty">Todavía no has guardado outfits.</div>`;
         return;
       }
-      list.innerHTML = savedOutfits.map(o => `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-            <strong>${escapeHtml(o.occasion)}</strong>
-            <span style="color:var(--muted); font-size:0.8rem;">${escapeHtml(o.date)}</span>
+
+      list.innerHTML = savedOutfits.map(o => {
+        const isExpanded = expandedSavedIds.has(o.id);
+        const pieces = Array.isArray(o.pieces) ? o.pieces : [];
+        return `
+          <div class="saved-card ${isExpanded ? "expanded" : ""}">
+            <div class="saved-header" onclick="toggleSavedExpand('${o.id}')">
+              <div>
+                <strong>${escapeHtml(o.occasion)}</strong>
+                <span style="color:var(--muted); font-size:0.8rem; margin-left:6px;">· ${escapeHtml(o.date)}</span>
+                <div style="margin-top:6px; font-size:0.84rem; color:#d1d5db;">
+                  ${pieces.map(p => `<span class="badge">${escapeHtml(p.category)}: ${escapeHtml(p.name)}</span> `).join("")}
+                </div>
+              </div>
+              <span class="badge">${isExpanded ? "▲ Ocultar fotos" : "▼ Ver conjunto"}</span>
+            </div>
+
+            ${isExpanded ? `
+              <div class="saved-pieces-grid">
+                ${pieces.map(p => {
+                  const latest = items.find(i => i.id === p.id);
+                  const photoUrl = latest?.photo || p.photo || "";
+                  return `
+                    <div class="saved-piece">
+                      <div class="badge">${escapeHtml(p.category)}</div>
+                      ${photoUrl
+                        ? `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(p.name)}" title="Toca para ampliar" onclick="openPhotoModalById('${p.id}')" />`
+                        : `<div class="placeholder-img">${escapeHtml(p.color || "Sin foto")}</div>`}
+                      <div style="font-weight:600; font-size:0.82rem;">${escapeHtml(p.name)}</div>
+                      <div style="color:var(--muted); font-size:0.74rem;">${escapeHtml(p.color || "")}</div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            ` : ""}
+
+            <div class="actions">
+              <button class="ghost" type="button" onclick="toggleSavedExpand('${o.id}')">
+                ${isExpanded ? "👁️ Cerrar vista" : "👁️ Ver con fotos"}
+              </button>
+              <button class="ghost" type="button" onclick="editSavedOutfit('${o.id}')">✏️ Editar</button>
+              <button class="danger" type="button" onclick="deleteSavedOutfit('${o.id}')">🗑️ Eliminar</button>
+            </div>
           </div>
-          <div style="font-size:0.88rem; color:#d1d5db;">
-            ${o.pieces.map(p => `<span class="badge">${escapeHtml(p.category)}: ${escapeHtml(p.name)}${p.brand ? ` (${escapeHtml(p.brand)})` : ""}</span> `).join("")}
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     document.getElementById("export-btn").addEventListener("click", () => {
       const payload = {
         app: "mi-closet-pwa",
-        version: "0.7",
+        version: "0.8",
         profile: activeProfile,
         exportedAt: new Date().toISOString(),
         items,
@@ -1208,12 +1501,8 @@
       });
     }
 
-    const savedTime = localStorage.getItem(NOTIF_TIME_KEY);
-    if (savedTime) document.getElementById("notif-time").value = savedTime;
-
     setupInstallBanner();
     await loadProfileData();
-    renderAll();
     scheduleDailyCheck();
   </script>
 </body>
