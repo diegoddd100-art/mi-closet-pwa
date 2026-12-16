@@ -7,10 +7,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Mi Clóset" />
-  <link rel="manifest" href="./manifest.json?v=14" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=14" />
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=14" />
-  <title>Mi Clóset · v0.14</title>
+  <link rel="manifest" href="./manifest.json?v=15" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=15" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=15" />
+  <title>Mi Clóset · v0.15</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -370,7 +370,7 @@
       border-radius: 18px;
       border: 1px solid var(--border);
       overflow: hidden;
-      background: radial-gradient(circle at 50% 22%, #2c324a, #0c0f16 80%);
+      background: radial-gradient(circle at 50% 22%, #313854, #0c0f16 82%);
       touch-action: none;
       display: flex;
       align-items: center;
@@ -552,7 +552,7 @@
   <div class="topbar">
     <div class="brand-title">
       <h1>👗 Mi Clóset</h1>
-      <p class="sub" id="profile-sub">Perfil: Diego · v0.14</p>
+      <p class="sub" id="profile-sub">Perfil: Diego · v0.15</p>
     </div>
     <div class="profile-switch">
       <label for="profile-select">Perfil</label>
@@ -720,11 +720,11 @@
       <div id="saved-list"></div>
     </section>
 
-    <!-- TAB 4: AVATAR 3D CARICATURA -->
+    <!-- TAB 4: AVATAR 3D ESTILO BITMOJI / MEMOJI + PRENDAS EN 3D -->
     <section id="avatar" class="panel">
       <div class="card">
-        <strong>🧍 Avatar 3D Caricatura</strong>
-        <p class="note-hint">Arrastra para rotar el personaje 3D. Usa la versión de caricatura guardada de cada prenda.</p>
+        <strong>🧍 Avatar 3D Estilo Bitmoji / Memoji</strong>
+        <p class="note-hint">Arrastra para rotar el personaje. Las prendas se modelan en 3D con la textura de caricatura guardada.</p>
 
         <div class="avatar-stage-wrap" style="margin-top:12px;">
           <div>
@@ -738,8 +738,8 @@
               <div>
                 <label for="avatar-skin">Tono de piel</label>
                 <select id="avatar-skin">
-                  <option value="#f5d0a9">Claro</option>
-                  <option value="#e0ac69" selected>Medio / Trigueño</option>
+                  <option value="#fde2c4">Claro</option>
+                  <option value="#e5b382" selected>Medio / Trigueño</option>
                   <option value="#c68642">Moreno claro</option>
                   <option value="#8d5524">Moreno oscuro</option>
                 </select>
@@ -748,19 +748,19 @@
                 <label for="avatar-hair-color">Color de cabello</label>
                 <select id="avatar-hair-color">
                   <option value="#1c1917">Negro</option>
-                  <option value="#2c1d14" selected>Castaño oscuro</option>
-                  <option value="#6b4423">Castaño claro</option>
-                  <option value="#b45309">Rubio / Miel</option>
+                  <option value="#3b2314" selected>Castaño oscuro</option>
+                  <option value="#7c4a21">Castaño claro</option>
+                  <option value="#d97706">Rubio / Miel</option>
                 </select>
               </div>
             </div>
 
             <div class="row">
               <div>
-                <label for="avatar-hair-style">Estilo de cabello</label>
+                <label for="avatar-hair-style">Peinado</label>
                 <select id="avatar-hair-style">
-                  <option value="short">Corto</option>
-                  <option value="long">Largo</option>
+                  <option value="short">Corto con volumen</option>
+                  <option value="long">Largo con caída</option>
                 </select>
               </div>
               <div>
@@ -769,6 +769,24 @@
                   <option value="0.9">Delgada</option>
                   <option value="1" selected>Regular</option>
                   <option value="1.1">Atlética / Amplia</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label for="avatar-mood">Expresión facial</label>
+                <select id="avatar-mood">
+                  <option value="smile" selected>Sonrisa amigable</option>
+                  <option value="bigSmile">Sonrisa amplia</option>
+                  <option value="chill">Tranquila</option>
+                </select>
+              </div>
+              <div>
+                <label for="avatar-glasses">Accesorio facial</label>
+                <select id="avatar-glasses">
+                  <option value="none" selected>Ninguno</option>
+                  <option value="glasses">Lentes</option>
                 </select>
               </div>
             </div>
@@ -802,7 +820,6 @@
     </button>
   </nav>
 
-  <!-- MODAL DE IMAGEN GRANDE -->
   <div id="photo-modal" class="photo-modal" role="dialog" aria-modal="true" aria-labelledby="modal-item-title">
     <div class="photo-modal-card">
       <div class="photo-modal-header">
@@ -819,7 +836,6 @@
     </div>
   </div>
 
-  <!-- MODAL PARA EDITAR PRENDA EXISTENTE -->
   <div id="edit-item-modal" class="photo-modal" role="dialog" aria-modal="true" aria-labelledby="edit-item-title">
     <div class="photo-modal-card">
       <div class="photo-modal-header">
@@ -906,10 +922,10 @@
 
     const CATEGORIES = ["Top", "Bottom", "Calzado", "Calcetines", "Gorras", "Accesorios", "Extra"];
     const TAB_ORDER = ["outfit", "closet", "saved", "avatar"];
-    const PROFILE_KEY = "vibe_closet_active_profile_v14";
-    const APP_SIM_KEY = "vibe_closet_app_sim_v14";
-    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v14";
-    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v14";
+    const PROFILE_KEY = "vibe_closet_active_profile_v15";
+    const APP_SIM_KEY = "vibe_closet_app_sim_v15";
+    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v15";
+    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v15";
 
     const MOTIVATIONAL_QUOTES = [
       "Hoy es un gran día para empezar con buena actitud y romperla en lo que hagas.",
@@ -960,9 +976,9 @@
 
     function getStorageKeys(profile) {
       return {
-        itemsKey: `vibe_closet_${profile}_items_v14`,
-        savedKey: `vibe_closet_${profile}_saved_v14`,
-        avatarKey: `vibe_closet_${profile}_avatar_v14`
+        itemsKey: `vibe_closet_${profile}_items_v15`,
+        savedKey: `vibe_closet_${profile}_saved_v15`,
+        avatarKey: `vibe_closet_${profile}_avatar_v15`
       };
     }
 
@@ -1234,9 +1250,34 @@
       alert("Prenda actualizada ✅");
     });
 
+    // PERSONAJE 3D BITMOJI / MEMOJI + PRENDAS MODELADAS EN 3D
     let scene, camera, renderer, avatarRoot, bodyMeshes = [], hairMeshes = [];
-    let garmentMeshes = {};
+    let mouthMesh = null, glassesGroup = null;
+    let garmentGroups = {};
     let isDragging3D = false, prevPointerX = 0, targetRotY = 0.2;
+
+    function buildShoe3D(sideSign) {
+      const shoeGroup = new THREE.Group();
+      const soleMat = new THREE.MeshStandardMaterial({ color: "#f8fafc", roughness: 0.7 });
+      const upperMat = new THREE.MeshStandardMaterial({ color: "#6366f1", roughness: 0.5 });
+
+      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.045, 0.28), soleMat);
+      sole.position.set(0, 0.022, 0.03);
+      shoeGroup.add(sole);
+
+      const upper = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.085, 0.22), upperMat);
+      upper.position.set(0, 0.075, 0.01);
+      shoeGroup.add(upper);
+
+      const toe = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 16), upperMat);
+      toe.scale.set(1.0, 0.75, 1.1);
+      toe.position.set(0, 0.068, 0.11);
+      shoeGroup.add(toe);
+
+      shoeGroup.position.set(sideSign * 0.115, 0.16, 0.02);
+      shoeGroup.userData.upperMat = upperMat;
+      return shoeGroup;
+    }
 
     function init3DAvatar() {
       const box = document.getElementById("avatar-3d-container");
@@ -1253,7 +1294,7 @@
 
         scene = new THREE.Scene();
         camera = new THREE.PerspectiveCamera(34, w / h, 0.1, 100);
-        camera.position.set(0, 1.15, 3.6);
+        camera.position.set(0, 1.16, 3.55);
         camera.lookAt(0, 1.08, 0);
 
         renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -1262,147 +1303,206 @@
         box.innerHTML = "";
         box.appendChild(renderer.domElement);
 
-        scene.add(new THREE.AmbientLight(0xffffff, 1.1));
-        const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.0);
-        keyLight.position.set(2.2, 4.0, 3.5);
+        scene.add(new THREE.AmbientLight(0xffffff, 1.15));
+        const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.05);
+        keyLight.position.set(2.4, 4.2, 3.6);
         scene.add(keyLight);
-        const fillLight = new THREE.DirectionalLight(0xc7d2fe, 0.5);
-        fillLight.position.set(-2.5, 2.0, 2.0);
-        scene.add(fillLight);
+        const rimLight = new THREE.DirectionalLight(0xa5b4fc, 0.55);
+        rimLight.position.set(-2.5, 2.0, -1.8);
+        scene.add(rimLight);
 
         avatarRoot = new THREE.Group();
         scene.add(avatarRoot);
 
-        const skinMat = new THREE.MeshStandardMaterial({ color: "#e0ac69", roughness: 0.55, metalness: 0.05 });
-        const hairMat = new THREE.MeshStandardMaterial({ color: "#2c1d14", roughness: 0.65, metalness: 0.05 });
-        const eyeMat = new THREE.MeshStandardMaterial({ color: "#111827", roughness: 0.2 });
-        const lipMat = new THREE.MeshStandardMaterial({ color: "#b45353", roughness: 0.5 });
+        const skinMat = new THREE.MeshStandardMaterial({ color: "#e5b382", roughness: 0.5, metalness: 0.04 });
+        const hairMat = new THREE.MeshStandardMaterial({ color: "#3b2314", roughness: 0.6, metalness: 0.05 });
+        const irisMat = new THREE.MeshStandardMaterial({ color: "#1e293b", roughness: 0.25 });
+        const shineMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.1 });
+        const lipMat = new THREE.MeshStandardMaterial({ color: "#be5b5b", roughness: 0.45 });
+        const cheekMat = new THREE.MeshStandardMaterial({ color: "#e88d8d", transparent: true, opacity: 0.35 });
 
         const trackSkin = (m) => { bodyMeshes.push(m); return m; };
         const trackHair = (m) => { hairMeshes.push(m); return m; };
 
-        const head = trackSkin(new THREE.Mesh(new THREE.SphereGeometry(0.26, 36, 36), skinMat));
-        head.scale.set(0.94, 1.08, 0.98);
+        // Cabeza estilo Bitmoji / Memoji con mejillas y mandíbula redondeada
+        const head = trackSkin(new THREE.Mesh(new THREE.SphereGeometry(0.27, 36, 36), skinMat));
+        head.scale.set(0.96, 1.06, 1.0);
         head.position.set(0, 1.82, 0);
         avatarRoot.add(head);
 
-        const chin = trackSkin(new THREE.Mesh(new THREE.SphereGeometry(0.14, 24, 24), skinMat));
-        chin.scale.set(1.05, 0.72, 0.95);
-        chin.position.set(0, 1.61, 0.06);
-        avatarRoot.add(chin);
+        const jaw = trackSkin(new THREE.Mesh(new THREE.SphereGeometry(0.18, 28, 28), skinMat));
+        jaw.scale.set(1.12, 0.75, 0.95);
+        jaw.position.set(0, 1.63, 0.05);
+        avatarRoot.add(jaw);
 
-        const leftEar = trackSkin(new THREE.Mesh(new THREE.SphereGeometry(0.052, 20, 20), skinMat));
-        leftEar.scale.set(0.55, 1.0, 0.85);
-        leftEar.position.set(-0.245, 1.80, 0);
+        // Mejillas suaves estilo caricatura
+        const leftCheek = new THREE.Mesh(new THREE.SphereGeometry(0.048, 16, 16), cheekMat);
+        leftCheek.scale.set(1.2, 0.8, 0.5);
+        leftCheek.position.set(-0.145, 1.75, 0.22);
+        avatarRoot.add(leftCheek);
+
+        const rightCheek = new THREE.Mesh(new THREE.SphereGeometry(0.048, 16, 16), cheekMat);
+        rightCheek.scale.set(1.2, 0.8, 0.5);
+        rightCheek.position.set(0.145, 1.75, 0.22);
+        avatarRoot.add(rightCheek);
+
+        // Orejas
+        const leftEar = trackSkin(new THREE.Mesh(new THREE.SphereGeometry(0.055, 20, 20), skinMat));
+        leftEar.scale.set(0.55, 1.05, 0.85);
+        leftEar.position.set(-0.255, 1.80, 0);
         avatarRoot.add(leftEar);
 
-        const rightEar = trackSkin(new THREE.Mesh(new THREE.SphereGeometry(0.052, 20, 20), skinMat));
-        rightEar.scale.set(0.55, 1.0, 0.85);
-        rightEar.position.set(0.245, 1.80, 0);
+        const rightEar = trackSkin(new THREE.Mesh(new THREE.SphereGeometry(0.055, 20, 20), skinMat));
+        rightEar.scale.set(0.55, 1.05, 0.85);
+        rightEar.position.set(0.255, 1.80, 0);
         avatarRoot.add(rightEar);
 
-        const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.028, 16, 16), eyeMat);
-        leftEye.position.set(-0.088, 1.83, 0.245);
+        // Ojos con brillo estilo Bitmoji/Memoji + cejas + nariz
+        const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.034, 18, 18), irisMat);
+        leftEye.position.set(-0.092, 1.83, 0.25);
         avatarRoot.add(leftEye);
 
-        const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.028, 16, 16), eyeMat);
-        rightEye.position.set(0.088, 1.83, 0.245);
+        const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.034, 18, 18), irisMat);
+        rightEye.position.set(0.092, 1.83, 0.25);
         avatarRoot.add(rightEye);
 
-        const leftBrow = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.016, 0.02), hairMat);
-        leftBrow.position.set(-0.088, 1.885, 0.245);
+        const leftShine = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 10), shineMat);
+        leftShine.position.set(-0.08, 1.844, 0.278);
+        avatarRoot.add(leftShine);
+
+        const rightShine = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 10), shineMat);
+        rightShine.position.set(0.104, 1.844, 0.278);
+        avatarRoot.add(rightShine);
+
+        const leftBrow = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.018, 0.022), hairMat);
+        leftBrow.position.set(-0.092, 1.895, 0.25);
         avatarRoot.add(leftBrow);
 
-        const rightBrow = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.016, 0.02), hairMat);
-        rightBrow.position.set(0.088, 1.885, 0.245);
+        const rightBrow = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.018, 0.022), hairMat);
+        rightBrow.position.set(0.092, 1.895, 0.25);
         avatarRoot.add(rightBrow);
 
-        const nose = trackSkin(new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.085, 18), skinMat));
-        nose.rotation.x = Math.PI / 2.2;
-        nose.position.set(0, 1.77, 0.275);
+        const nose = trackSkin(new THREE.Mesh(new THREE.SphereGeometry(0.036, 18, 18), skinMat));
+        nose.scale.set(0.9, 1.1, 1.25);
+        nose.position.set(0, 1.77, 0.278);
         avatarRoot.add(nose);
 
-        const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.018, 0.02), lipMat);
-        mouth.position.set(0, 1.69, 0.252);
-        avatarRoot.add(mouth);
+        mouthMesh = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.022, 0.024), lipMat);
+        mouthMesh.position.set(0, 1.69, 0.258);
+        avatarRoot.add(mouthMesh);
 
+        // Lentes opcionales
+        glassesGroup = new THREE.Group();
+        const frameMat = new THREE.MeshStandardMaterial({ color: "#111827", roughness: 0.3, metalness: 0.4 });
+        const leftRim = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.008, 10, 24), frameMat);
+        leftRim.position.set(-0.092, 1.83, 0.275);
+        const rightRim = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.008, 10, 24), frameMat);
+        rightRim.position.set(0.092, 1.83, 0.275);
+        const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.008, 0.008), frameMat);
+        bridge.position.set(0, 1.83, 0.275);
+        glassesGroup.add(leftRim, rightRim, bridge);
+        glassesGroup.visible = false;
+        avatarRoot.add(glassesGroup);
+
+        // Cuello y cuerpo
         const neck = trackSkin(new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.14, 24), skinMat));
         neck.position.set(0, 1.52, 0);
         avatarRoot.add(neck);
 
+        // Cabello con volumen arriba y mechones
         const hairCap = trackHair(new THREE.Mesh(
-          new THREE.SphereGeometry(0.272, 32, 32, 0, Math.PI * 2, 0, Math.PI * 0.44),
+          new THREE.SphereGeometry(0.282, 32, 32, 0, Math.PI * 2, 0, Math.PI * 0.45),
           hairMat
         ));
-        hairCap.position.set(0, 1.85, -0.015);
+        hairCap.position.set(0, 1.86, -0.015);
         avatarRoot.add(hairCap);
 
-        const hairLongBack = trackHair(new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.56, 0.16), hairMat));
-        hairLongBack.position.set(0, 1.54, -0.16);
+        const hairLongBack = trackHair(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.62, 0.18), hairMat));
+        hairLongBack.position.set(0, 1.50, -0.16);
         hairLongBack.name = "longHair";
         avatarRoot.add(hairLongBack);
 
-        const torso = trackSkin(new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.21, 0.62, 28), skinMat));
+        const torso = trackSkin(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.20, 0.62, 28), skinMat));
         torso.position.set(0, 1.16, 0);
         avatarRoot.add(torso);
 
-        const leftArm = trackSkin(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.052, 0.52, 20), skinMat));
-        leftArm.position.set(-0.34, 1.15, 0);
+        const leftArm = trackSkin(new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.05, 0.52, 20), skinMat));
+        leftArm.position.set(-0.33, 1.15, 0);
         leftArm.rotation.z = 0.12;
         avatarRoot.add(leftArm);
 
-        const rightArm = trackSkin(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.052, 0.52, 20), skinMat));
-        rightArm.position.set(0.34, 1.15, 0);
+        const rightArm = trackSkin(new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.05, 0.52, 20), skinMat));
+        rightArm.position.set(0.33, 1.15, 0);
         rightArm.rotation.z = -0.12;
         avatarRoot.add(rightArm);
 
-        const leftLeg = trackSkin(new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.068, 0.6, 20), skinMat));
-        leftLeg.position.set(-0.115, 0.54, 0);
+        const leftLeg = trackSkin(new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.065, 0.58, 20), skinMat));
+        leftLeg.position.set(-0.115, 0.55, 0);
         avatarRoot.add(leftLeg);
 
-        const rightLeg = trackSkin(new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.068, 0.6, 20), skinMat));
-        rightLeg.position.set(0.115, 0.54, 0);
+        const rightLeg = trackSkin(new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.065, 0.58, 20), skinMat));
+        rightLeg.position.set(0.115, 0.55, 0);
         avatarRoot.add(rightLeg);
 
-        const topOverlay = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.268, 0.225, 0.54, 28, 1, true),
-          new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.96, side: THREE.DoubleSide })
-        );
-        topOverlay.position.set(0, 1.19, 0);
-        avatarRoot.add(topOverlay);
-        garmentMeshes.Top = topOverlay;
+        // PRENDAS MODELADAS EN 3D (NO CAJAS SIMPLES)
+        // 1. Top 3D (cuerpo + manga izquierda + manga derecha)
+        const topGroup = new THREE.Group();
+        const topMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55 });
+        const topBody = new THREE.Mesh(new THREE.CylinderGeometry(0.258, 0.218, 0.52, 28), topMat);
+        topBody.position.set(0, 1.21, 0);
+        const topSleeveL = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.062, 0.2, 18), topMat);
+        topSleeveL.position.set(-0.30, 1.32, 0);
+        topSleeveL.rotation.z = 0.25;
+        const topSleeveR = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.062, 0.2, 18), topMat);
+        topSleeveR.position.set(0.30, 1.32, 0);
+        topSleeveR.rotation.z = -0.25;
+        topGroup.add(topBody, topSleeveL, topSleeveR);
+        topGroup.userData.mat = topMat;
+        avatarRoot.add(topGroup);
+        garmentGroups.Top = topGroup;
 
-        const extraOverlay = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.285, 0.242, 0.58, 28, 1, true),
-          new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, side: THREE.DoubleSide })
-        );
-        extraOverlay.position.set(0, 1.18, 0);
-        avatarRoot.add(extraOverlay);
-        garmentMeshes.Extra = extraOverlay;
+        // 2. Extra / Chamarra 3D
+        const extraGroup = new THREE.Group();
+        const extraMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, transparent: true, opacity: 0.92 });
+        const extraBody = new THREE.Mesh(new THREE.CylinderGeometry(0.275, 0.235, 0.56, 28), extraMat);
+        extraBody.position.set(0, 1.20, 0);
+        extraGroup.add(extraBody);
+        extraGroup.userData.mat = extraMat;
+        avatarRoot.add(extraGroup);
+        garmentGroups.Extra = extraGroup;
 
-        const bottomOverlay = new THREE.Mesh(
-          new THREE.BoxGeometry(0.45, 0.46, 0.25),
-          new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.96 })
-        );
-        bottomOverlay.position.set(0, 0.64, 0);
-        avatarRoot.add(bottomOverlay);
-        garmentMeshes.Bottom = bottomOverlay;
+        // 3. Bottom 3D (dos perneras de pantalón/short)
+        const bottomGroup = new THREE.Group();
+        const bottomMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
+        const pantL = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.076, 0.44, 20), bottomMat);
+        pantL.position.set(-0.115, 0.65, 0);
+        const pantR = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.076, 0.44, 20), bottomMat);
+        pantR.position.set(0.115, 0.65, 0);
+        bottomGroup.add(pantL, pantR);
+        bottomGroup.userData.mat = bottomMat;
+        avatarRoot.add(bottomGroup);
+        garmentGroups.Bottom = bottomGroup;
 
-        const capOverlay = new THREE.Mesh(
-          new THREE.BoxGeometry(0.33, 0.13, 0.33),
-          new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.96 })
-        );
-        capOverlay.position.set(0, 2.05, 0.02);
-        avatarRoot.add(capOverlay);
-        garmentMeshes.Gorras = capOverlay;
+        // 4. Gorra 3D (domo + visera)
+        const capGroup = new THREE.Group();
+        const capMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.285, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.45), capMat);
+        dome.position.set(0, 1.87, -0.01);
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.02, 20, 1, false, -Math.PI * 0.4, Math.PI * 0.8), capMat);
+        brim.position.set(0, 1.85, 0.22);
+        capGroup.add(dome, brim);
+        capGroup.userData.mat = capMat;
+        avatarRoot.add(capGroup);
+        garmentGroups.Gorras = capGroup;
 
-        const shoesOverlay = new THREE.Mesh(
-          new THREE.BoxGeometry(0.42, 0.14, 0.32),
-          new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.96 })
-        );
-        shoesOverlay.position.set(0, 0.18, 0.04);
-        avatarRoot.add(shoesOverlay);
-        garmentMeshes.Calzado = shoesOverlay;
+        // 5. Calzado 3D (par de tenis/zapatos modelados)
+        const shoesGroup = new THREE.Group();
+        const shoeL = buildShoe3D(-1);
+        const shoeR = buildShoe3D(1);
+        shoesGroup.add(shoeL, shoeR);
+        shoesGroup.userData.mats = [shoeL.userData.upperMat, shoeR.userData.upperMat];
+        avatarRoot.add(shoesGroup);
+        garmentGroups.Calzado = shoesGroup;
 
         box.addEventListener("pointerdown", (e) => {
           isDragging3D = true;
@@ -1432,8 +1532,8 @@
 
     function getDefaultAvatarForProfile(profile) {
       return profile === "natalia"
-        ? { skin: "#e0ac69", hairColor: "#2c1d14", hairStyle: "long", build: "0.92" }
-        : { skin: "#e0ac69", hairColor: "#1c1917", hairStyle: "short", build: "1" };
+        ? { skin: "#e5b382", hairColor: "#3b2314", hairStyle: "long", build: "0.9", mood: "smile", glasses: "none" }
+        : { skin: "#e5b382", hairColor: "#1c1917", hairStyle: "short", build: "1", mood: "smile", glasses: "none" };
     }
 
     function loadAvatarConfig() {
@@ -1449,6 +1549,8 @@
       document.getElementById("avatar-hair-color").value = cfg.hairColor;
       document.getElementById("avatar-hair-style").value = cfg.hairStyle;
       document.getElementById("avatar-build").value = cfg.build;
+      document.getElementById("avatar-mood").value = cfg.mood || "smile";
+      document.getElementById("avatar-glasses").value = cfg.glasses || "none";
       renderAvatar();
     }
 
@@ -1458,6 +1560,8 @@
       const hairColor = document.getElementById("avatar-hair-color").value;
       const hairStyle = document.getElementById("avatar-hair-style").value;
       const build = parseFloat(document.getElementById("avatar-build").value || "1");
+      const mood = document.getElementById("avatar-mood").value;
+      const glasses = document.getElementById("avatar-glasses").value;
 
       if (avatarRoot && THREE) {
         bodyMeshes.forEach(m => m.material.color.set(skin));
@@ -1466,24 +1570,49 @@
           if (m.name === "longHair") m.visible = hairStyle === "long";
         });
         avatarRoot.scale.set(build, 1, build);
+
+        if (mouthMesh) {
+          if (mood === "bigSmile") {
+            mouthMesh.scale.set(1.25, 1.4, 1);
+            mouthMesh.rotation.z = 0;
+          } else if (mood === "chill") {
+            mouthMesh.scale.set(0.85, 0.8, 1);
+            mouthMesh.rotation.z = 0.08;
+          } else {
+            mouthMesh.scale.set(1.0, 1.0, 1);
+            mouthMesh.rotation.z = 0;
+          }
+        }
+
+        if (glassesGroup) {
+          glassesGroup.visible = glasses === "glasses";
+        }
       }
 
-      for (const [cat, mesh] of Object.entries(garmentMeshes)) {
+      for (const [cat, grp] of Object.entries(garmentGroups)) {
         const item = currentOutfit[cat];
         if (!item || !item.photo) {
-          if (mesh) mesh.visible = false;
+          if (grp) grp.visible = false;
           continue;
         }
-        if (mesh && THREE) {
-          mesh.visible = true;
+        if (grp && THREE) {
+          grp.visible = true;
           const tex = new THREE.TextureLoader().load(item.photo);
-          mesh.material.map = tex;
-          mesh.material.needsUpdate = true;
+          if (grp.userData.mat) {
+            grp.userData.mat.map = tex;
+            grp.userData.mat.needsUpdate = true;
+          }
+          if (Array.isArray(grp.userData.mats)) {
+            grp.userData.mats.forEach(m => {
+              m.map = tex;
+              m.needsUpdate = true;
+            });
+          }
         }
       }
     }
 
-    ["avatar-skin", "avatar-hair-color", "avatar-hair-style", "avatar-build"].forEach(id => {
+    ["avatar-skin", "avatar-hair-color", "avatar-hair-style", "avatar-build", "avatar-mood", "avatar-glasses"].forEach(id => {
       document.getElementById(id).addEventListener("change", renderAvatar);
     });
 
@@ -1493,7 +1622,9 @@
         skin: document.getElementById("avatar-skin").value,
         hairColor: document.getElementById("avatar-hair-color").value,
         hairStyle: document.getElementById("avatar-hair-style").value,
-        build: document.getElementById("avatar-build").value
+        build: document.getElementById("avatar-build").value,
+        mood: document.getElementById("avatar-mood").value,
+        glasses: document.getElementById("avatar-glasses").value
       };
       localStorage.setItem(avatarKey, JSON.stringify(cfg));
       alert("Avatar guardado ✅");
@@ -1599,7 +1730,7 @@
         if (items.length && !Object.keys(currentOutfit).length) {
           generateOutfit();
         }
-        subEl.textContent = `Perfil: ${label} · v0.14`;
+        subEl.textContent = `Perfil: ${label} · v0.15`;
         renderAll();
       } catch (err) {
         if (token !== activeLoadToken) return;
@@ -2091,14 +2222,14 @@
             const reg = await navigator.serviceWorker.ready;
             await reg.showNotification(msg.title, {
               body: `${msg.quote}\nOutfit: ${msg.outfitSummary}`,
-              icon: "./icon-192.png?v=14",
-              badge: "./icon-192.png?v=14"
+              icon: "./icon-192.png?v=15",
+              badge: "./icon-192.png?v=15"
             });
             return;
           }
           new Notification(msg.title, {
             body: `${msg.quote} | Outfit: ${msg.outfitSummary}`,
-            icon: "./icon-192.png?v=14"
+            icon: "./icon-192.png?v=15"
           });
         } catch {
           if (isManualTest) alert(`${msg.title}\n\n${msg.quote}\n\nOutfit: ${msg.outfitSummary}`);
@@ -2283,7 +2414,7 @@
     document.getElementById("export-btn").addEventListener("click", () => {
       const payload = {
         app: "mi-closet-pwa",
-        version: "0.14",
+        version: "0.15",
         profile: activeProfile,
         exportedAt: new Date().toISOString(),
         items,
