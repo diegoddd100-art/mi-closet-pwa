@@ -1441,4 +1441,761 @@
 
     function dataUrlToBlob(dataUrl) {
       const [header, base64] = dataUrl.split(",");
-      const mimeMatch = header.match(/
+      const mimeMatch = header.match(/data:(.*?);base64/);
+      const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return new Blob([bytes], { type: mime });
+    }
+
+    function applyBackgroundAndOutline(ctx, width, height, mode) {
+      if (mode === "clean") return;
+      const imgData = ctx.getImageData(0, 0, width, height);
+      const d = imgData.data;
+
+      if (mode === "nobg") {
+        const corners = [0, (width - 1) * 4, (height - 1) * width * 4, ((height - 1) * width + (width - 1)) * 4];
+        let br = 0, bg = 0, bb = 0;
+        corners.forEach(idx => { br += d[idx]; bg += d[idx + 1]; bb += d[idx + 2]; });
+        br /= 4; bg /= 4; bb /= 4;
+
+        for (let i = 0; i < d.length; i += 4) {
+          if (Math.hypot(d[i] - br, d[i + 1] - bg, d[i + 2] - bb) < 48) {
+            d[i] = 255; d[i + 1] = 255; d[i + 2] = 255;
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+      } else if (mode === "outline") {
+        const gray = new Float32Array(width * height);
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            const idx = (y * width + x) * 4;
+            gray[y * width + x] = 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
+          }
+        }
+        const outData = ctx.createImageData(width, height);
+        const od = outData.data;
+        for (let y = 1; y < height - 1; y++) {
+          for (let x = 1; x < width - 1; x++) {
+            const gx = -gray[(y - 1) * width + (x - 1)] + gray[(y - 1) * width + (x + 1)]
+              - 2 * gray[y * width + (x - 1)] + 2 * gray[y * width + (x + 1)]
+              - gray[(y + 1) * width + (x - 1)] + gray[(y + 1) * width + (x + 1)];
+            const gy = -gray[(y - 1) * width + (x - 1)] - 2 * gray[(y - 1) * width + x] - gray[(y - 1) * width + (x + 1)]
+              + gray[(y + 1) * width + (x - 1)] + 2 * gray[(y + 1) * width + x] + gray[(y + 1) * width + (x + 1)];
+            const val = Math.hypot(gx, gy) > 75 ? 20 : 248;
+            const oIdx = (y * width + x) * 4;
+            od[oIdx] = val; od[oIdx + 1] = val; od[oIdx + 2] = val; od[oIdx + 3] = 255;
+          }
+        }
+        ctx.putImageData(outData, 0, 0);
+      }
+    }
+
+    function compressToMaxKB(file, maxKB = MAX_PHOTO_KB, mode = "clean") {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const widths = [800, 640, 480];
+          const qualities = [0.75, 0.62, 0.5, 0.38];
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+          let bestDataUrl = "";
+
+          for (const maxW of widths) {
+            let { width, height } = img;
+            if (width > maxW) {
+              height = Math.round((height * maxW) / width);
+              width = maxW;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            ctx.clearRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            applyBackgroundAndOutline(ctx, width, height, mode);
+
+            for (const q of qualities) {
+              const candidate = canvas.toDataURL("image/jpeg", q);
+              bestDataUrl = candidate;
+              if (dataUrlSizeKB(candidate) <= maxKB) {
+                resolve({ dataUrl: candidate, sizeKB: dataUrlSizeKB(candidate) });
+                return;
+              }
+            }
+          }
+          resolve({ dataUrl: bestDataUrl, sizeKB: dataUrlSizeKB(bestDataUrl) });
+        };
+
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error("No se pudo leer la imagen."));
+        };
+
+        img.src = url;
+      });
+    }
+
+    async function uploadPhotoToSupabase(dataUrl, itemId) {
+      if (!dataUrl) return "";
+      const blob = dataUrlToBlob(dataUrl);
+      const filePath = `${activeProfile}/${itemId}.jpg`;
+      const { error: uploadErr } = await supabase.storage
+        .from(STORAGE_BUCKET)
+        .upload(filePath, blob, { contentType: "image/jpeg", upsert: true });
+      if (uploadErr) throw uploadErr;
+      const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(filePath);
+      return `${data.publicUrl}?t=${Date.now()}`;
+    }
+
+    document.getElementById("add-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("add-btn");
+      const name = document.getElementById("name").value.trim();
+      const category = document.getElementById("category").value;
+      const brand = document.getElementById("brand").value.trim();
+      const color = document.getElementById("color").value.trim() || "Sin color";
+      const fileInput = document.getElementById("photo");
+      const mode = document.querySelector('input[name="photoMode"]:checked')?.value || "clean";
+
+      if (!name) return;
+      btn.disabled = true;
+      setStatus("Procesando y subiendo prenda...", "");
+
+      try {
+        let compressedDataUrl = "", sizeInfo = "";
+        if (fileInput.files && fileInput.files[0]) {
+          const comp = await compressToMaxKB(fileInput.files[0], MAX_PHOTO_KB, mode);
+          compressedDataUrl = comp.dataUrl;
+          sizeInfo = ` (~${comp.sizeKB} KB)`;
+        }
+
+        const itemId = createId();
+        let finalPhotoUrl = compressedDataUrl ? await uploadPhotoToSupabase(compressedDataUrl, itemId) : "";
+        const newItem = { id: itemId, name, category, brand, color, photo: finalPhotoUrl };
+
+        const { error: insertErr } = await supabase
+          .from("items")
+          .insert({
+            id: itemId,
+            profile: activeProfile,
+            name,
+            category,
+            brand: brand || null,
+            color,
+            photo_url: finalPhotoUrl || null
+          });
+
+        if (insertErr) throw insertErr;
+
+        items.unshift(newItem);
+        saveLocalCache();
+        e.target.reset();
+        document.querySelector('input[name="photoMode"][value="clean"]').checked = true;
+        renderAll();
+        setStatus(`Prenda guardada${sizeInfo} ✅`, "ok");
+      } catch (err) {
+        setStatus(err.message || "Error al guardar la prenda.", "err");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function deleteItem(id) {
+      const { data, error } = await supabase
+        .from("items")
+        .delete()
+        .eq("id", id)
+        .eq("profile", activeProfile)
+        .select();
+
+      if (error) {
+        alert("Error al eliminar prenda: " + error.message);
+        return;
+      }
+      if (!data || data.length === 0) {
+        alert("No se encontró esa prenda en la base de datos para eliminar.");
+        return;
+      }
+
+      items = items.filter(i => i.id !== id);
+      saveLocalCache();
+      renderAll();
+
+      try {
+        await supabase.storage.from(STORAGE_BUCKET).remove([`${activeProfile}/${id}.jpg`]);
+      } catch {}
+    }
+    window.deleteItem = deleteItem;
+
+    function isLongBottom(bottomItem) {
+      if (!bottomItem) return false;
+      const text = `${bottomItem.name} ${bottomItem.color}`.toLowerCase();
+      const shortKeywords = ["short", "shorts", "bermuda", "bermudas", "falda", "minifalda"];
+      if (shortKeywords.some(k => text.includes(k))) return false;
+      const longKeywords = ["pantalón", "pantalon", "jeans", "mezclilla", "jogger", "pants", "cargo largo", "chino", "vestir"];
+      return longKeywords.some(k => text.includes(k));
+    }
+
+    function pickRandom(cat, excludeId = null) {
+      const pool = items.filter(i => i.category === cat);
+      if (!pool.length) return null;
+      if (pool.length > 1 && excludeId) {
+        const filtered = pool.filter(i => i.id !== excludeId);
+        return filtered[Math.floor(Math.random() * filtered.length)];
+      }
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function generateOutfit() {
+      const baseCats = ["Top", "Bottom", "Calzado", "Gorras", "Accesorios", "Extra"];
+      baseCats.forEach(cat => {
+        if (pinnedCategories.has(cat) && currentOutfit[cat]) return;
+        currentOutfit[cat] = pickRandom(cat);
+      });
+
+      const hideSocks = isLongBottom(currentOutfit["Bottom"]);
+      if (hideSocks) {
+        currentOutfit["Calcetines"] = null;
+      } else if (!pinnedCategories.has("Calcetines") || !currentOutfit["Calcetines"]) {
+        currentOutfit["Calcetines"] = pickRandom("Calcetines");
+      }
+
+      renderOutfit();
+      renderAvatar();
+    }
+
+    function rerollSingleCategory(cat) {
+      const prevId = currentOutfit[cat]?.id || null;
+      currentOutfit[cat] = pickRandom(cat, prevId);
+      if (cat === "Bottom" && isLongBottom(currentOutfit["Bottom"])) {
+        currentOutfit["Calcetines"] = null;
+      }
+      renderOutfit();
+      renderAvatar();
+    }
+    window.rerollSingleCategory = rerollSingleCategory;
+
+    function togglePin(cat) {
+      if (pinnedCategories.has(cat)) pinnedCategories.delete(cat);
+      else pinnedCategories.add(cat);
+      renderOutfit();
+    }
+    window.togglePin = togglePin;
+
+    function setEditingMode(outfitId) {
+      editingOutfitId = outfitId;
+      const banner = document.getElementById("editing-banner");
+      const saveBtn = document.getElementById("save-outfit-btn");
+      const saveAsNewBtn = document.getElementById("save-as-new-btn");
+
+      if (outfitId) {
+        banner.classList.add("show");
+        saveBtn.textContent = "💾 Actualizar outfit";
+        saveAsNewBtn.style.display = "inline-block";
+      } else {
+        banner.classList.remove("show");
+        saveBtn.textContent = "💾 Guardar outfit";
+        saveAsNewBtn.style.display = "none";
+      }
+    }
+
+    document.getElementById("cancel-edit-btn").addEventListener("click", () => {
+      setEditingMode(null);
+      pinnedCategories.clear();
+      renderOutfit();
+    });
+
+    function renderOutfit() {
+      const container = document.getElementById("outfit-result");
+      const actions = document.getElementById("outfit-actions");
+      const socksNote = document.getElementById("socks-note");
+
+      if (!items.length && !Object.values(currentOutfit).some(Boolean)) {
+        container.innerHTML = `<div class="empty">Agrega prendas en <b>Clóset</b> para generar outfits.</div>`;
+        actions.style.display = "none";
+        socksNote.textContent = "";
+        return;
+      }
+
+      const hideSocks = isLongBottom(currentOutfit["Bottom"]);
+      const visibleCats = hideSocks ? CATEGORIES.filter(c => c !== "Calcetines") : CATEGORIES;
+
+      socksNote.textContent = hideSocks
+        ? "👖 Bottom largo detectado: se omiten calcetines en la sugerencia."
+        : "🧦 Toca una foto para ampliarla, 🔄 para cambiar solo esa prenda o 📍 para fijarla.";
+
+      container.innerHTML = visibleCats.map(cat => {
+        const item = currentOutfit[cat];
+        const isPinned = pinnedCategories.has(cat);
+        return `
+          <div class="slot ${isPinned ? "pinned" : ""}">
+            <div class="badge">${cat}</div>
+            ${item ? `
+              ${item.photo
+                ? `<img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.name)}" title="Toca para ver en grande" onclick="openPhotoModalById('${item.id}')" />`
+                : `<div class="placeholder-img">${escapeHtml(item.color)}</div>`}
+              <div style="font-weight:600; font-size:0.88rem;">${escapeHtml(item.name)}</div>
+              <div style="color:var(--muted); font-size:0.76rem;">
+                ${escapeHtml(item.color)}${item.brand ? ` · ${escapeHtml(item.brand)}` : ""}
+              </div>
+              <div style="display:flex; gap:4px; justify-content:center; margin-top:6px;">
+                <button class="ghost" onclick="togglePin('${cat}')">${isPinned ? "📌 Fijado" : "📍 Fijar"}</button>
+                <button class="ghost" title="Cambiar solo esta prenda" onclick="rerollSingleCategory('${cat}')">🔄</button>
+              </div>
+            ` : `
+              <div class="placeholder-img">Vacío</div>
+              <div style="color:var(--muted); font-size:0.78rem;">Sin ${cat.toLowerCase()}</div>
+              <button class="ghost" style="margin-top:6px;" onclick="rerollSingleCategory('${cat}')">+ Elegir</button>
+            `}
+          </div>
+        `;
+      }).join("");
+
+      actions.style.display = "flex";
+    }
+
+    document.getElementById("gen-btn").addEventListener("click", generateOutfit);
+
+    async function persistOutfit(asNew = false) {
+      const occasion = document.getElementById("occasion").value;
+      const snapshot = Object.entries(currentOutfit)
+        .filter(([, v]) => Boolean(v))
+        .map(([cat, v]) => ({ ...v, category: cat }));
+
+      if (!snapshot.length) return;
+
+      const isUpdating = Boolean(editingOutfitId) && !asNew;
+      const targetId = isUpdating ? editingOutfitId : createId();
+      const outfitObj = {
+        id: targetId,
+        occasion,
+        date: new Date().toLocaleDateString(),
+        pieces: snapshot
+      };
+
+      if (isUpdating) {
+        const { data, error } = await supabase
+          .from("saved_outfits")
+          .update({ occasion, pieces: snapshot })
+          .eq("id", targetId)
+          .eq("profile", activeProfile)
+          .select();
+
+        if (error || !data || data.length === 0) {
+          alert("No se pudo actualizar en base de datos: " + (error?.message || "registro no encontrado"));
+          return;
+        }
+        const idx = savedOutfits.findIndex(o => o.id === targetId);
+        if (idx >= 0) savedOutfits[idx] = outfitObj;
+        else savedOutfits.unshift(outfitObj);
+      } else {
+        const { data, error } = await supabase
+          .from("saved_outfits")
+          .insert({
+            id: targetId,
+            profile: activeProfile,
+            occasion,
+            pieces: snapshot
+          })
+          .select();
+
+        if (error || !data || data.length === 0) {
+          alert("No se pudo guardar en base de datos: " + (error?.message || "error de inserción"));
+          return;
+        }
+        savedOutfits.unshift(outfitObj);
+      }
+
+      setEditingMode(null);
+      saveLocalCache();
+      renderAll();
+      alert(isUpdating ? "Outfit actualizado ✅" : "Outfit guardado ✅");
+    }
+
+    document.getElementById("save-outfit-btn").addEventListener("click", () => persistOutfit(false));
+    document.getElementById("save-as-new-btn").addEventListener("click", () => persistOutfit(true));
+
+    function toggleSavedExpand(outfitId) {
+      if (expandedSavedIds.has(outfitId)) expandedSavedIds.delete(outfitId);
+      else expandedSavedIds.add(outfitId);
+      renderSaved();
+    }
+    window.toggleSavedExpand = toggleSavedExpand;
+
+    function editSavedOutfit(outfitId) {
+      const outfit = savedOutfits.find(o => o.id === outfitId);
+      if (!outfit) return;
+
+      currentOutfit = {};
+      pinnedCategories.clear();
+
+      (outfit.pieces || []).forEach(piece => {
+        if (!piece || !piece.category) return;
+        const latestItem = items.find(i => i.id === piece.id);
+        currentOutfit[piece.category] = latestItem ? { ...latestItem } : { ...piece };
+        pinnedCategories.add(piece.category);
+      });
+
+      const occasionSelect = document.getElementById("occasion");
+      if ([...occasionSelect.options].some(o => o.value === outfit.occasion)) {
+        occasionSelect.value = outfit.occasion;
+      }
+
+      setEditingMode(outfitId);
+      switchTab("outfit");
+      renderAvatar();
+    }
+    window.editSavedOutfit = editSavedOutfit;
+
+    async function deleteSavedOutfit(outfitId) {
+      const cleanId = String(outfitId || "").trim();
+      if (!cleanId) return;
+      if (!confirm("¿Eliminar este outfit guardado?")) return;
+
+      try {
+        const { error } = await supabase
+          .from("saved_outfits")
+          .delete()
+          .eq("id", cleanId)
+          .eq("profile", activeProfile);
+
+        if (error) {
+          alert("Error al eliminar en Supabase: " + error.message);
+          return;
+        }
+
+        savedOutfits = savedOutfits.filter((o) => String(o.id) !== cleanId);
+        expandedSavedIds.delete(cleanId);
+        if (String(editingOutfitId) === cleanId) setEditingMode(null);
+        saveLocalCache(activeProfile);
+
+        const { data: freshOutfits, error: fetchErr } = await supabase
+          .from("saved_outfits")
+          .select("*")
+          .eq("profile", activeProfile)
+          .order("created_at", { ascending: false });
+
+        if (!fetchErr && Array.isArray(freshOutfits)) {
+          savedOutfits = freshOutfits.map((row) => ({
+            id: String(row.id),
+            occasion: row.occasion || "Cualquiera",
+            date: row.created_at
+              ? new Date(row.created_at).toLocaleDateString()
+              : new Date().toLocaleDateString(),
+            pieces: Array.isArray(row.pieces) ? row.pieces : []
+          }));
+          saveLocalCache(activeProfile);
+        }
+
+        renderAll();
+      } catch (err) {
+        alert("Error inesperado al eliminar: " + (err?.message || err));
+      }
+    }
+    window.deleteSavedOutfit = deleteSavedOutfit;
+
+    function buildDailyMessage() {
+      if (!Object.keys(currentOutfit).length && items.length) generateOutfit();
+      const quote = MOTIVATIONAL_QUOTES[Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length)];
+      const piecesText = Object.entries(currentOutfit)
+        .filter(([, v]) => Boolean(v))
+        .map(([cat, v]) => `${cat}: ${v.name}`)
+        .join(" · ");
+
+      return {
+        title: `✨ Tu outfit y boost del día (${activeProfile === "natalia" ? "Natalia" : "Diego"})`,
+        quote,
+        outfitSummary: piecesText || "Aún no tienes prendas suficientes para armar un outfit."
+      };
+    }
+
+    async function triggerDailyNotification(isManualTest = false) {
+      const msg = buildDailyMessage();
+      const preview = document.getElementById("daily-preview");
+      preview.style.display = "block";
+      preview.innerHTML = `
+        <strong>${escapeHtml(msg.title)}</strong><br/>
+        <em>"${escapeHtml(msg.quote)}"</em><br/>
+        <span style="color:#d1d5db;"><strong>Outfit sugerido:</strong> ${escapeHtml(msg.outfitSummary)}</span>
+      `;
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+            const reg = await navigator.serviceWorker.ready;
+            await reg.showNotification(msg.title, {
+              body: `${msg.quote}\nOutfit: ${msg.outfitSummary}`,
+              icon: "./icon-192.png?v=12",
+              badge: "./icon-192.png?v=12"
+            });
+            return;
+          }
+          new Notification(msg.title, {
+            body: `${msg.quote} | Outfit: ${msg.outfitSummary}`,
+            icon: "./icon-192.png?v=12"
+          });
+        } catch {
+          if (isManualTest) alert(`${msg.title}\n\n${msg.quote}\n\nOutfit: ${msg.outfitSummary}`);
+        }
+      } else if (isManualTest) {
+        alert(`${msg.title}\n\n${msg.quote}\n\nOutfit: ${msg.outfitSummary}`);
+      }
+    }
+
+    function scheduleDailyCheck() {
+      if (notifTimerId) clearInterval(notifTimerId);
+      const timeVal = document.getElementById("notif-time").value || "08:00";
+      localStorage.setItem(`${NOTIF_TIME_KEY}_${activeProfile}`, timeVal);
+
+      document.getElementById("notif-status").textContent =
+        `Hora configurada para ${activeProfile === "natalia" ? "Natalia" : "Diego"}: ${timeVal}`;
+
+      notifTimerId = setInterval(() => {
+        const targetTime = localStorage.getItem(`${NOTIF_TIME_KEY}_${activeProfile}`) || "08:00";
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        const currentHHMM = `${hh}:${mm}`;
+        const todayKey = `${now.toISOString().slice(0, 10)}_${targetTime}`;
+        const lastSent = localStorage.getItem(NOTIF_LAST_SENT_KEY);
+
+        if (currentHHMM === targetTime && lastSent !== todayKey) {
+          localStorage.setItem(NOTIF_LAST_SENT_KEY, todayKey);
+          triggerDailyNotification(false);
+        }
+      }, 15000);
+    }
+
+    document.getElementById("enable-notif-btn").addEventListener("click", async () => {
+      const timeVal = document.getElementById("notif-time").value || "08:00";
+      if ("Notification" in window && Notification.permission === "default") {
+        await Notification.requestPermission();
+      }
+      scheduleDailyCheck();
+
+      const { error } = await supabase
+        .from("notification_settings")
+        .update({ notify_time: timeVal, enabled: true, updated_at: new Date().toISOString() })
+        .eq("profile", activeProfile);
+
+      if (error) alert("Guardado local, pero hubo un error sincronizando hora en Supabase.");
+      else alert(`Horario (${timeVal}) guardado ✅`);
+    });
+
+    document.getElementById("test-notif-btn").addEventListener("click", async () => {
+      if ("Notification" in window && Notification.permission === "default") {
+        await Notification.requestPermission();
+      }
+      triggerDailyNotification(true);
+    });
+
+    function populateBrandFilter() {
+      const select = document.getElementById("filter-brand");
+      const currentVal = select.value;
+      const brands = [...new Set(items.map(i => (i.brand || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      select.innerHTML = `<option value="ALL">Todas las marcas</option>` + brands.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join("");
+      select.value = [...select.options].some(o => o.value === currentVal) ? currentVal : "ALL";
+    }
+
+    function renderCloset() {
+      document.getElementById("count").textContent = items.length;
+      populateBrandFilter();
+
+      const catFilter = document.getElementById("filter-category").value;
+      const brandFilter = document.getElementById("filter-brand").value;
+      const textFilter = document.getElementById("filter-color").value.trim().toLowerCase();
+
+      const filtered = items.filter(item => {
+        if (catFilter !== "ALL" && item.category !== catFilter) return false;
+        if (brandFilter !== "ALL" && (item.brand || "").trim() !== brandFilter) return false;
+        if (textFilter) {
+          const hay = `${item.name} ${item.color} ${item.brand || ""} ${item.category}`.toLowerCase();
+          if (!hay.includes(textFilter)) return false;
+        }
+        return true;
+      });
+
+      const groupedContainer = document.getElementById("closet-grouped");
+      if (!filtered.length) {
+        groupedContainer.innerHTML = `<div class="empty">No hay prendas que coincidan con los filtros actuales.</div>`;
+        return;
+      }
+
+      const categoriesToShow = catFilter === "ALL" ? CATEGORIES : [catFilter];
+      groupedContainer.innerHTML = categoriesToShow.map(cat => {
+        const catItems = filtered.filter(i => i.category === cat);
+        if (!catItems.length) return "";
+        return `
+          <div class="category-section">
+            <div class="category-title">
+              <span>${cat}</span>
+              <span class="badge">${catItems.length}</span>
+            </div>
+            <div class="closet-list">
+              ${catItems.map(item => `
+                <div class="item-card">
+                  ${item.photo
+                    ? `<img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.name)}" title="Toca para ver en grande" onclick="openPhotoModalById('${item.id}')" />`
+                    : `<div class="placeholder-img">${escapeHtml(item.color)}</div>`}
+                  <div>
+                    <span class="badge">${escapeHtml(item.category)}</span>
+                    ${item.brand ? `<span class="brand-tag">${escapeHtml(item.brand)}</span>` : ""}
+                  </div>
+                  <div style="font-weight:600; font-size:0.9rem; margin-top:4px;">${escapeHtml(item.name)}</div>
+                  <div style="color:var(--muted); font-size:0.78rem;">${escapeHtml(item.color)}</div>
+                  <button class="ghost" style="margin-top:8px; color:#f87171;" onclick="deleteItem('${item.id}')">Eliminar</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("filter-category").addEventListener("change", renderCloset);
+    document.getElementById("filter-brand").addEventListener("change", renderCloset);
+    document.getElementById("filter-color").addEventListener("input", renderCloset);
+
+    function renderSaved() {
+      const list = document.getElementById("saved-list");
+      document.getElementById("saved-count").textContent = savedOutfits.length;
+      if (!savedOutfits.length) {
+        list.innerHTML = `<div class="empty">Todavía no has guardado outfits.</div>`;
+        return;
+      }
+
+      list.innerHTML = savedOutfits.map(o => {
+        const isExpanded = expandedSavedIds.has(o.id);
+        const pieces = Array.isArray(o.pieces) ? o.pieces : [];
+        return `
+          <div class="saved-card ${isExpanded ? "expanded" : ""}">
+            <div class="saved-header" onclick="toggleSavedExpand('${o.id}')">
+              <div>
+                <strong>${escapeHtml(o.occasion)}</strong>
+                <span style="color:var(--muted); font-size:0.8rem; margin-left:6px;">· ${escapeHtml(o.date)}</span>
+                <div style="margin-top:6px; font-size:0.84rem; color:#d1d5db;">
+                  ${pieces.map(p => `<span class="badge">${escapeHtml(p.category)}: ${escapeHtml(p.name)}</span> `).join("")}
+                </div>
+              </div>
+              <span class="badge">${isExpanded ? "▲ Ocultar fotos" : "▼ Ver conjunto"}</span>
+            </div>
+
+            ${isExpanded ? `
+              <div class="saved-pieces-grid">
+                ${pieces.map(p => {
+                  const latest = items.find(i => i.id === p.id);
+                  const photoUrl = latest?.photo || p.photo || "";
+                  return `
+                    <div class="saved-piece">
+                      <div class="badge">${escapeHtml(p.category)}</div>
+                      ${photoUrl
+                        ? `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(p.name)}" title="Toca para ampliar" onclick="openPhotoModalById('${p.id}')" />`
+                        : `<div class="placeholder-img">${escapeHtml(p.color || "Sin foto")}</div>`}
+                      <div style="font-weight:600; font-size:0.82rem;">${escapeHtml(p.name)}</div>
+                      <div style="color:var(--muted); font-size:0.74rem;">${escapeHtml(p.color || "")}</div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            ` : ""}
+
+            <div class="actions">
+              <button class="ghost" type="button" onclick="toggleSavedExpand('${o.id}')">
+                ${isExpanded ? "👁️ Cerrar vista" : "👁️ Ver con fotos"}
+              </button>
+              <button class="ghost" type="button" onclick="editSavedOutfit('${o.id}')">✏️ Editar</button>
+              <button class="danger" type="button" onclick="deleteSavedOutfit('${o.id}')">🗑️ Eliminar</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("export-btn").addEventListener("click", () => {
+      const payload = {
+        app: "mi-closet-pwa",
+        version: "0.12",
+        profile: activeProfile,
+        exportedAt: new Date().toISOString(),
+        items,
+        savedOutfits
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `closet-${activeProfile}-backup.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus("Respaldo JSON exportado ✅", "ok");
+    });
+
+    document.getElementById("import-file").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!Array.isArray(data.items)) throw new Error("Archivo JSON inválido.");
+        items = data.items;
+        savedOutfits = Array.isArray(data.savedOutfits) ? data.savedOutfits : [];
+        saveLocalCache();
+        renderAll();
+        setStatus(`Se importaron ${items.length} prendas ✅`, "ok");
+      } catch (err) {
+        setStatus(err.message || "Error al importar JSON.", "err");
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    function renderAll() {
+      renderCloset();
+      renderSaved();
+      renderOutfit();
+      renderAvatar();
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", async () => {
+        try {
+          const reg = await navigator.serviceWorker.register("./sw.js");
+          if (reg.waiting) {
+            waitingWorker = reg.waiting;
+            document.getElementById("update-banner").classList.add("show");
+          }
+          reg.addEventListener("updatefound", () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener("statechange", () => {
+              if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+                waitingWorker = newWorker;
+                document.getElementById("update-banner").classList.add("show");
+              }
+            });
+          });
+        } catch {}
+      });
+
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        window.location.reload();
+      });
+    }
+
+    try {
+      applyAppModeClass();
+      setupInstallBanner();
+      init3DAvatar();
+      await loadProfileData();
+      scheduleDailyCheck();
+    } catch (bootErr) {
+      console.error("Boot error:", bootErr);
+      showBootNotice("Hubo un detalle al iniciar: " + (bootErr?.message || bootErr));
+      renderAll();
+    }
+  </script>
+</body>
+</html>
