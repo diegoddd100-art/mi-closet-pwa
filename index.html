@@ -7,10 +7,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Mi Clóset" />
-  <link rel="manifest" href="./manifest.json?v=13" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=13" />
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=13" />
-  <title>Mi Clóset · v0.13</title>
+  <link rel="manifest" href="./manifest.json?v=14" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=14" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=14" />
+  <title>Mi Clóset · v0.14</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -254,32 +254,47 @@
     .status-msg.ok { color: var(--ok); }
     .status-msg.err { color: var(--err); }
 
-    .photo-tools-box {
+    /* Selector de 3 opciones antes de guardar */
+    .pre-upload-choices {
+      display: none;
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
       margin-bottom: 10px;
     }
-    .photo-modes {
+    .pre-upload-choices.show { display: block; }
+    .choices-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-top: 6px;
+      margin-top: 8px;
     }
-    @media (max-width: 600px) { .photo-modes { grid-template-columns: 1fr; } }
-    .mode-chip {
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    .choice-card {
       background: var(--card);
-      border: 1px solid var(--border);
+      border: 2px solid var(--border);
       border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 0.8rem;
+      padding: 6px;
+      text-align: center;
       cursor: pointer;
     }
-    .mode-chip input { width: auto; margin: 0; }
+    .choice-card.selected {
+      border-color: var(--ok);
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35);
+    }
+    .choice-card img {
+      width: 100%;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 7px;
+      margin-bottom: 4px;
+    }
+    .choice-card span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text);
+      font-weight: 600;
+    }
 
     .outfit-grid {
       display: grid;
@@ -361,45 +376,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-
-    /* Selector de 3 opciones de caricatura por prenda */
-    .cartoon-picker-box {
-      margin-top: 12px;
-      padding: 10px;
-      border-radius: 12px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-    }
-    .cartoon-options-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .cartoon-choice {
-      background: var(--card);
-      border: 2px solid var(--border);
-      border-radius: 10px;
-      padding: 6px;
-      text-align: center;
-      cursor: pointer;
-    }
-    .cartoon-choice.selected {
-      border-color: var(--ok);
-      box-shadow: 0 0 0 1px rgba(16,185,129,0.4);
-    }
-    .cartoon-choice img {
-      width: 100%;
-      height: 68px;
-      object-fit: cover;
-      border-radius: 6px;
-      margin-bottom: 4px;
-    }
-    .cartoon-choice span {
-      display: block;
-      font-size: 0.7rem;
-      color: var(--muted);
     }
 
     .category-section { margin-bottom: 18px; }
@@ -517,6 +493,8 @@
       padding: 14px;
       position: relative;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      max-height: 92vh;
+      overflow-y: auto;
     }
     .photo-modal-header {
       display: flex;
@@ -542,11 +520,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      max-height: 72vh;
+      max-height: 60vh;
     }
     .photo-modal-img-wrap img {
       width: 100%;
-      max-height: 72vh;
+      max-height: 60vh;
       object-fit: contain;
       display: block;
     }
@@ -575,7 +553,7 @@
   <div class="topbar">
     <div class="brand-title">
       <h1>👗 Mi Clóset</h1>
-      <p class="sub" id="profile-sub">Perfil: Diego · v0.13</p>
+      <p class="sub" id="profile-sub">Perfil: Diego · v0.14</p>
     </div>
     <div class="profile-switch">
       <label for="profile-select">Perfil</label>
@@ -686,22 +664,10 @@
           </div>
         </div>
 
-        <div class="photo-tools-box">
-          <label style="margin:0;">🎨 Procesado antes de subir (en el dispositivo)</label>
-          <div class="photo-modes">
-            <label class="mode-chip">
-              <input type="radio" name="photoMode" value="clean" checked />
-              <span>Normal (comprimida)</span>
-            </label>
-            <label class="mode-chip">
-              <input type="radio" name="photoMode" value="nobg" />
-              <span>Quitar fondo</span>
-            </label>
-            <label class="mode-chip">
-              <input type="radio" name="photoMode" value="outline" />
-              <span>Solo outline</span>
-            </label>
-          </div>
+        <!-- 3 opciones antes de guardar la prenda -->
+        <div id="pre-upload-choices" class="pre-upload-choices">
+          <strong style="font-size:0.82rem;">🎨 Elige cómo guardar esta prenda (se usará esa versión al guardar):</strong>
+          <div id="pre-upload-grid" class="choices-grid"></div>
         </div>
 
         <button class="primary" id="add-btn" type="submit">+ Agregar prenda</button>
@@ -756,32 +722,16 @@
       <div id="saved-list"></div>
     </section>
 
-    <!-- TAB 4: AVATAR 3D CARICATURA + 3 OPCIONES DE PRENDA -->
+    <!-- TAB 4: AVATAR 3D CARICATURA -->
     <section id="avatar" class="panel">
       <div class="card">
-        <strong>🧍 Avatar 3D Caricatura y prendas ilustradas</strong>
-        <p class="note-hint">Arrastra para rotar el personaje 3D. Elige qué prenda inspeccionar y selecciona entre 3 estilos de caricatura.</p>
+        <strong>🧍 Avatar 3D Caricatura</strong>
+        <p class="note-hint">Arrastra para rotar el personaje 3D. Usa la versión de caricatura guardada de cada prenda.</p>
 
         <div class="avatar-stage-wrap" style="margin-top:12px;">
           <div>
             <div id="avatar-3d-container" class="avatar-3d-box">
               <span class="note-hint">Cargando personaje 3D...</span>
-            </div>
-
-            <div class="cartoon-picker-box">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <strong style="font-size:0.8rem;">🎨 3 opciones de caricatura para:</strong>
-                <select id="cartoon-target-cat" style="width:auto; padding:4px 8px; font-size:0.76rem;">
-                  <option value="Top">Top</option>
-                  <option value="Bottom">Bottom</option>
-                  <option value="Calzado">Calzado</option>
-                  <option value="Gorras">Gorras</option>
-                  <option value="Extra">Extra</option>
-                </select>
-              </div>
-              <div id="cartoon-options-grid" class="cartoon-options-grid">
-                <div class="note-hint">Genera un outfit para ver opciones.</div>
-              </div>
             </div>
           </div>
 
@@ -829,7 +779,6 @@
               <button class="ghost" type="button" id="avatar-regen-btn">🎲 Nuevo outfit en 3D</button>
               <button class="ghost" type="button" id="save-avatar-btn">💾 Guardar avatar</button>
             </div>
-            <p class="note-hint">Al elegir una de las 3 caricaturas, se aplica de inmediato sobre el avatar 3D.</p>
           </div>
         </div>
       </div>
@@ -855,6 +804,7 @@
     </button>
   </nav>
 
+  <!-- MODAL DE IMAGEN GRANDE -->
   <div id="photo-modal" class="photo-modal" role="dialog" aria-modal="true" aria-labelledby="modal-item-title">
     <div class="photo-modal-card">
       <div class="photo-modal-header">
@@ -868,6 +818,58 @@
         <img id="modal-item-img" src="" alt="" />
       </div>
       <div id="modal-item-meta" class="photo-modal-meta"></div>
+    </div>
+  </div>
+
+  <!-- MODAL PARA EDITAR PRENDA EXISTENTE -->
+  <div id="edit-item-modal" class="photo-modal" role="dialog" aria-modal="true" aria-labelledby="edit-item-title">
+    <div class="photo-modal-card">
+      <div class="photo-modal-header">
+        <strong id="edit-item-title">✏️ Editar prenda</strong>
+        <button id="close-edit-item-btn" class="photo-modal-close" type="button">✕</button>
+      </div>
+      <form id="edit-item-form">
+        <div class="row">
+          <div>
+            <label for="edit-item-name">Nombre *</label>
+            <input id="edit-item-name" required />
+          </div>
+          <div>
+            <label for="edit-item-category">Categoría *</label>
+            <select id="edit-item-category">
+              <option value="Top">Top</option>
+              <option value="Bottom">Bottom</option>
+              <option value="Calzado">Calzado</option>
+              <option value="Calcetines">Calcetines</option>
+              <option value="Gorras">Gorras</option>
+              <option value="Accesorios">Accesorios</option>
+              <option value="Extra">Extra / Capa</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="edit-item-brand">Marca</label>
+            <input id="edit-item-brand" />
+          </div>
+          <div>
+            <label for="edit-item-color">Color</label>
+            <input id="edit-item-color" />
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label for="edit-item-photo">Cambiar foto (opcional)</label>
+          <input id="edit-item-photo" type="file" accept="image/*" />
+        </div>
+        <div class="pre-upload-choices show" style="margin-bottom:12px;">
+          <strong style="font-size:0.8rem;">🎨 Elige versión / caricatura:</strong>
+          <div id="edit-item-choices-grid" class="choices-grid"></div>
+        </div>
+        <div class="actions">
+          <button class="primary" type="submit" style="width:auto;">💾 Guardar cambios</button>
+          <button class="ghost" type="button" id="cancel-edit-item-btn">Cancelar</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -906,10 +908,10 @@
 
     const CATEGORIES = ["Top", "Bottom", "Calzado", "Calcetines", "Gorras", "Accesorios", "Extra"];
     const TAB_ORDER = ["outfit", "closet", "saved", "avatar"];
-    const PROFILE_KEY = "vibe_closet_active_profile_v13";
-    const APP_SIM_KEY = "vibe_closet_app_sim_v13";
-    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v13";
-    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v13";
+    const PROFILE_KEY = "vibe_closet_active_profile_v14";
+    const APP_SIM_KEY = "vibe_closet_app_sim_v14";
+    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v14";
+    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v14";
 
     const MOTIVATIONAL_QUOTES = [
       "Hoy es un gran día para empezar con buena actitud y romperla en lo que hagas.",
@@ -929,9 +931,15 @@
     let notifTimerId = null;
     let activeLoadToken = 0;
 
-    // Guarda el índice de caricatura elegido (0, 1 o 2) por itemId
-    const selectedCartoonStyleByItem = new Map();
-    const cartoonVariantsCache = new Map();
+    // 3 opciones antes de guardar prenda nueva
+    let preUploadOptions = [];
+    let selectedPreUploadIdx = 0;
+
+    // 3 opciones al editar prenda existente
+    let editingExistingItemId = null;
+    let editItemSourceUrl = "";
+    let editItemOptions = [];
+    let selectedEditOptionIdx = 0;
 
     let waitingWorker = null;
     document.getElementById("apply-update-btn").addEventListener("click", () => {
@@ -956,9 +964,9 @@
 
     function getStorageKeys(profile) {
       return {
-        itemsKey: `vibe_closet_${profile}_items_v13`,
-        savedKey: `vibe_closet_${profile}_saved_v13`,
-        avatarKey: `vibe_closet_${profile}_avatar_v13`
+        itemsKey: `vibe_closet_${profile}_items_v14`,
+        savedKey: `vibe_closet_${profile}_saved_v14`,
+        avatarKey: `vibe_closet_${profile}_avatar_v14`
       };
     }
 
@@ -995,15 +1003,251 @@
       } catch {}
     }
 
-    // PERSONAJE 3D ESTILO CARICATURA (THREE.JS) + 3 ESTILOS DE PRENDA
+    // GENERADOR DE 3 OPCIONES DE CARICATURA / ESTILO PARA PRENDAS
+    function dataUrlSizeKB(dataUrl) {
+      const base64 = (dataUrl || "").split(",")[1] || "";
+      return Math.round((base64.length * 3) / 4 / 1024);
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const [header, base64] = dataUrl.split(",");
+      const mimeMatch = header.match(/data:(.*?);base64/);
+      const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return new Blob([bytes], { type: mime });
+    }
+
+    function renderVariantOnCanvas(img, variantIdx, maxKB = MAX_PHOTO_KB) {
+      // Variante 0: Caricatura Cómic (colores vivos + borde marcado)
+      // Variante 1: Caricatura Ilustración suave (limpia sin fondo sólido de esquina)
+      // Variante 2: Caricatura Sketch / Tinta (trazo artístico limpio)
+      const specs = [
+        { label: "Cómic Pop", filter: "contrast(1.42) saturate(1.55) brightness(1.05)", border: "#111827", removeBg: false },
+        { label: "Ilustración", filter: "contrast(1.14) saturate(1.3) brightness(1.06)", border: "#a5b4fc", removeBg: true },
+        { label: "Tinta / Sketch", filter: "grayscale(0.7) contrast(1.5) brightness(1.1)", border: "#e5e7eb", removeBg: false }
+      ];
+      const spec = specs[variantIdx] || specs[0];
+
+      const widths = [640, 480];
+      const qualities = [0.74, 0.58, 0.44];
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      let best = "";
+
+      for (const maxW of widths) {
+        let { width, height } = img;
+        if (width > maxW) {
+          height = Math.round((height * maxW) / width);
+          width = maxW;
+        }
+        canvas.width = width;
+        canvas.height = height;
+        ctx.clearRect(0, 0, width, height);
+        ctx.filter = spec.filter;
+        ctx.drawImage(img, 0, 0, width, height);
+        ctx.filter = "none";
+
+        if (spec.removeBg) {
+          const imgData = ctx.getImageData(0, 0, width, height);
+          const d = imgData.data;
+          const corners = [0, (width - 1) * 4, (height - 1) * width * 4, ((height - 1) * width + (width - 1)) * 4];
+          let br = 0, bg = 0, bb = 0;
+          corners.forEach(idx => { br += d[idx]; bg += d[idx + 1]; bb += d[idx + 2]; });
+          br /= 4; bg /= 4; bb /= 4;
+          for (let i = 0; i < d.length; i += 4) {
+            if (Math.hypot(d[i] - br, d[i + 1] - bg, d[i + 2] - bb) < 44) {
+              d[i] = 250; d[i + 1] = 250; d[i + 2] = 252;
+            }
+          }
+          ctx.putImageData(imgData, 0, 0);
+        }
+
+        ctx.strokeStyle = spec.border;
+        ctx.lineWidth = Math.max(4, Math.round(width * 0.015));
+        ctx.strokeRect(2, 2, width - 4, height - 4);
+
+        for (const q of qualities) {
+          const cand = canvas.toDataURL("image/jpeg", q);
+          best = cand;
+          if (dataUrlSizeKB(cand) <= maxKB) return { label: spec.label, dataUrl: cand };
+        }
+      }
+      return { label: spec.label, dataUrl: best };
+    }
+
+    function buildThreeOptionsFromSrc(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          resolve([
+            renderVariantOnCanvas(img, 0),
+            renderVariantOnCanvas(img, 1),
+            renderVariantOnCanvas(img, 2)
+          ]);
+        };
+        img.onerror = () => reject(new Error("No se pudo cargar la imagen para generar las caricaturas."));
+        img.src = src;
+      });
+    }
+
+    // Escuchar selección de archivo en formulario de nueva prenda para mostrar 3 opciones antes de subir
+    document.getElementById("photo").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      const box = document.getElementById("pre-upload-choices");
+      const grid = document.getElementById("pre-upload-grid");
+      if (!file) {
+        preUploadOptions = [];
+        box.classList.remove("show");
+        return;
+      }
+
+      setStatus("Generando 3 opciones de caricatura...", "");
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          preUploadOptions = await buildThreeOptionsFromSrc(reader.result);
+          selectedPreUploadIdx = 0;
+          grid.innerHTML = preUploadOptions.map((opt, idx) => `
+            <div class="choice-card ${idx === 0 ? "selected" : ""}" onclick="pickPreUploadOption(${idx})">
+              <img src="${opt.dataUrl}" alt="${escapeHtml(opt.label)}" />
+              <span>${escapeHtml(opt.label)}</span>
+            </div>
+          `).join("");
+          box.classList.add("show");
+          setStatus("Elige la caricatura que quieras guardar.", "ok");
+        } catch (err) {
+          setStatus(err.message, "err");
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function pickPreUploadOption(idx) {
+      selectedPreUploadIdx = idx;
+      document.querySelectorAll("#pre-upload-grid .choice-card").forEach((el, i) => {
+        el.classList.toggle("selected", i === idx);
+      });
+    }
+    window.pickPreUploadOption = pickPreUploadOption;
+
+    // EDITAR PRENDA EXISTENTE
+    const editItemModal = document.getElementById("edit-item-modal");
+
+    function closeEditItemModal() {
+      editItemModal.classList.remove("open");
+      editingExistingItemId = null;
+      editItemSourceUrl = "";
+      editItemOptions = [];
+    }
+
+    document.getElementById("close-edit-item-btn").addEventListener("click", closeEditItemModal);
+    document.getElementById("cancel-edit-item-btn").addEventListener("click", closeEditItemModal);
+
+    async function refreshEditModalOptions(src) {
+      const grid = document.getElementById("edit-item-choices-grid");
+      if (!src) {
+        grid.innerHTML = `<div class="note-hint" style="grid-column:1/-1;">Esta prenda no tiene foto.</div>`;
+        return;
+      }
+      try {
+        editItemOptions = await buildThreeOptionsFromSrc(src);
+        selectedEditOptionIdx = 0;
+        grid.innerHTML = editItemOptions.map((opt, idx) => `
+          <div class="choice-card ${idx === 0 ? "selected" : ""}" onclick="pickEditOption(${idx})">
+            <img src="${opt.dataUrl}" alt="${escapeHtml(opt.label)}" />
+            <span>${escapeHtml(opt.label)}</span>
+          </div>
+        `).join("");
+      } catch {
+        grid.innerHTML = `<div class="note-hint" style="grid-column:1/-1;">No se pudieron generar opciones de caricatura.</div>`;
+      }
+    }
+
+    function pickEditOption(idx) {
+      selectedEditOptionIdx = idx;
+      document.querySelectorAll("#edit-item-choices-grid .choice-card").forEach((el, i) => {
+        el.classList.toggle("selected", i === idx);
+      });
+    }
+    window.pickEditOption = pickEditOption;
+
+    async function openEditItemModal(itemId) {
+      const item = items.find(i => String(i.id) === String(itemId));
+      if (!item) return;
+
+      editingExistingItemId = String(item.id);
+      editItemSourceUrl = item.photo || "";
+      document.getElementById("edit-item-name").value = item.name || "";
+      document.getElementById("edit-item-category").value = item.category || "Top";
+      document.getElementById("edit-item-brand").value = item.brand || "";
+      document.getElementById("edit-item-color").value = item.color || "";
+      document.getElementById("edit-item-photo").value = "";
+
+      editItemModal.classList.add("open");
+      await refreshEditModalOptions(editItemSourceUrl);
+    }
+    window.openEditItemModal = openEditItemModal;
+
+    document.getElementById("edit-item-photo").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => refreshEditModalOptions(reader.result);
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("edit-item-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!editingExistingItemId) return;
+
+      const name = document.getElementById("edit-item-name").value.trim();
+      const category = document.getElementById("edit-item-category").value;
+      const brand = document.getElementById("edit-item-brand").value.trim();
+      const color = document.getElementById("edit-item-color").value.trim() || "Sin color";
+      if (!name) return;
+
+      const existing = items.find(i => String(i.id) === String(editingExistingItemId));
+      let photoUrl = existing?.photo || "";
+
+      if (editItemOptions.length > 0) {
+        const chosen = editItemOptions[selectedEditOptionIdx] || editItemOptions[0];
+        photoUrl = await uploadPhotoToSupabase(chosen.dataUrl, editingExistingItemId);
+      }
+
+      const { error } = await supabase
+        .from("items")
+        .update({
+          name,
+          category,
+          brand: brand || null,
+          color,
+          photo_url: photoUrl || null
+        })
+        .eq("id", editingExistingItemId)
+        .eq("profile", activeProfile);
+
+      if (error) {
+        alert("Error al actualizar prenda: " + error.message);
+        return;
+      }
+
+      items = items.map(i => String(i.id) === String(editingExistingItemId)
+        ? { ...i, name, category, brand, color, photo: photoUrl }
+        : i);
+
+      saveLocalCache();
+      closeEditItemModal();
+      renderAll();
+      alert("Prenda actualizada ✅");
+    });
+
+    // PERSONAJE 3D CARICATURA (THREE.JS)
     let scene, camera, renderer, avatarRoot, bodyMeshes = [], hairMeshes = [];
     let garmentMeshes = {};
-    let isDragging3D = false, prevPointerX = 0, targetRotY = 0.25;
-
-    function makeLimbGeometry(radiusTop, radiusBot, height) {
-      const cyl = new THREE.CylinderGeometry(radiusTop, radiusBot, height, 18);
-      return cyl;
-    }
+    let isDragging3D = false, prevPointerX = 0, targetRotY = 0.2;
 
     function init3DAvatar() {
       const box = document.getElementById("avatar-3d-container");
@@ -1019,9 +1263,9 @@
         const h = box.clientHeight || 360;
 
         scene = new THREE.Scene();
-        camera = new THREE.PerspectiveCamera(35, w / h, 0.1, 100);
-        camera.position.set(0, 1.12, 3.55);
-        camera.lookAt(0, 1.05, 0);
+        camera = new THREE.PerspectiveCamera(34, w / h, 0.1, 100);
+        camera.position.set(0, 1.15, 3.6);
+        camera.lookAt(0, 1.08, 0);
 
         renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setSize(w, h);
@@ -1029,152 +1273,155 @@
         box.innerHTML = "";
         box.appendChild(renderer.domElement);
 
-        scene.add(new THREE.AmbientLight(0xffffff, 1.0));
-        const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.15);
-        keyLight.position.set(2.4, 4.2, 3.2);
+        scene.add(new THREE.AmbientLight(0xffffff, 1.1));
+        const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.0);
+        keyLight.position.set(2.2, 4.0, 3.5);
         scene.add(keyLight);
-        const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.55);
-        fillLight.position.set(-2.5, 1.8, 2.0);
+        const fillLight = new THREE.DirectionalLight(0xc7d2fe, 0.5);
+        fillLight.position.set(-2.5, 2.0, 2.0);
         scene.add(fillLight);
 
         avatarRoot = new THREE.Group();
         scene.add(avatarRoot);
 
-        const skinMat = new THREE.MeshToonMaterial({ color: "#e0ac69" });
-        const hairMat = new THREE.MeshToonMaterial({ color: "#2c1d14" });
-        const detailMat = new THREE.MeshToonMaterial({ color: "#1f2937" });
+        // Usamos MeshStandardMaterial suave para evitar el aspecto facetado/escalonado
+        const skinMat = new THREE.MeshStandardMaterial({ color: "#e0ac69", roughness: 0.55, metalness: 0.05 });
+        const hairMat = new THREE.MeshStandardMaterial({ color: "#2c1d14", roughness: 0.65, metalness: 0.05 });
+        const eyeMat = new THREE.MeshStandardMaterial({ color: "#111827", roughness: 0.2 });
+        const lipMat = new THREE.MeshStandardMaterial({ color: "#b45353", roughness: 0.5 });
 
         const trackSkin = (m) => { bodyMeshes.push(m); return m; };
         const trackHair = (m) => { hairMeshes.push(m); return m; };
 
-        // Cabeza estilo caricatura (ligeramente más expresiva + orejas + nariz + ojos)
-        const head = trackSkin(new THREE.Mesh(new THREE.SphereGeometry(0.26, 24, 24), skinMat));
-        head.scale.set(0.96, 1.06, 1.0);
-        head.position.set(0, 1.79, 0);
+        // Cabeza redondeada alta resolución
+        const head = trackSkin(new THREE.Mesh(new THREE.SphereGeometry(0.26, 36, 36), skinMat));
+        head.scale.set(0.94, 1.08, 0.98);
+        head.position.set(0, 1.82, 0);
         avatarRoot.add(head);
 
-        const leftEar = trackSkin(new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), skinMat));
-        leftEar.position.set(-0.25, 1.78, 0);
+        // Mentón/mandíbula suave
+        const chin = trackSkin(new THREE.Mesh(new THREE.SphereGeometry(0.14, 24, 24), skinMat));
+        chin.scale.set(1.05, 0.72, 0.95);
+        chin.position.set(0, 1.61, 0.06);
+        avatarRoot.add(chin);
+
+        // Orejas bien ubicadas a los lados
+        const leftEar = trackSkin(new THREE.Mesh(new THREE.SphereGeometry(0.052, 20, 20), skinMat));
+        leftEar.scale.set(0.55, 1.0, 0.85);
+        leftEar.position.set(-0.245, 1.80, 0);
         avatarRoot.add(leftEar);
 
-        const rightEar = trackSkin(new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), skinMat));
-        rightEar.position.set(0.25, 1.78, 0);
+        const rightEar = trackSkin(new THREE.Mesh(new THREE.SphereGeometry(0.052, 20, 20), skinMat));
+        rightEar.scale.set(0.55, 1.0, 0.85);
+        rightEar.position.set(0.245, 1.80, 0);
         avatarRoot.add(rightEar);
 
-        const nose = trackSkin(new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.08, 12), skinMat));
-        nose.rotation.x = Math.PI / 2;
-        nose.position.set(0, 1.77, 0.27);
-        avatarRoot.add(nose);
-
-        const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 10), detailMat);
-        leftEye.position.set(-0.085, 1.82, 0.24);
+        // Ojos + cejas + nariz + boca bien visibles al frente
+        const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.028, 16, 16), eyeMat);
+        leftEye.position.set(-0.088, 1.83, 0.245);
         avatarRoot.add(leftEye);
 
-        const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 10), detailMat);
-        rightEye.position.set(0.085, 1.82, 0.24);
+        const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.028, 16, 16), eyeMat);
+        rightEye.position.set(0.088, 1.83, 0.245);
         avatarRoot.add(rightEye);
 
+        const leftBrow = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.016, 0.02), hairMat);
+        leftBrow.position.set(-0.088, 1.885, 0.245);
+        avatarRoot.add(leftBrow);
+
+        const rightBrow = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.016, 0.02), hairMat);
+        rightBrow.position.set(0.088, 1.885, 0.245);
+        avatarRoot.add(rightBrow);
+
+        const nose = trackSkin(new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.085, 18), skinMat));
+        nose.rotation.x = Math.PI / 2.2;
+        nose.position.set(0, 1.77, 0.275);
+        avatarRoot.add(nose);
+
+        const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.018, 0.02), lipMat);
+        mouth.position.set(0, 1.69, 0.252);
+        avatarRoot.add(mouth);
+
         // Cuello
-        const neck = trackSkin(new THREE.Mesh(makeLimbGeometry(0.075, 0.09, 0.14), skinMat));
-        neck.position.set(0, 1.51, 0);
+        const neck = trackSkin(new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.14, 24), skinMat));
+        neck.position.set(0, 1.52, 0);
         avatarRoot.add(neck);
 
-        // Cabello
+        // Cabello arriba sin tapar los ojos (cubre la coronilla y parte superior)
         const hairCap = trackHair(new THREE.Mesh(
-          new THREE.SphereGeometry(0.272, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.6),
+          new THREE.SphereGeometry(0.272, 32, 32, 0, Math.PI * 2, 0, Math.PI * 0.44),
           hairMat
         ));
-        hairCap.position.set(0, 1.82, -0.01);
+        hairCap.position.set(0, 1.85, -0.015);
         avatarRoot.add(hairCap);
 
-        const hairLongBack = trackHair(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.56, 0.18), hairMat));
-        hairLongBack.position.set(0, 1.52, -0.15);
+        // Cabello largo opcional atrás
+        const hairLongBack = trackHair(new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.56, 0.16), hairMat));
+        hairLongBack.position.set(0, 1.54, -0.16);
         hairLongBack.name = "longHair";
         avatarRoot.add(hairLongBack);
 
-        // Torso estilizado con hombros y cadera
-        const chest = trackSkin(new THREE.Mesh(makeLimbGeometry(0.27, 0.21, 0.34), skinMat));
-        chest.position.set(0, 1.28, 0);
-        avatarRoot.add(chest);
+        // Torso
+        const torso = trackSkin(new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.21, 0.62, 28), skinMat));
+        torso.position.set(0, 1.16, 0);
+        avatarRoot.add(torso);
 
-        const waist = trackSkin(new THREE.Mesh(makeLimbGeometry(0.21, 0.24, 0.28), skinMat));
-        waist.position.set(0, 0.99, 0);
-        avatarRoot.add(waist);
+        // Brazos suaves
+        const leftArm = trackSkin(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.052, 0.52, 20), skinMat));
+        leftArm.position.set(-0.34, 1.15, 0);
+        leftArm.rotation.z = 0.12;
+        avatarRoot.add(leftArm);
 
-        // Brazos articulados (hombro + antebrazo + mano)
-        const leftUpperArm = trackSkin(new THREE.Mesh(makeLimbGeometry(0.07, 0.06, 0.26), skinMat));
-        leftUpperArm.position.set(-0.34, 1.27, 0);
-        leftUpperArm.rotation.z = 0.16;
-        avatarRoot.add(leftUpperArm);
+        const rightArm = trackSkin(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.052, 0.52, 20), skinMat));
+        rightArm.position.set(0.34, 1.15, 0);
+        rightArm.rotation.z = -0.12;
+        avatarRoot.add(rightArm);
 
-        const leftForeArm = trackSkin(new THREE.Mesh(makeLimbGeometry(0.058, 0.048, 0.24), skinMat));
-        leftForeArm.position.set(-0.39, 1.02, 0.04);
-        leftForeArm.rotation.z = 0.06;
-        avatarRoot.add(leftForeArm);
-
-        const leftHand = trackSkin(new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), skinMat));
-        leftHand.position.set(-0.4, 0.88, 0.05);
-        avatarRoot.add(leftHand);
-
-        const rightUpperArm = trackSkin(new THREE.Mesh(makeLimbGeometry(0.07, 0.06, 0.26), skinMat));
-        rightUpperArm.position.set(0.34, 1.27, 0);
-        rightUpperArm.rotation.z = -0.16;
-        avatarRoot.add(rightUpperArm);
-
-        const rightForeArm = trackSkin(new THREE.Mesh(makeLimbGeometry(0.058, 0.048, 0.24), skinMat));
-        rightForeArm.position.set(0.39, 1.02, 0.04);
-        rightForeArm.rotation.z = -0.06;
-        avatarRoot.add(rightForeArm);
-
-        const rightHand = trackSkin(new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), skinMat));
-        rightHand.position.set(0.4, 0.88, 0.05);
-        avatarRoot.add(rightHand);
-
-        // Piernas
-        const leftLeg = trackSkin(new THREE.Mesh(makeLimbGeometry(0.09, 0.07, 0.6), skinMat));
-        leftLeg.position.set(-0.12, 0.54, 0);
+        // Piernas suaves
+        const leftLeg = trackSkin(new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.068, 0.6, 20), skinMat));
+        leftLeg.position.set(-0.115, 0.54, 0);
         avatarRoot.add(leftLeg);
 
-        const rightLeg = trackSkin(new THREE.Mesh(makeLimbGeometry(0.09, 0.07, 0.6), skinMat));
-        rightLeg.position.set(0.12, 0.54, 0);
+        const rightLeg = trackSkin(new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.068, 0.6, 20), skinMat));
+        rightLeg.position.set(0.115, 0.54, 0);
         avatarRoot.add(rightLeg);
 
-        // Capas de prendas en 3D
+        // Capas de prendas en 3D (usan directamente la imagen/caricatura ya guardada)
         const topOverlay = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.285, 0.23, 0.56, 22, 1, true),
-          new THREE.MeshToonMaterial({ color: 0xffffff, transparent: true, opacity: 0.96, side: THREE.DoubleSide })
+          new THREE.CylinderGeometry(0.268, 0.225, 0.54, 28, 1, true),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.96, side: THREE.DoubleSide })
         );
-        topOverlay.position.set(0, 1.18, 0);
+        topOverlay.position.set(0, 1.19, 0);
         avatarRoot.add(topOverlay);
         garmentMeshes.Top = topOverlay;
 
         const extraOverlay = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.305, 0.25, 0.6, 22, 1, true),
-          new THREE.MeshToonMaterial({ color: 0xffffff, transparent: true, opacity: 0.92, side: THREE.DoubleSide })
+          new THREE.CylinderGeometry(0.285, 0.242, 0.58, 28, 1, true),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, side: THREE.DoubleSide })
         );
-        extraOverlay.position.set(0, 1.17, 0);
+        extraOverlay.position.set(0, 1.18, 0);
         avatarRoot.add(extraOverlay);
         garmentMeshes.Extra = extraOverlay;
 
         const bottomOverlay = new THREE.Mesh(
-          new THREE.BoxGeometry(0.47, 0.48, 0.26),
-          new THREE.MeshToonMaterial({ color: 0xffffff, transparent: true, opacity: 0.96 })
+          new THREE.BoxGeometry(0.45, 0.46, 0.25),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.96 })
         );
         bottomOverlay.position.set(0, 0.64, 0);
         avatarRoot.add(bottomOverlay);
         garmentMeshes.Bottom = bottomOverlay;
 
         const capOverlay = new THREE.Mesh(
-          new THREE.BoxGeometry(0.35, 0.14, 0.35),
-          new THREE.MeshToonMaterial({ color: 0xffffff, transparent: true, opacity: 0.96 })
+          new THREE.BoxGeometry(0.33, 0.13, 0.33),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.96 })
         );
-        capOverlay.position.set(0, 2.03, 0.03);
+        capOverlay.position.set(0, 2.05, 0.02);
         avatarRoot.add(capOverlay);
         garmentMeshes.Gorras = capOverlay;
 
         const shoesOverlay = new THREE.Mesh(
-          new THREE.BoxGeometry(0.44, 0.15, 0.34),
-          new THREE.MeshToonMaterial({ color: 0xffffff, transparent: true, opacity: 0.96 })
+          new THREE.BoxGeometry(0.42, 0.14, 0.32),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.96 })
         );
         shoesOverlay.position.set(0, 0.18, 0.04);
         avatarRoot.add(shoesOverlay);
@@ -1206,80 +1453,9 @@
       }
     }
 
-    // Genera 3 variantes estilo caricatura a partir de la foto real de una prenda
-    function generateThreeCartoonOptions(photoUrl, fallbackColor = "#6366f1") {
-      return new Promise((resolve) => {
-        const key = `${photoUrl}|${fallbackColor}`;
-        if (cartoonVariantsCache.has(key)) {
-          resolve(cartoonVariantsCache.get(key));
-          return;
-        }
-
-        const styles = [
-          { label: "Cómic Pop", filter: "contrast(1.45) saturate(1.6) brightness(1.06)", border: "#111827", lw: 8 },
-          { label: "Ilustración", filter: "contrast(1.12) saturate(1.3) brightness(1.05)", border: "#a5b4fc", lw: 5 },
-          { label: "Boceto Tinta", filter: "grayscale(0.75) contrast(1.55) brightness(1.12)", border: "#f3f4f6", lw: 6 }
-        ];
-
-        if (!photoUrl) {
-          const urls = styles.map((s) => {
-            const c = document.createElement("canvas");
-            c.width = 220; c.height = 220;
-            const ctx = c.getContext("2d");
-            ctx.fillStyle = fallbackColor;
-            ctx.fillRect(0, 0, 220, 220);
-            ctx.strokeStyle = s.border;
-            ctx.lineWidth = s.lw;
-            ctx.strokeRect(8, 8, 204, 204);
-            return c.toDataURL("image/png");
-          });
-          cartoonVariantsCache.set(key, urls);
-          resolve(urls);
-          return;
-        }
-
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = () => {
-          const urls = styles.map((s) => {
-            const c = document.createElement("canvas");
-            c.width = 220; c.height = 220;
-            const ctx = c.getContext("2d");
-            ctx.filter = s.filter;
-            ctx.drawImage(img, 0, 0, 220, 220);
-            ctx.filter = "none";
-            ctx.strokeStyle = s.border;
-            ctx.lineWidth = s.lw;
-            ctx.strokeRect(4, 4, 212, 212);
-            return c.toDataURL("image/png");
-          });
-          cartoonVariantsCache.set(key, urls);
-          resolve(urls);
-        };
-        img.onerror = () => {
-          const c = document.createElement("canvas");
-          c.width = 220; c.height = 220;
-          const ctx = c.getContext("2d");
-          ctx.fillStyle = "#4f46e5";
-          ctx.fillRect(0, 0, 220, 220);
-          const fallbackUrl = c.toDataURL("image/png");
-          resolve([fallbackUrl, fallbackUrl, fallbackUrl]);
-        };
-        img.src = photoUrl;
-      });
-    }
-
-    function selectCartoonOption(itemId, styleIdx) {
-      selectedCartoonStyleByItem.set(String(itemId), Number(styleIdx));
-      renderAvatar();
-    }
-    window.selectCartoonOption = selectCartoonOption;
-
-    document.getElementById("cartoon-target-cat").addEventListener("change", () => renderAvatar());
-
     function getDefaultAvatarForProfile(profile) {
       return profile === "natalia"
-        ? { skin: "#e0ac69", hairColor: "#2c1d14", hairStyle: "long", build: "0.9" }
+        ? { skin: "#e0ac69", hairColor: "#2c1d14", hairStyle: "long", build: "0.92" }
         : { skin: "#e0ac69", hairColor: "#1c1917", hairStyle: "short", build: "1" };
     }
 
@@ -1299,7 +1475,7 @@
       renderAvatar();
     }
 
-    async function renderAvatar() {
+    function renderAvatar() {
       init3DAvatar();
       const skin = document.getElementById("avatar-skin").value;
       const hairColor = document.getElementById("avatar-hair-color").value;
@@ -1317,42 +1493,17 @@
 
       for (const [cat, mesh] of Object.entries(garmentMeshes)) {
         const item = currentOutfit[cat];
-        if (!item) {
+        if (!item || !item.photo) {
           if (mesh) mesh.visible = false;
           continue;
         }
-        const variants = await generateThreeCartoonOptions(item.photo, "#6366f1");
-        const chosenIdx = selectedCartoonStyleByItem.get(String(item.id)) ?? 0;
-        const chosenUrl = variants[chosenIdx] || variants[0];
-
         if (mesh && THREE) {
           mesh.visible = true;
-          const tex = new THREE.TextureLoader().load(chosenUrl);
+          const tex = new THREE.TextureLoader().load(item.photo);
           mesh.material.map = tex;
           mesh.material.needsUpdate = true;
         }
       }
-
-      const targetCat = document.getElementById("cartoon-target-cat")?.value || "Top";
-      const targetItem = currentOutfit[targetCat];
-      const gridEl = document.getElementById("cartoon-options-grid");
-
-      if (!gridEl) return;
-      if (!targetItem) {
-        gridEl.innerHTML = `<div class="note-hint" style="grid-column:1/-1;">No hay prenda en <b>${escapeHtml(targetCat)}</b>. Cambia de categoría o genera un outfit.</div>`;
-        return;
-      }
-
-      const variants = await generateThreeCartoonOptions(targetItem.photo, "#6366f1");
-      const activeIdx = selectedCartoonStyleByItem.get(String(targetItem.id)) ?? 0;
-      const names = ["Opción 1 · Cómic", "Opción 2 · Suave", "Opción 3 · Tinta"];
-
-      gridEl.innerHTML = variants.map((url, idx) => `
-        <div class="cartoon-choice ${idx === activeIdx ? "selected" : ""}" onclick="selectCartoonOption('${targetItem.id}', ${idx})">
-          <img src="${url}" alt="${escapeHtml(names[idx])}" />
-          <span>${names[idx]}</span>
-        </div>
-      `).join("");
     }
 
     ["avatar-skin", "avatar-hair-color", "avatar-hair-style", "avatar-build"].forEach(id => {
@@ -1381,11 +1532,11 @@
     const modalMeta = document.getElementById("modal-item-meta");
 
     function openPhotoModalById(itemId) {
-      const fromItems = items.find(i => i.id === itemId);
-      const fromCurrent = Object.values(currentOutfit).find(i => i && i.id === itemId);
+      const fromItems = items.find(i => String(i.id) === String(itemId));
+      const fromCurrent = Object.values(currentOutfit).find(i => i && String(i.id) === String(itemId));
       let fromSaved = null;
       for (const outfit of savedOutfits) {
-        const found = (outfit.pieces || []).find(p => p && p.id === itemId);
+        const found = (outfit.pieces || []).find(p => p && String(p.id) === String(itemId));
         if (found) { fromSaved = found; break; }
       }
       const item = fromItems || fromCurrent || fromSaved;
@@ -1409,7 +1560,10 @@
     document.getElementById("close-modal-btn").addEventListener("click", closePhotoModal);
     photoModal.addEventListener("click", (e) => { if (e.target === photoModal) closePhotoModal(); });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && photoModal.classList.contains("open")) closePhotoModal();
+      if (e.key === "Escape") {
+        if (photoModal.classList.contains("open")) closePhotoModal();
+        if (editItemModal.classList.contains("open")) closeEditItemModal();
+      }
     });
 
     // CARGA DE PERFIL
@@ -1467,7 +1621,10 @@
         }
 
         saveLocalCache(targetProfile);
-        subEl.textContent = `Perfil: ${label} · v0.13`;
+        if (items.length && !Object.keys(currentOutfit).length) {
+          generateOutfit();
+        }
+        subEl.textContent = `Perfil: ${label} · v0.14`;
         renderAll();
       } catch (err) {
         if (token !== activeLoadToken) return;
@@ -1558,110 +1715,6 @@
       }
     }, { passive: true });
 
-    function dataUrlSizeKB(dataUrl) {
-      const base64 = (dataUrl || "").split(",")[1] || "";
-      return Math.round((base64.length * 3) / 4 / 1024);
-    }
-
-    function dataUrlToBlob(dataUrl) {
-      const [header, base64] = dataUrl.split(",");
-      const mimeMatch = header.match(/data:(.*?);base64/);
-      const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
-      const binary = atob(base64);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      return new Blob([bytes], { type: mime });
-    }
-
-    function applyBackgroundAndOutline(ctx, width, height, mode) {
-      if (mode === "clean") return;
-      const imgData = ctx.getImageData(0, 0, width, height);
-      const d = imgData.data;
-
-      if (mode === "nobg") {
-        const corners = [0, (width - 1) * 4, (height - 1) * width * 4, ((height - 1) * width + (width - 1)) * 4];
-        let br = 0, bg = 0, bb = 0;
-        corners.forEach(idx => { br += d[idx]; bg += d[idx + 1]; bb += d[idx + 2]; });
-        br /= 4; bg /= 4; bb /= 4;
-
-        for (let i = 0; i < d.length; i += 4) {
-          if (Math.hypot(d[i] - br, d[i + 1] - bg, d[i + 2] - bb) < 48) {
-            d[i] = 255; d[i + 1] = 255; d[i + 2] = 255;
-          }
-        }
-        ctx.putImageData(imgData, 0, 0);
-      } else if (mode === "outline") {
-        const gray = new Float32Array(width * height);
-        for (let y = 0; y < height; y++) {
-          for (let x = 0; x < width; x++) {
-            const idx = (y * width + x) * 4;
-            gray[y * width + x] = 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
-          }
-        }
-        const outData = ctx.createImageData(width, height);
-        const od = outData.data;
-        for (let y = 1; y < height - 1; y++) {
-          for (let x = 1; x < width - 1; x++) {
-            const gx = -gray[(y - 1) * width + (x - 1)] + gray[(y - 1) * width + (x + 1)]
-              - 2 * gray[y * width + (x - 1)] + 2 * gray[y * width + (x + 1)]
-              - gray[(y + 1) * width + (x - 1)] + gray[(y + 1) * width + (x + 1)];
-            const gy = -gray[(y - 1) * width + (x - 1)] - 2 * gray[(y - 1) * width + x] - gray[(y - 1) * width + (x + 1)]
-              + gray[(y + 1) * width + (x - 1)] + 2 * gray[(y + 1) * width + x] + gray[(y + 1) * width + (x + 1)];
-            const val = Math.hypot(gx, gy) > 75 ? 20 : 248;
-            const oIdx = (y * width + x) * 4;
-            od[oIdx] = val; od[oIdx + 1] = val; od[oIdx + 2] = val; od[oIdx + 3] = 255;
-          }
-        }
-        ctx.putImageData(outData, 0, 0);
-      }
-    }
-
-    function compressToMaxKB(file, maxKB = MAX_PHOTO_KB, mode = "clean") {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        const url = URL.createObjectURL(file);
-
-        img.onload = () => {
-          URL.revokeObjectURL(url);
-          const widths = [800, 640, 480];
-          const qualities = [0.75, 0.62, 0.5, 0.38];
-          const canvas = document.createElement("canvas");
-          const ctx = canvas.getContext("2d");
-          let bestDataUrl = "";
-
-          for (const maxW of widths) {
-            let { width, height } = img;
-            if (width > maxW) {
-              height = Math.round((height * maxW) / width);
-              width = maxW;
-            }
-            canvas.width = width;
-            canvas.height = height;
-            ctx.clearRect(0, 0, width, height);
-            ctx.drawImage(img, 0, 0, width, height);
-            applyBackgroundAndOutline(ctx, width, height, mode);
-
-            for (const q of qualities) {
-              const candidate = canvas.toDataURL("image/jpeg", q);
-              bestDataUrl = candidate;
-              if (dataUrlSizeKB(candidate) <= maxKB) {
-                resolve({ dataUrl: candidate, sizeKB: dataUrlSizeKB(candidate) });
-                return;
-              }
-            }
-          }
-          resolve({ dataUrl: bestDataUrl, sizeKB: dataUrlSizeKB(bestDataUrl) });
-        };
-
-        img.onerror = () => {
-          URL.revokeObjectURL(url);
-          reject(new Error("No se pudo leer la imagen."));
-        };
-
-        img.src = url;
-      });
-    }
-
     async function uploadPhotoToSupabase(dataUrl, itemId) {
       if (!dataUrl) return "";
       const blob = dataUrlToBlob(dataUrl);
@@ -1682,22 +1735,30 @@
       const brand = document.getElementById("brand").value.trim();
       const color = document.getElementById("color").value.trim() || "Sin color";
       const fileInput = document.getElementById("photo");
-      const mode = document.querySelector('input[name="photoMode"]:checked')?.value || "clean";
 
       if (!name) return;
       btn.disabled = true;
-      setStatus("Procesando y subiendo prenda...", "");
+      setStatus("Subiendo prenda...", "");
 
       try {
-        let compressedDataUrl = "", sizeInfo = "";
+        let chosenDataUrl = "";
         if (fileInput.files && fileInput.files[0]) {
-          const comp = await compressToMaxKB(fileInput.files[0], MAX_PHOTO_KB, mode);
-          compressedDataUrl = comp.dataUrl;
-          sizeInfo = ` (~${comp.sizeKB} KB)`;
+          if (preUploadOptions.length > 0) {
+            chosenDataUrl = (preUploadOptions[selectedPreUploadIdx] || preUploadOptions[0]).dataUrl;
+          } else {
+            const tmpUrl = await new Promise((res, rej) => {
+              const r = new FileReader();
+              r.onload = () => res(r.result);
+              r.onerror = rej;
+              r.readAsDataURL(fileInput.files[0]);
+            });
+            const opts = await buildThreeOptionsFromSrc(tmpUrl);
+            chosenDataUrl = opts[0].dataUrl;
+          }
         }
 
         const itemId = createId();
-        let finalPhotoUrl = compressedDataUrl ? await uploadPhotoToSupabase(compressedDataUrl, itemId) : "";
+        let finalPhotoUrl = chosenDataUrl ? await uploadPhotoToSupabase(chosenDataUrl, itemId) : "";
         const newItem = { id: itemId, name, category, brand, color, photo: finalPhotoUrl };
 
         const { error: insertErr } = await supabase
@@ -1717,9 +1778,12 @@
         items.unshift(newItem);
         saveLocalCache();
         e.target.reset();
-        document.querySelector('input[name="photoMode"][value="clean"]').checked = true;
+        preUploadOptions = [];
+        selectedPreUploadIdx = 0;
+        document.getElementById("pre-upload-choices").classList.remove("show");
+        document.getElementById("pre-upload-grid").innerHTML = "";
         renderAll();
-        setStatus(`Prenda guardada${sizeInfo} ✅`, "ok");
+        setStatus("Prenda guardada ✅", "ok");
       } catch (err) {
         setStatus(err.message || "Error al guardar la prenda.", "err");
       } finally {
@@ -2052,14 +2116,14 @@
             const reg = await navigator.serviceWorker.ready;
             await reg.showNotification(msg.title, {
               body: `${msg.quote}\nOutfit: ${msg.outfitSummary}`,
-              icon: "./icon-192.png?v=13",
-              badge: "./icon-192.png?v=13"
+              icon: "./icon-192.png?v=14",
+              badge: "./icon-192.png?v=14"
             });
             return;
           }
           new Notification(msg.title, {
             body: `${msg.quote} | Outfit: ${msg.outfitSummary}`,
-            icon: "./icon-192.png?v=13"
+            icon: "./icon-192.png?v=14"
           });
         } catch {
           if (isManualTest) alert(`${msg.title}\n\n${msg.quote}\n\nOutfit: ${msg.outfitSummary}`);
@@ -2170,7 +2234,10 @@
                   </div>
                   <div style="font-weight:600; font-size:0.9rem; margin-top:4px;">${escapeHtml(item.name)}</div>
                   <div style="color:var(--muted); font-size:0.78rem;">${escapeHtml(item.color)}</div>
-                  <button class="ghost" style="margin-top:8px; color:#f87171;" onclick="deleteItem('${item.id}')">Eliminar</button>
+                  <div class="actions">
+                    <button class="ghost" type="button" onclick="openEditItemModal('${item.id}')">✏️ Editar</button>
+                    <button class="ghost" type="button" style="color:#f87171;" onclick="deleteItem('${item.id}')">Eliminar</button>
+                  </div>
                 </div>
               `).join("")}
             </div>
@@ -2241,7 +2308,7 @@
     document.getElementById("export-btn").addEventListener("click", () => {
       const payload = {
         app: "mi-closet-pwa",
-        version: "0.13",
+        version: "0.14",
         profile: activeProfile,
         exportedAt: new Date().toISOString(),
         items,
