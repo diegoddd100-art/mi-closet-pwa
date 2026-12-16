@@ -2,15 +2,15 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Mi Clóset" />
-  <link rel="manifest" href="./manifest.json?v=8" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=8" />
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=8" />
-  <title>Mi Clóset · PWA v0.8</title>
+  <link rel="manifest" href="./manifest.json?v=9" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=9" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=9" />
+  <title>Mi Clóset · v0.9</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -23,16 +23,81 @@
       --border: #2c313d;
       --ok: #10b981;
       --err: #ef4444;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     body {
       margin: 0;
       background: var(--bg);
       color: var(--text);
       padding: 16px;
-      max-width: 760px;
+      max-width: 780px;
       margin-inline: auto;
+      overflow-x: hidden;
     }
+
+    /* ESTILOS EXCLUSIVOS DE MODO APP (PWA STANDALONE) */
+    body.app-mode {
+      padding: 12px 14px calc(86px + var(--safe-bottom));
+      background: #0b0d12;
+    }
+    body.app-mode .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 13, 18, 0.88);
+      backdrop-filter: blur(12px);
+      padding: 8px 4px;
+      margin: -4px -4px 12px;
+      border-bottom: 1px solid rgba(44, 49, 61, 0.55);
+    }
+    body.app-mode .tabs {
+      display: none;
+    }
+    body.app-mode .card,
+    body.app-mode .saved-card,
+    body.app-mode .item-card {
+      border-radius: 18px;
+    }
+    body.app-mode button,
+    body.app-mode input,
+    body.app-mode select {
+      border-radius: 13px;
+    }
+
+    .bottom-nav {
+      display: none;
+    }
+    body.app-mode .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: rgba(20, 24, 33, 0.94);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + var(--safe-bottom));
+    }
+    .bottom-nav-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .bottom-nav-btn .nav-icon { font-size: 1.15rem; line-height: 1.1; }
+    .bottom-nav-btn.active { color: #a5b4fc; }
+
     .topbar {
       display: flex;
       justify-content: space-between;
@@ -42,7 +107,7 @@
     }
     .brand-title { min-width: 0; }
     h1 { font-size: 1.32rem; margin: 0; white-space: nowrap; }
-    p.sub { color: var(--muted); font-size: 0.82rem; margin: 2px 0 0; }
+    p.sub { color: var(--muted); font-size: 0.8rem; margin: 2px 0 0; }
     .profile-switch {
       display: flex;
       align-items: center;
@@ -61,7 +126,7 @@
       font-size: 0.82rem;
       border-radius: 8px;
     }
-    .sync-btn {
+    .icon-btn {
       width: auto;
       padding: 5px 8px;
       font-size: 0.82rem;
@@ -71,6 +136,7 @@
       color: var(--text);
       cursor: pointer;
     }
+
     .install-banner {
       display: none;
       background: linear-gradient(135deg, rgba(99,102,241,0.18), rgba(16,185,129,0.12));
@@ -88,6 +154,8 @@
       margin-bottom: 6px;
     }
     .install-steps { font-size: 0.84rem; color: #e5e7eb; line-height: 1.45; }
+
+    /* Tabs de escritorio */
     .tabs { display: flex; gap: 6px; margin-bottom: 16px; }
     .tab {
       flex: 1;
@@ -105,8 +173,18 @@
     }
     .tab span { font-size: 0.72rem; opacity: 0.9; }
     .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .panel { display: none; }
+
+    .panels-viewport { position: relative; }
+    .panel {
+      display: none;
+      animation: panelFade 0.2s ease;
+    }
     .panel.active { display: block; }
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -167,6 +245,34 @@
     .status-msg { margin-top: 10px; font-size: 0.85rem; min-height: 20px; }
     .status-msg.ok { color: var(--ok); }
     .status-msg.err { color: var(--err); }
+
+    .photo-tools-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .photo-modes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+    @media (max-width: 600px) { .photo-modes { grid-template-columns: 1fr; } }
+    .mode-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .mode-chip input { width: auto; margin: 0; }
+
     .outfit-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
@@ -227,6 +333,74 @@
       color: #c7d2fe;
       margin-left: 4px;
     }
+
+    /* AVATAR CON OUTFIT PUESTO */
+    .avatar-stage-wrap {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 640px) {
+      .avatar-stage-wrap { grid-template-columns: 1fr; }
+    }
+    .avatar-canvas-box {
+      position: relative;
+      width: 220px;
+      height: 360px;
+      margin: 0 auto;
+      background: radial-gradient(circle at 50% 25%, rgba(99,102,241,0.16), rgba(17,19,24,0.95) 75%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .avatar-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    .garment-layer {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+      cursor: zoom-in;
+      background: rgba(24, 27, 34, 0.85);
+    }
+    .garment-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .garment-label {
+      position: absolute;
+      bottom: 3px;
+      left: 4px;
+      right: 4px;
+      font-size: 0.62rem;
+      background: rgba(10, 12, 16, 0.78);
+      color: #f3f4f6;
+      padding: 2px 4px;
+      border-radius: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+    .layer-gorras { top: 6px; width: 72px; height: 48px; z-index: 6; }
+    .layer-extra { top: 62px; width: 136px; height: 96px; z-index: 3; opacity: 0.94; }
+    .layer-top { top: 68px; width: 118px; height: 92px; z-index: 4; }
+    .layer-accesorios { top: 132px; width: 64px; height: 42px; z-index: 7; }
+    .layer-bottom { top: 164px; width: 112px; height: 108px; z-index: 5; }
+    .layer-calcetines { top: 274px; width: 82px; height: 40px; z-index: 4; }
+    .layer-calzado { top: 306px; width: 116px; height: 46px; z-index: 6; }
+
     .category-section { margin-bottom: 18px; }
     .category-title {
       display: flex;
@@ -250,7 +424,6 @@
       padding: 10px;
     }
 
-    /* Tarjetas expandibles en Guardados */
     .saved-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -259,9 +432,7 @@
       margin-bottom: 12px;
       transition: border-color 0.15s ease;
     }
-    .saved-card.expanded {
-      border-color: rgba(99, 102, 241, 0.55);
-    }
+    .saved-card.expanded { border-color: rgba(99, 102, 241, 0.55); }
     .saved-header {
       display: flex;
       justify-content: space-between;
@@ -285,9 +456,7 @@
       padding: 8px;
       text-align: center;
     }
-    .saved-piece img, .saved-piece .placeholder-img {
-      height: 95px;
-    }
+    .saved-piece img, .saved-piece .placeholder-img { height: 95px; }
 
     .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .empty { color: var(--muted); font-size: 0.9rem; text-align: center; padding: 18px; }
@@ -302,7 +471,6 @@
       line-height: 1.45;
     }
 
-    /* Respaldo JSON escondido en un acordeón discreto */
     details.advanced-tools {
       margin-top: 18px;
       background: var(--card);
@@ -327,7 +495,6 @@
       user-select: none;
     }
 
-    /* Modal / Lightbox para ver la imagen de la prenda en grande */
     .photo-modal {
       position: fixed;
       inset: 0;
@@ -347,7 +514,6 @@
       max-width: 540px;
       width: 100%;
       padding: 14px;
-      position: relative;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
     }
     .photo-modal-header {
@@ -382,11 +548,7 @@
       object-fit: contain;
       display: block;
     }
-    .photo-modal-meta {
-      margin-top: 10px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
+    .photo-modal-meta { margin-top: 10px; font-size: 0.85rem; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -401,7 +563,7 @@
   <div class="topbar">
     <div class="brand-title">
       <h1>👗 Mi Clóset</h1>
-      <p class="sub" id="profile-sub">Perfil: Diego · PWA v0.8</p>
+      <p class="sub" id="profile-sub">Perfil: Diego · v0.9</p>
     </div>
     <div class="profile-switch">
       <label for="profile-select">Perfil</label>
@@ -409,157 +571,282 @@
         <option value="diego">Diego</option>
         <option value="natalia">Natalia</option>
       </select>
-      <button id="refresh-sync-btn" class="sync-btn" type="button" title="Sincronizar ahora">↻</button>
+      <button id="refresh-sync-btn" class="icon-btn" type="button" title="Sincronizar">↻</button>
+      <button id="toggle-app-sim-btn" class="icon-btn" type="button" title="Alternar vista App / Web">📱</button>
     </div>
   </div>
 
+  <!-- Tabs en modo Web -->
   <div class="tabs">
     <button class="tab active" data-tab="outfit">Outfit</button>
     <button class="tab" data-tab="closet">Clóset <span>(<span id="count">0</span>)</span></button>
     <button class="tab" data-tab="saved">Guardados <span>(<span id="saved-count">0</span>)</span></button>
+    <button class="tab" data-tab="avatar">Avatar</button>
   </div>
 
-  <!-- TAB 1: OUTFIT + NOTIFICACIÓN DIARIA -->
-  <section id="outfit" class="panel active">
-    <div class="card">
-      <div id="editing-banner" class="editing-banner">
-        <span>✏️ Editando outfit guardado</span>
-        <button id="cancel-edit-btn" class="ghost" type="button">Cancelar edición</button>
-      </div>
-
-      <div class="row">
-        <div>
-          <label for="occasion">Ocasión / Vibe</label>
-          <select id="occasion">
-            <option value="Cualquiera">Cualquiera</option>
-            <option value="Casual">Casual</option>
-            <option value="Formal / Oficina">Formal / Oficina</option>
-            <option value="Deportivo">Deportivo</option>
-          </select>
+  <div class="panels-viewport" id="panels-viewport">
+    <!-- TAB 1: OUTFIT + AVATAR RÁPIDO + NOTIFICACIÓN -->
+    <section id="outfit" class="panel active">
+      <div class="card">
+        <div id="editing-banner" class="editing-banner">
+          <span>✏️ Editando outfit guardado</span>
+          <button id="cancel-edit-btn" class="ghost" type="button">Cancelar</button>
         </div>
-        <div style="display:flex; align-items:flex-end;">
-          <button class="primary" id="gen-btn">🎲 Generar outfit</button>
+
+        <div class="row">
+          <div>
+            <label for="occasion">Ocasión / Vibe</label>
+            <select id="occasion">
+              <option value="Cualquiera">Cualquiera</option>
+              <option value="Casual">Casual</option>
+              <option value="Formal / Oficina">Formal / Oficina</option>
+              <option value="Deportivo">Deportivo</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button class="primary" id="gen-btn">🎲 Generar outfit</button>
+          </div>
         </div>
-      </div>
 
-      <div id="outfit-result" class="outfit-grid"></div>
-      <div id="socks-note" class="note-hint"></div>
+        <div id="outfit-result" class="outfit-grid"></div>
+        <div id="socks-note" class="note-hint"></div>
 
-      <div class="actions" id="outfit-actions" style="display:none;">
-        <button class="ghost" id="save-outfit-btn">💾 Guardar outfit</button>
-        <button class="ghost" id="save-as-new-btn" style="display:none;">➕ Guardar como nuevo</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <strong>⏰ Notificación diaria (mensaje + outfit)</strong>
-      <p class="note-hint">Configura tu hora diaria (ej. 08:00 o 16:00). Este horario se sincroniza en Supabase para enviarte el resumen por WhatsApp.</p>
-
-      <div class="row" style="margin-top:10px;">
-        <div>
-          <label for="notif-time">Hora de envío</label>
-          <input id="notif-time" type="time" value="08:00" />
-        </div>
-        <div style="display:flex; align-items:flex-end; gap:8px;">
-          <button class="ghost" id="enable-notif-btn" type="button">💾 Guardar horario</button>
-          <button class="ghost" id="test-notif-btn" type="button">⚡ Vista previa</button>
+        <div class="actions" id="outfit-actions" style="display:none;">
+          <button class="ghost" id="save-outfit-btn">💾 Guardar outfit</button>
+          <button class="ghost" id="save-as-new-btn" style="display:none;">➕ Guardar como nuevo</button>
+          <button class="ghost" type="button" onclick="switchTab('avatar')">🧍 Ver en avatar</button>
         </div>
       </div>
 
-      <div id="notif-status" class="note-hint"></div>
-      <div id="daily-preview" class="daily-alert-box" style="display:none;"></div>
-    </div>
-  </section>
+      <div class="card">
+        <strong>⏰ Notificación diaria (mensaje + outfit)</strong>
+        <p class="note-hint">Configura tu hora diaria (ej. 08:00 o 16:00). Se guarda en tu perfil para el envío programado por WhatsApp.</p>
 
-  <!-- TAB 2: CLOSET -->
-  <section id="closet" class="panel">
-    <form class="card" id="add-form">
-      <div class="row-3">
-        <div>
-          <label for="name">Nombre de la prenda *</label>
-          <input id="name" placeholder="Ej. Shorts cargo, Tenis blancos" required />
+        <div class="row" style="margin-top:10px;">
+          <div>
+            <label for="notif-time">Hora de envío</label>
+            <input id="notif-time" type="time" value="08:00" />
+          </div>
+          <div style="display:flex; align-items:flex-end; gap:8px;">
+            <button class="ghost" id="enable-notif-btn" type="button">💾 Guardar horario</button>
+            <button class="ghost" id="test-notif-btn" type="button">⚡ Vista previa</button>
+          </div>
         </div>
-        <div>
-          <label for="category">Categoría *</label>
-          <select id="category">
-            <option value="Top">Top</option>
-            <option value="Bottom">Bottom</option>
-            <option value="Calzado">Calzado</option>
-            <option value="Calcetines">Calcetines</option>
-            <option value="Gorras">Gorras</option>
-            <option value="Accesorios">Accesorios</option>
-            <option value="Extra">Extra / Capa</option>
-          </select>
+
+        <div id="notif-status" class="note-hint"></div>
+        <div id="daily-preview" class="daily-alert-box" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CLOSET -->
+    <section id="closet" class="panel">
+      <form class="card" id="add-form">
+        <div class="row-3">
+          <div>
+            <label for="name">Nombre de la prenda *</label>
+            <input id="name" placeholder="Ej. Shorts cargo, Tenis blancos" required />
+          </div>
+          <div>
+            <label for="category">Categoría *</label>
+            <select id="category">
+              <option value="Top">Top</option>
+              <option value="Bottom">Bottom</option>
+              <option value="Calzado">Calzado</option>
+              <option value="Calcetines">Calcetines</option>
+              <option value="Gorras">Gorras</option>
+              <option value="Accesorios">Accesorios</option>
+              <option value="Extra">Extra / Capa</option>
+            </select>
+          </div>
+          <div>
+            <label for="brand">Marca (opcional)</label>
+            <input id="brand" placeholder="Ej. Nike, Zara, Levi's" />
+          </div>
         </div>
-        <div>
-          <label for="brand">Marca (opcional)</label>
-          <input id="brand" placeholder="Ej. Nike, Zara, Levi's" />
+
+        <div class="row">
+          <div>
+            <label for="color">Color principal</label>
+            <input id="color" placeholder="Ej. Negro, Blanco, Azul marino" />
+          </div>
+          <div>
+            <label for="photo">Foto (máx. ~150 KB al comprimir)</label>
+            <input id="photo" type="file" accept="image/*" />
+          </div>
+        </div>
+
+        <div class="photo-tools-box">
+          <label style="margin:0;">🎨 Procesado antes de subir (en el dispositivo)</label>
+          <div class="photo-modes">
+            <label class="mode-chip">
+              <input type="radio" name="photoMode" value="clean" checked />
+              <span>Normal (comprimida)</span>
+            </label>
+            <label class="mode-chip">
+              <input type="radio" name="photoMode" value="nobg" />
+              <span>Quitar fondo</span>
+            </label>
+            <label class="mode-chip">
+              <input type="radio" name="photoMode" value="outline" />
+              <span>Solo outline</span>
+            </label>
+          </div>
+        </div>
+
+        <button class="primary" id="add-btn" type="submit">+ Agregar prenda</button>
+        <div id="status-msg" class="status-msg"></div>
+      </form>
+
+      <div class="card">
+        <div class="row-3" style="margin-bottom:0;">
+          <div>
+            <label for="filter-category">Filtrar por categoría</label>
+            <select id="filter-category">
+              <option value="ALL">Todas las categorías</option>
+              <option value="Top">Top</option>
+              <option value="Bottom">Bottom</option>
+              <option value="Calzado">Calzado</option>
+              <option value="Calcetines">Calcetines</option>
+              <option value="Gorras">Gorras</option>
+              <option value="Accesorios">Accesorios</option>
+              <option value="Extra">Extra / Capa</option>
+            </select>
+          </div>
+          <div>
+            <label for="filter-brand">Filtrar por marca</label>
+            <select id="filter-brand">
+              <option value="ALL">Todas las marcas</option>
+            </select>
+          </div>
+          <div>
+            <label for="filter-color">Buscar por color o nombre</label>
+            <input id="filter-color" placeholder="Ej. Negro, hoodie, Nike..." />
+          </div>
         </div>
       </div>
 
-      <div class="row">
-        <div>
-          <label for="color">Color principal</label>
-          <input id="color" placeholder="Ej. Negro, Blanco, Azul marino" />
+      <div id="closet-grouped"></div>
+
+      <details class="advanced-tools">
+        <summary>⚙️ Herramientas avanzadas (respaldo JSON)</summary>
+        <p class="note-hint">Exporta o importa una copia local de prendas y outfits de este perfil.</p>
+        <div class="actions">
+          <button class="ghost" id="export-btn" type="button">⬇️ Exportar JSON</button>
+          <label class="ghost" style="margin:0; display:inline-flex; align-items:center; gap:6px;">
+            ⬆️ Importar JSON
+            <input id="import-file" type="file" accept="application/json,.json" style="display:none;" />
+          </label>
         </div>
-        <div>
-          <label for="photo">Foto (máx. ~150 KB al comprimir)</label>
-          <input id="photo" type="file" accept="image/*" />
+      </details>
+    </section>
+
+    <!-- TAB 3: SAVED -->
+    <section id="saved" class="panel">
+      <div id="saved-list"></div>
+    </section>
+
+    <!-- TAB 4: AVATAR PERSONALIZABLE + OUTFIT PUESTO -->
+    <section id="avatar" class="panel">
+      <div class="card">
+        <strong>🧍 Avatar y prueba de outfit</strong>
+        <p class="note-hint">Personaliza el avatar del perfil activo y mira cómo luce el outfit actual sobre él.</p>
+
+        <div class="avatar-stage-wrap" style="margin-top:12px;">
+          <div class="avatar-canvas-box" id="avatar-stage">
+            <svg class="avatar-svg" viewBox="0 0 220 360" aria-hidden="true">
+              <!-- Cabello trasero (estilo largo) -->
+              <path id="svg-hair-back" d="M68 42 Q110 14 152 42 L162 145 Q110 155 58 145 Z" fill="#2c1d14" style="display:none;" />
+              <!-- Cuello -->
+              <rect x="97" y="76" width="26" height="22" rx="8" class="svg-skin" fill="#e0ac69" />
+              <!-- Cabeza -->
+              <ellipse cx="110" cy="54" rx="26" ry="30" class="svg-skin" fill="#e0ac69" />
+              <!-- Cabello superior -->
+              <path id="svg-hair-top" d="M84 48 Q110 16 136 48 Q134 32 110 28 Q86 32 84 48 Z" fill="#2c1d14" />
+              <!-- Torso -->
+              <path id="svg-torso" d="M66 100 Q110 92 154 100 L146 196 L74 196 Z" class="svg-skin" fill="#e0ac69" />
+              <!-- Brazos -->
+              <path d="M66 102 L44 186 L60 190 L78 118 Z" class="svg-skin" fill="#e0ac69" />
+              <path d="M154 102 L176 186 L160 190 L142 118 Z" class="svg-skin" fill="#e0ac69" />
+              <!-- Piernas -->
+              <rect x="76" y="194" width="28" height="122" rx="12" class="svg-skin" fill="#e0ac69" />
+              <rect x="116" y="194" width="28" height="122" rx="12" class="svg-skin" fill="#e0ac69" />
+              <!-- Pies -->
+              <ellipse cx="90" cy="326" rx="18" ry="9" class="svg-skin" fill="#e0ac69" />
+              <ellipse cx="130" cy="326" rx="18" ry="9" class="svg-skin" fill="#e0ac69" />
+            </svg>
+            <div id="avatar-garments-overlay"></div>
+          </div>
+
+          <div>
+            <div class="row">
+              <div>
+                <label for="avatar-skin">Tono de piel</label>
+                <select id="avatar-skin">
+                  <option value="#f5d0a9">Claro</option>
+                  <option value="#e0ac69" selected>Medio / Trigueño</option>
+                  <option value="#c68642">Moreno claro</option>
+                  <option value="#8d5524">Moreno oscuro</option>
+                </select>
+              </div>
+              <div>
+                <label for="avatar-hair-color">Color de cabello</label>
+                <select id="avatar-hair-color">
+                  <option value="#1c1917">Negro</option>
+                  <option value="#2c1d14" selected>Castaño oscuro</option>
+                  <option value="#6b4423">Castaño claro</option>
+                  <option value="#b45309">Rubio / Miel</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label for="avatar-hair-style">Estilo de cabello</label>
+                <select id="avatar-hair-style">
+                  <option value="short">Corto</option>
+                  <option value="long">Largo</option>
+                </select>
+              </div>
+              <div>
+                <label for="avatar-build">Complexión</label>
+                <select id="avatar-build">
+                  <option value="0.92">Delgada</option>
+                  <option value="1" selected>Regular</option>
+                  <option value="1.08">Atlética / Amplia</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button class="ghost" type="button" id="avatar-regen-btn">🎲 Nuevo outfit en avatar</button>
+              <button class="ghost" type="button" id="save-avatar-btn">💾 Guardar avatar</button>
+            </div>
+            <p class="note-hint">Toca cualquier prenda sobre el avatar para verla en grande.</p>
+          </div>
         </div>
       </div>
+    </section>
+  </div>
 
-      <button class="primary" id="add-btn" type="submit">+ Agregar prenda</button>
-      <div id="status-msg" class="status-msg"></div>
-    </form>
-
-    <div class="card">
-      <div class="row-3" style="margin-bottom:0;">
-        <div>
-          <label for="filter-category">Filtrar por categoría</label>
-          <select id="filter-category">
-            <option value="ALL">Todas las categorías</option>
-            <option value="Top">Top</option>
-            <option value="Bottom">Bottom</option>
-            <option value="Calzado">Calzado</option>
-            <option value="Calcetines">Calcetines</option>
-            <option value="Gorras">Gorras</option>
-            <option value="Accesorios">Accesorios</option>
-            <option value="Extra">Extra / Capa</option>
-          </select>
-        </div>
-        <div>
-          <label for="filter-brand">Filtrar por marca</label>
-          <select id="filter-brand">
-            <option value="ALL">Todas las marcas</option>
-          </select>
-        </div>
-        <div>
-          <label for="filter-color">Buscar por color o nombre</label>
-          <input id="filter-color" placeholder="Ej. Negro, hoodie, Nike..." />
-        </div>
-      </div>
-    </div>
-
-    <div id="closet-grouped"></div>
-
-    <!-- Respaldo JSON escondido en un menú discreto -->
-    <details class="advanced-tools">
-      <summary>⚙️ Herramientas avanzadas (respaldo JSON)</summary>
-      <p class="note-hint">Exporta o importa una copia local de prendas y outfits de este perfil.</p>
-      <div class="actions">
-        <button class="ghost" id="export-btn" type="button">⬇️ Exportar JSON</button>
-        <label class="ghost" style="margin:0; display:inline-flex; align-items:center; gap:6px;">
-          ⬆️ Importar JSON
-          <input id="import-file" type="file" accept="application/json,.json" style="display:none;" />
-        </label>
-      </div>
-    </details>
-  </section>
-
-  <!-- TAB 3: SAVED -->
-  <section id="saved" class="panel">
-    <div id="saved-list"></div>
-  </section>
+  <!-- Barra inferior exclusiva de modo App -->
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <button class="bottom-nav-btn active" data-tab="outfit" type="button">
+      <span class="nav-icon">🎲</span>
+      <span>Outfit</span>
+    </button>
+    <button class="bottom-nav-btn" data-tab="closet" type="button">
+      <span class="nav-icon">👕</span>
+      <span>Clóset</span>
+    </button>
+    <button class="bottom-nav-btn" data-tab="saved" type="button">
+      <span class="nav-icon">💾</span>
+      <span>Guardados</span>
+    </button>
+    <button class="bottom-nav-btn" data-tab="avatar" type="button">
+      <span class="nav-icon">🧍</span>
+      <span>Avatar</span>
+    </button>
+  </nav>
 
   <!-- MODAL / VISOR DE IMAGEN EN GRANDE -->
   <div id="photo-modal" class="photo-modal" role="dialog" aria-modal="true" aria-labelledby="modal-item-title">
@@ -595,9 +882,11 @@
     });
 
     const CATEGORIES = ["Top", "Bottom", "Calzado", "Calcetines", "Gorras", "Accesorios", "Extra"];
-    const PROFILE_KEY = "vibe_closet_active_profile_v8";
-    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v8";
-    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v8";
+    const TAB_ORDER = ["outfit", "closet", "saved", "avatar"];
+    const PROFILE_KEY = "vibe_closet_active_profile_v9";
+    const APP_SIM_KEY = "vibe_closet_app_sim_v9";
+    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v9";
+    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v9";
 
     const MOTIVATIONAL_QUOTES = [
       "Hoy es un gran día para empezar con buena actitud y romperla en lo que hagas.",
@@ -617,10 +906,27 @@
     let notifTimerId = null;
     let activeLoadToken = 0;
 
+    function isStandalonePWA() {
+      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    }
+
+    function applyAppModeClass() {
+      const sim = localStorage.getItem(APP_SIM_KEY) === "1";
+      const enabled = isStandalonePWA() || sim;
+      document.body.classList.toggle("app-mode", enabled);
+    }
+
+    document.getElementById("toggle-app-sim-btn").addEventListener("click", () => {
+      const next = localStorage.getItem(APP_SIM_KEY) === "1" ? "0" : "1";
+      localStorage.setItem(APP_SIM_KEY, next);
+      applyAppModeClass();
+    });
+
     function getStorageKeys(profile) {
       return {
-        itemsKey: `vibe_closet_${profile}_items_v8`,
-        savedKey: `vibe_closet_${profile}_saved_v8`
+        itemsKey: `vibe_closet_${profile}_items_v9`,
+        savedKey: `vibe_closet_${profile}_saved_v9`,
+        avatarKey: `vibe_closet_${profile}_avatar_v9`
       };
     }
 
@@ -655,27 +961,101 @@
         localStorage.setItem(itemsKey, JSON.stringify(items));
         localStorage.setItem(savedKey, JSON.stringify(savedOutfits));
       } catch {
-        // Ignorar si se llena caché local
+        // Ignorar límite de caché local
       }
     }
 
-    // Visor de imagen grande (busca en items, outfit actual y outfits guardados)
+    // AVATAR
+    function getDefaultAvatarForProfile(profile) {
+      return profile === "natalia"
+        ? { skin: "#e0ac69", hairColor: "#2c1d14", hairStyle: "long", build: "0.92" }
+        : { skin: "#e0ac69", hairColor: "#1c1917", hairStyle: "short", build: "1" };
+    }
+
+    function loadAvatarConfig() {
+      const { avatarKey } = getStorageKeys(activeProfile);
+      const fallback = getDefaultAvatarForProfile(activeProfile);
+      let cfg = fallback;
+      try {
+        const saved = JSON.parse(localStorage.getItem(avatarKey) || "null");
+        if (saved && typeof saved === "object") cfg = { ...fallback, ...saved };
+      } catch {}
+
+      document.getElementById("avatar-skin").value = cfg.skin;
+      document.getElementById("avatar-hair-color").value = cfg.hairColor;
+      document.getElementById("avatar-hair-style").value = cfg.hairStyle;
+      document.getElementById("avatar-build").value = cfg.build;
+      renderAvatar();
+    }
+
+    function renderAvatar() {
+      const skin = document.getElementById("avatar-skin").value;
+      const hairColor = document.getElementById("avatar-hair-color").value;
+      const hairStyle = document.getElementById("avatar-hair-style").value;
+      const build = parseFloat(document.getElementById("avatar-build").value || "1");
+
+      document.querySelectorAll(".svg-skin").forEach(el => el.setAttribute("fill", skin));
+      document.getElementById("svg-hair-top").setAttribute("fill", hairColor);
+      const backHair = document.getElementById("svg-hair-back");
+      backHair.setAttribute("fill", hairColor);
+      backHair.style.display = hairStyle === "long" ? "block" : "none";
+
+      const svgEl = document.querySelector(".avatar-svg");
+      svgEl.style.transform = `scaleX(${build})`;
+      svgEl.style.transformOrigin = "110px 180px";
+
+      const layerMap = [
+        { cat: "Gorras", cls: "layer-gorras" },
+        { cat: "Extra", cls: "layer-extra" },
+        { cat: "Top", cls: "layer-top" },
+        { cat: "Accesorios", cls: "layer-accesorios" },
+        { cat: "Bottom", cls: "layer-bottom" },
+        { cat: "Calcetines", cls: "layer-calcetines" },
+        { cat: "Calzado", cls: "layer-calzado" }
+      ];
+
+      const overlay = document.getElementById("avatar-garments-overlay");
+      overlay.innerHTML = layerMap.map(({ cat, cls }) => {
+        const item = currentOutfit[cat];
+        if (!item) return "";
+        const widthPx = Math.round((cls === "layer-extra" ? 136 : cls === "layer-top" ? 118 : cls === "layer-bottom" ? 112 : 90) * build);
+        return `
+          <div class="garment-layer ${cls}" style="width:${widthPx}px;" onclick="openPhotoModalById('${item.id}')" title="${escapeHtml(cat)}: ${escapeHtml(item.name)}">
+            ${item.photo
+              ? `<img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.name)}" />`
+              : `<div class="placeholder-img" style="height:100%;margin:0;">${escapeHtml(item.color)}</div>`}
+            <div class="garment-label">${escapeHtml(item.name)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    ["avatar-skin", "avatar-hair-color", "avatar-hair-style", "avatar-build"].forEach(id => {
+      document.getElementById(id).addEventListener("change", renderAvatar);
+    });
+
+    document.getElementById("save-avatar-btn").addEventListener("click", () => {
+      const { avatarKey } = getStorageKeys(activeProfile);
+      const cfg = {
+        skin: document.getElementById("avatar-skin").value,
+        hairColor: document.getElementById("avatar-hair-color").value,
+        hairStyle: document.getElementById("avatar-hair-style").value,
+        build: document.getElementById("avatar-build").value
+      };
+      localStorage.setItem(avatarKey, JSON.stringify(cfg));
+      alert("Avatar guardado ✅");
+    });
+
+    document.getElementById("avatar-regen-btn").addEventListener("click", () => {
+      generateOutfit();
+    });
+
+    // MODAL DE IMAGEN GRANDE
     const photoModal = document.getElementById("photo-modal");
     const modalImg = document.getElementById("modal-item-img");
     const modalTitle = document.getElementById("modal-item-title");
     const modalBadges = document.getElementById("modal-item-badges");
     const modalMeta = document.getElementById("modal-item-meta");
-
-    function openPhotoModalDirect(photo, name, category, brand, color) {
-      if (!photo) return;
-      modalImg.src = photo;
-      modalImg.alt = name || "Prenda";
-      modalTitle.textContent = name || "Prenda";
-      modalBadges.innerHTML = `<span class="badge">${escapeHtml(category || "Prenda")}</span>`
-        + (brand ? `<span class="brand-tag">${escapeHtml(brand)}</span>` : "");
-      modalMeta.textContent = `Color: ${color || "Sin color"}`;
-      photoModal.classList.add("open");
-    }
 
     function openPhotoModalById(itemId) {
       const fromItems = items.find(i => i.id === itemId);
@@ -687,7 +1067,14 @@
       }
       const item = fromItems || fromCurrent || fromSaved;
       if (!item || !item.photo) return;
-      openPhotoModalDirect(item.photo, item.name, item.category, item.brand, item.color);
+
+      modalImg.src = item.photo;
+      modalImg.alt = item.name || "Prenda";
+      modalTitle.textContent = item.name || "Prenda";
+      modalBadges.innerHTML = `<span class="badge">${escapeHtml(item.category || "Prenda")}</span>`
+        + (item.brand ? `<span class="brand-tag">${escapeHtml(item.brand)}</span>` : "");
+      modalMeta.textContent = `Color: ${item.color || "Sin color"}`;
+      photoModal.classList.add("open");
     }
     window.openPhotoModalById = openPhotoModalById;
 
@@ -697,15 +1084,12 @@
     }
 
     document.getElementById("close-modal-btn").addEventListener("click", closePhotoModal);
-    photoModal.addEventListener("click", (e) => {
-      if (e.target === photoModal) closePhotoModal();
-    });
+    photoModal.addEventListener("click", (e) => { if (e.target === photoModal) closePhotoModal(); });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && photoModal.classList.contains("open")) {
-        closePhotoModal();
-      }
+      if (e.key === "Escape" && photoModal.classList.contains("open")) closePhotoModal();
     });
 
+    // CARGA DE PERFIL CON PROTECCIÓN CONTRA RACE CONDITIONS
     async function loadProfileData() {
       const token = ++activeLoadToken;
       const targetProfile = activeProfile;
@@ -715,15 +1099,13 @@
       const subEl = document.getElementById("profile-sub");
       subEl.textContent = `Perfil: ${label} · Sincronizando...`;
       document.getElementById("easter-egg").textContent =
-        targetProfile === "natalia"
-          ? "Para Natalia — Con amor ❤️"
-          : "Para Natalia — Con amor ✨";
+        targetProfile === "natalia" ? "Para Natalia — Con amor ❤️" : "Para Natalia — Con amor ✨";
 
       currentOutfit = {};
       pinnedCategories.clear();
       setEditingMode(null);
+      loadAvatarConfig();
 
-      // Primero cargamos caché local de ese perfil si existe para no dejar en ceros mientras responde red
       const { itemsKey, savedKey } = getStorageKeys(targetProfile);
       items = loadLocalArray(itemsKey);
       savedOutfits = loadLocalArray(savedKey);
@@ -731,26 +1113,12 @@
 
       try {
         const [itemsRes, outfitsRes, settingsRes] = await Promise.all([
-          supabase
-            .from("items")
-            .select("*")
-            .eq("profile", targetProfile)
-            .order("created_at", { ascending: false }),
-          supabase
-            .from("saved_outfits")
-            .select("*")
-            .eq("profile", targetProfile)
-            .order("created_at", { ascending: false }),
-          supabase
-            .from("notification_settings")
-            .select("*")
-            .eq("profile", targetProfile)
-            .maybeSingle()
+          supabase.from("items").select("*").eq("profile", targetProfile).order("created_at", { ascending: false }),
+          supabase.from("saved_outfits").select("*").eq("profile", targetProfile).order("created_at", { ascending: false }),
+          supabase.from("notification_settings").select("*").eq("profile", targetProfile).maybeSingle()
         ]);
 
-        // Si el usuario cambió de perfil mientras cargaba, descartamos esta respuesta vieja
         if (token !== activeLoadToken || targetProfile !== activeProfile) return;
-
         if (itemsRes.error) throw itemsRes.error;
         if (outfitsRes.error) throw outfitsRes.error;
 
@@ -776,7 +1144,7 @@
         }
 
         saveLocalCache(targetProfile);
-        subEl.textContent = `Perfil: ${label} · Supabase v0.8`;
+        subEl.textContent = `Perfil: ${label} · v0.9`;
         renderAll();
       } catch (err) {
         if (token !== activeLoadToken) return;
@@ -785,24 +1153,20 @@
       }
     }
 
-    function isStandaloneApp() {
-      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-    }
-
     function setupInstallBanner() {
       const banner = document.getElementById("install-banner");
       const instructions = document.getElementById("install-instructions");
       const dismissBtn = document.getElementById("dismiss-install-btn");
 
-      if (isStandaloneApp()) {
+      if (isStandalonePWA()) {
         banner.classList.remove("show");
         return;
       }
 
       const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
       instructions.innerHTML = isIOS
-        ? "En Safari, toca el botón <strong>Compartir</strong> (cuadro con flecha hacia arriba) y selecciona <strong>Agregar a inicio</strong>."
-        : "Toca el menú del navegador (<strong>⋮</strong>) y elige <strong>Instalar app</strong> o <strong>Agregar a pantalla de inicio</strong>.";
+        ? "En Safari, toca <strong>Compartir</strong> y luego <strong>Agregar a inicio</strong> para usar la vista App completa."
+        : "Toca el menú del navegador (<strong>⋮</strong>) y elige <strong>Instalar app</strong> para usar la vista App completa.";
       banner.classList.add("show");
       dismissBtn.addEventListener("click", () => banner.classList.remove("show"));
     }
@@ -813,9 +1177,7 @@
       await loadProfileData();
     });
 
-    document.getElementById("refresh-sync-btn").addEventListener("click", async () => {
-      await loadProfileData();
-    });
+    document.getElementById("refresh-sync-btn").addEventListener("click", () => loadProfileData());
 
     function setStatus(msg, type = "") {
       const el = document.getElementById("status-msg");
@@ -824,16 +1186,53 @@
     }
 
     function switchTab(tabName) {
+      if (!TAB_ORDER.includes(tabName)) return;
       document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tabName));
+      document.querySelectorAll(".bottom-nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
       document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === tabName));
       setStatus("");
       renderAll();
     }
+    window.switchTab = switchTab;
 
-    document.querySelectorAll(".tab").forEach(btn => {
+    document.querySelectorAll(".tab, .bottom-nav-btn").forEach(btn => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
+    // GESTIÓN DE SWIPE HORIZONTAL EN MODO APP
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const viewportEl = document.getElementById("panels-viewport");
+
+    viewportEl.addEventListener("touchstart", (e) => {
+      if (!document.body.classList.contains("app-mode")) return;
+      if (e.target.closest("input, select, button, .avatar-canvas-box, .photo-modal")) return;
+      const t = e.touches[0];
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+    }, { passive: true });
+
+    viewportEl.addEventListener("touchend", (e) => {
+      if (!document.body.classList.contains("app-mode")) return;
+      if (!touchStartX && !touchStartY) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touchStartX;
+      const dy = t.clientY - touchStartY;
+      touchStartX = 0;
+      touchStartY = 0;
+
+      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        const activePanel = document.querySelector(".panel.active");
+        const currentIdx = TAB_ORDER.indexOf(activePanel?.id || "outfit");
+        if (dx < 0 && currentIdx < TAB_ORDER.length - 1) {
+          switchTab(TAB_ORDER[currentIdx + 1]);
+        } else if (dx > 0 && currentIdx > 0) {
+          switchTab(TAB_ORDER[currentIdx - 1]);
+        }
+      }
+    }, { passive: true });
+
+    // PROCESADO DE IMAGEN EN CLIENTE (COMPRESIÓN + QUITAR FONDO / OUTLINE)
     function dataUrlSizeKB(dataUrl) {
       const base64 = (dataUrl || "").split(",")[1] || "";
       return Math.round((base64.length * 3) / 4 / 1024);
@@ -846,13 +1245,75 @@
       const binary = atob(base64);
       const len = binary.length;
       const bytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) {
-        bytes[i] = binary.charCodeAt(i);
-      }
+      for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
       return new Blob([bytes], { type: mime });
     }
 
-    function compressToMaxKB(file, maxKB = MAX_PHOTO_KB) {
+    function applyBackgroundAndOutline(ctx, width, height, mode) {
+      if (mode === "clean") return;
+
+      const imgData = ctx.getImageData(0, 0, width, height);
+      const d = imgData.data;
+
+      if (mode === "nobg") {
+        // Promedio de color de las esquinas para detectar fondo sólido/uniforme
+        const corners = [
+          0,
+          (width - 1) * 4,
+          (height - 1) * width * 4,
+          ((height - 1) * width + (width - 1)) * 4
+        ];
+        let br = 0, bg = 0, bb = 0;
+        corners.forEach(idx => { br += d[idx]; bg += d[idx + 1]; bb += d[idx + 2]; });
+        br /= 4; bg /= 4; bb /= 4;
+
+        const threshold = 48;
+        for (let i = 0; i < d.length; i += 4) {
+          const dist = Math.hypot(d[i] - br, d[i + 1] - bg, d[i + 2] - bb);
+          if (dist < threshold) {
+            // Rellenamos con blanco limpio o transparencia (en JPEG se ve blanco si pintamos fondo)
+            d[i] = 255;
+            d[i + 1] = 255;
+            d[i + 2] = 255;
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+      } else if (mode === "outline") {
+        // Detección simple de bordes (outline) sobre fondo claro
+        const gray = new Float32Array(width * height);
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            const idx = (y * width + x) * 4;
+            gray[y * width + x] = 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
+          }
+        }
+
+        const outData = ctx.createImageData(width, height);
+        const od = outData.data;
+        for (let y = 1; y < height - 1; y++) {
+          for (let x = 1; x < width - 1; x++) {
+            const gx =
+              -gray[(y - 1) * width + (x - 1)] + gray[(y - 1) * width + (x + 1)]
+              - 2 * gray[y * width + (x - 1)] + 2 * gray[y * width + (x + 1)]
+              - gray[(y + 1) * width + (x - 1)] + gray[(y + 1) * width + (x + 1)];
+            const gy =
+              -gray[(y - 1) * width + (x - 1)] - 2 * gray[(y - 1) * width + x] - gray[(y - 1) * width + (x + 1)]
+              + gray[(y + 1) * width + (x - 1)] + 2 * gray[(y + 1) * width + x] + gray[(y + 1) * width + (x + 1)];
+            const mag = Math.hypot(gx, gy);
+            const isEdge = mag > 75;
+            const oIdx = (y * width + x) * 4;
+            const val = isEdge ? 20 : 248;
+            od[oIdx] = val;
+            od[oIdx + 1] = val;
+            od[oIdx + 2] = val;
+            od[oIdx + 3] = 255;
+          }
+        }
+        ctx.putImageData(outData, 0, 0);
+      }
+    }
+
+    function compressToMaxKB(file, maxKB = MAX_PHOTO_KB, mode = "clean") {
       return new Promise((resolve, reject) => {
         const img = new Image();
         const url = URL.createObjectURL(file);
@@ -875,6 +1336,7 @@
             canvas.height = height;
             ctx.clearRect(0, 0, width, height);
             ctx.drawImage(img, 0, 0, width, height);
+            applyBackgroundAndOutline(ctx, width, height, mode);
 
             for (const q of qualities) {
               const candidate = canvas.toDataURL("image/jpeg", q);
@@ -905,17 +1367,11 @@
 
       const { error: uploadErr } = await supabase.storage
         .from(STORAGE_BUCKET)
-        .upload(filePath, blob, {
-          contentType: "image/jpeg",
-          upsert: true
-        });
+        .upload(filePath, blob, { contentType: "image/jpeg", upsert: true });
 
       if (uploadErr) throw uploadErr;
 
-      const { data } = supabase.storage
-        .from(STORAGE_BUCKET)
-        .getPublicUrl(filePath);
-
+      const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(filePath);
       return `${data.publicUrl}?t=${Date.now()}`;
     }
 
@@ -927,17 +1383,18 @@
       const brand = document.getElementById("brand").value.trim();
       const color = document.getElementById("color").value.trim() || "Sin color";
       const fileInput = document.getElementById("photo");
+      const mode = document.querySelector('input[name="photoMode"]:checked')?.value || "clean";
 
       if (!name) return;
       btn.disabled = true;
-      setStatus("Comprimiendo y subiendo prenda...", "");
+      setStatus("Procesando y subiendo prenda...", "");
 
       try {
         let compressedDataUrl = "";
         let sizeInfo = "";
 
         if (fileInput.files && fileInput.files[0]) {
-          const comp = await compressToMaxKB(fileInput.files[0], MAX_PHOTO_KB);
+          const comp = await compressToMaxKB(fileInput.files[0], MAX_PHOTO_KB, mode);
           compressedDataUrl = comp.dataUrl;
           sizeInfo = ` (~${comp.sizeKB} KB)`;
         }
@@ -949,14 +1406,7 @@
           finalPhotoUrl = await uploadPhotoToSupabase(compressedDataUrl, itemId);
         }
 
-        const newItem = {
-          id: itemId,
-          name,
-          category,
-          brand,
-          color,
-          photo: finalPhotoUrl
-        };
+        const newItem = { id: itemId, name, category, brand, color, photo: finalPhotoUrl };
 
         const { error: insertErr } = await supabase
           .from("items")
@@ -975,8 +1425,9 @@
         items.unshift(newItem);
         saveLocalCache();
         e.target.reset();
+        document.querySelector('input[name="photoMode"][value="clean"]').checked = true;
         renderAll();
-        setStatus(`Prenda guardada en Supabase${sizeInfo} ✅`, "ok");
+        setStatus(`Prenda guardada${sizeInfo} ✅`, "ok");
       } catch (err) {
         setStatus(err.message || "Error al guardar la prenda.", "err");
       } finally {
@@ -990,14 +1441,13 @@
       renderAll();
 
       try {
-        await supabase.from("items").delete().eq("id", id);
+        await supabase.from("items").delete().eq("id", id).eq("profile", activeProfile);
         await supabase.storage.from(STORAGE_BUCKET).remove([`${activeProfile}/${id}.jpg`]);
-      } catch {
-        // Ignorar errores secundarios
-      }
+      } catch {}
     }
     window.deleteItem = deleteItem;
 
+    // OUTFIT
     function isLongBottom(bottomItem) {
       if (!bottomItem) return false;
       const text = `${bottomItem.name} ${bottomItem.color}`.toLowerCase();
@@ -1032,6 +1482,7 @@
       }
 
       renderOutfit();
+      renderAvatar();
     }
 
     function rerollSingleCategory(cat) {
@@ -1041,6 +1492,7 @@
         currentOutfit["Calcetines"] = null;
       }
       renderOutfit();
+      renderAvatar();
     }
     window.rerollSingleCategory = rerollSingleCategory;
 
@@ -1108,9 +1560,7 @@
                 ${escapeHtml(item.color)}${item.brand ? ` · ${escapeHtml(item.brand)}` : ""}
               </div>
               <div style="display:flex; gap:4px; justify-content:center; margin-top:6px;">
-                <button class="ghost" onclick="togglePin('${cat}')">
-                  ${isPinned ? "📌 Fijado" : "📍 Fijar"}
-                </button>
+                <button class="ghost" onclick="togglePin('${cat}')">${isPinned ? "📌 Fijado" : "📍 Fijar"}</button>
                 <button class="ghost" title="Cambiar solo esta prenda" onclick="rerollSingleCategory('${cat}')">🔄</button>
               </div>
             ` : `
@@ -1152,9 +1602,13 @@
         const { error } = await supabase
           .from("saved_outfits")
           .update({ occasion, pieces: snapshot })
-          .eq("id", targetId);
+          .eq("id", targetId)
+          .eq("profile", activeProfile);
 
-        if (error) console.error("Error actualizando outfit:", error);
+        if (error) {
+          alert("Error al actualizar en base de datos: " + error.message);
+          return;
+        }
       } else {
         savedOutfits.unshift(outfitObj);
 
@@ -1167,7 +1621,10 @@
             pieces: snapshot
           });
 
-        if (error) console.error("Error guardando outfit:", error);
+        if (error) {
+          alert("Error al guardar en base de datos: " + error.message);
+          return;
+        }
       }
 
       setEditingMode(null);
@@ -1179,7 +1636,7 @@
     document.getElementById("save-outfit-btn").addEventListener("click", () => persistOutfit(false));
     document.getElementById("save-as-new-btn").addEventListener("click", () => persistOutfit(true));
 
-    // Funciones para Guardados: expandir con fotos, editar y eliminar
+    // GUARDADOS: EXPANDIR CON FOTOS, EDITAR Y ELIMINAR REAL EN SUPABASE
     function toggleSavedExpand(outfitId) {
       if (expandedSavedIds.has(outfitId)) expandedSavedIds.delete(outfitId);
       else expandedSavedIds.add(outfitId);
@@ -1196,7 +1653,6 @@
 
       (outfit.pieces || []).forEach(piece => {
         if (!piece || !piece.category) return;
-        // Sincronizamos con la foto más reciente del item si sigue en el clóset
         const latestItem = items.find(i => i.id === piece.id);
         currentOutfit[piece.category] = latestItem ? { ...latestItem } : { ...piece };
         pinnedCategories.add(piece.category);
@@ -1209,26 +1665,33 @@
 
       setEditingMode(outfitId);
       switchTab("outfit");
+      renderAvatar();
     }
     window.editSavedOutfit = editSavedOutfit;
 
     async function deleteSavedOutfit(outfitId) {
       if (!confirm("¿Eliminar este outfit guardado?")) return;
+
+      const { error } = await supabase
+        .from("saved_outfits")
+        .delete()
+        .eq("id", outfitId)
+        .eq("profile", activeProfile);
+
+      if (error) {
+        alert("No se pudo eliminar en base de datos: " + error.message);
+        return;
+      }
+
       savedOutfits = savedOutfits.filter(o => o.id !== outfitId);
       expandedSavedIds.delete(outfitId);
       if (editingOutfitId === outfitId) setEditingMode(null);
       saveLocalCache();
       renderAll();
-
-      const { error } = await supabase
-        .from("saved_outfits")
-        .delete()
-        .eq("id", outfitId);
-
-      if (error) console.error("Error eliminando outfit:", error);
     }
     window.deleteSavedOutfit = deleteSavedOutfit;
 
+    // NOTIFICACIÓN DIARIA
     function buildDailyMessage() {
       if (!Object.keys(currentOutfit).length && items.length) {
         generateOutfit();
@@ -1262,14 +1725,14 @@
             const reg = await navigator.serviceWorker.ready;
             await reg.showNotification(msg.title, {
               body: `${msg.quote}\nOutfit: ${msg.outfitSummary}`,
-              icon: "./icon-192.png?v=8",
-              badge: "./icon-192.png?v=8"
+              icon: "./icon-192.png?v=9",
+              badge: "./icon-192.png?v=9"
             });
             return;
           }
           new Notification(msg.title, {
             body: `${msg.quote} | Outfit: ${msg.outfitSummary}`,
-            icon: "./icon-192.png?v=8"
+            icon: "./icon-192.png?v=9"
           });
         } catch {
           if (isManualTest) alert(`${msg.title}\n\n${msg.quote}\n\nOutfit: ${msg.outfitSummary}`);
@@ -1318,7 +1781,7 @@
       if (error) {
         alert("Guardado local, pero hubo un error sincronizando hora en Supabase.");
       } else {
-        alert(`Horario (${timeVal}) guardado en Supabase ✅`);
+        alert(`Horario (${timeVal}) guardado ✅`);
       }
     });
 
@@ -1454,7 +1917,7 @@
     document.getElementById("export-btn").addEventListener("click", () => {
       const payload = {
         app: "mi-closet-pwa",
-        version: "0.8",
+        version: "0.9",
         profile: activeProfile,
         exportedAt: new Date().toISOString(),
         items,
@@ -1493,6 +1956,7 @@
       renderCloset();
       renderSaved();
       renderOutfit();
+      renderAvatar();
     }
 
     if ("serviceWorker" in navigator) {
@@ -1501,6 +1965,7 @@
       });
     }
 
+    applyAppModeClass();
     setupInstallBanner();
     await loadProfileData();
     scheduleDailyCheck();
