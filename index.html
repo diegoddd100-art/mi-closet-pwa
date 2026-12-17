@@ -7,10 +7,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Mi Clóset" />
-  <link rel="manifest" href="./manifest.json?v=18" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=18" />
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=18" />
-  <title>Mi Clóset · v0.18</title>
+  <link rel="manifest" href="./manifest.json?v=19" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=19" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=19" />
+  <title>Mi Clóset · v0.19</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -242,7 +242,6 @@
       width: auto;
     }
 
-    /* Botón dinámico mantener presionado para eliminar */
     button.hold-delete-btn {
       position: relative;
       overflow: hidden;
@@ -265,14 +264,12 @@
       width: 0%;
       background: rgba(239, 68, 68, 0.55);
       pointer-events: none;
-      transition: none;
     }
     button.hold-delete-btn .hold-label {
       position: relative;
       z-index: 1;
     }
 
-    /* Barra de progreso al quitar fondo */
     .progress-wrap {
       display: none;
       margin-top: 8px;
@@ -331,7 +328,7 @@
       object-fit: cover;
       border-radius: 7px;
       margin-bottom: 4px;
-      background: #ffffff;
+      background: repeating-conic-gradient(#272c3a 0% 25%, #181c26 0% 50%) 50% / 12px 12px;
     }
     .choice-card span {
       display: block;
@@ -340,32 +337,33 @@
       font-weight: 600;
     }
 
-    /* Canvas interactivo de outfit */
+    /* Canvas orgánico y fluido con transparencia real */
     .outfit-canvas-board {
       position: relative;
       width: 100%;
-      height: 360px;
-      background: #ffffff;
-      border-radius: 14px;
-      border: 1px solid #d1d5db;
+      height: 380px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255,255,255,0.98), rgba(241,245,249,0.95) 85%);
+      border-radius: 18px;
+      border: 1px solid #cbd5e1;
       overflow: hidden;
       margin: 12px 0;
       touch-action: none;
     }
     .canvas-piece {
       position: absolute;
-      width: 118px;
-      height: 118px;
+      width: 128px;
+      height: 128px;
       transform-origin: center center;
       cursor: grab;
       user-select: none;
       touch-action: none;
+      will-change: left, top, transform;
     }
     .canvas-piece:active { cursor: grabbing; }
     .canvas-piece.selected-piece {
-      outline: 2px dashed var(--accent);
-      outline-offset: 2px;
-      border-radius: 8px;
+      outline: 1.5px dashed rgba(99, 102, 241, 0.65);
+      border-radius: 10px;
     }
     .canvas-piece img {
       width: 100%;
@@ -373,13 +371,29 @@
       object-fit: contain;
       pointer-events: none;
       display: block;
+      filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.14));
     }
-    .canvas-controls-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+    .rotate-handle {
+      display: none;
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      border: 2px solid #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
       align-items: center;
-      margin-bottom: 8px;
+      justify-content: center;
+      cursor: alias;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+      touch-action: none;
+    }
+    .canvas-piece.selected-piece .rotate-handle {
+      display: flex;
     }
 
     .outfit-grid {
@@ -399,15 +413,15 @@
     .slot img, .item-card img, .saved-piece img {
       width: 100%;
       height: 115px;
-      object-fit: cover;
+      object-fit: contain;
       border-radius: 8px;
-      background: #111318;
+      background: repeating-conic-gradient(#1e222d 0% 25%, #12151c 0% 50%) 50% / 14px 14px;
       margin-bottom: 8px;
       cursor: zoom-in;
       transition: transform 0.15s ease, opacity 0.15s ease;
     }
     .slot img:hover, .item-card img:hover, .saved-piece img:hover {
-      opacity: 0.92;
+      opacity: 0.94;
       transform: scale(1.01);
     }
     .placeholder-img {
@@ -600,7 +614,7 @@
       cursor: pointer;
     }
     .photo-modal-img-wrap {
-      background: #0b0d11;
+      background: repeating-conic-gradient(#1f2430 0% 25%, #11141c 0% 50%) 50% / 16px 16px;
       border-radius: 12px;
       overflow: hidden;
       display: flex;
@@ -616,9 +630,8 @@
     }
     .photo-modal-meta { margin-top: 10px; font-size: 0.85rem; color: var(--muted); }
 
-    /* Editor de pincel dentro del modal */
     .brush-stage-wrap {
-      background: #ffffff;
+      background: repeating-conic-gradient(#d1d5db 0% 25%, #f8fafc 0% 50%) 50% / 16px 16px;
       border-radius: 12px;
       overflow: hidden;
       display: flex;
@@ -658,7 +671,7 @@
   <div class="topbar">
     <div class="brand-title">
       <h1>👗 Mi Clóset</h1>
-      <p class="sub" id="profile-sub">Perfil: Diego · v0.18</p>
+      <p class="sub" id="profile-sub">Perfil: Diego · v0.19</p>
     </div>
     <div class="profile-switch">
       <label for="profile-select">Perfil</label>
@@ -702,16 +715,9 @@
           </div>
         </div>
 
-        <!-- Canvas blanco interactivo para mover, rotar y escalar prendas -->
-        <div class="canvas-controls-bar">
-          <strong style="font-size:0.82rem;">🖼️ Canvas de outfit:</strong>
-          <button class="ghost" type="button" id="rotate-left-btn" title="Rotar izquierda">↺ Rotar</button>
-          <button class="ghost" type="button" id="rotate-right-btn" title="Rotar derecha">↻ Rotar</button>
-          <button class="ghost" type="button" id="scale-up-btn" title="Hacer más grande">🔍+</button>
-          <button class="ghost" type="button" id="scale-down-btn" title="Hacer más chico">🔍-</button>
-          <button class="ghost" type="button" id="reset-canvas-btn" title="Acomodar automáticamente">📐 Acomodar</button>
-        </div>
+        <!-- Canvas orgánico sin botones extra: arrastra, pellizca/rueda para zoom, gira con tirador o Shift+rueda -->
         <div id="outfit-canvas-board" class="outfit-canvas-board"></div>
+        <div class="note-hint">Arrastra para mover · Pellizca o usa rueda para zoom · Toca una prenda y gira desde su esquina ↻ (o Shift + rueda).</div>
 
         <div id="outfit-result" class="outfit-grid"></div>
         <div id="socks-note" class="note-hint"></div>
@@ -966,7 +972,6 @@
     </div>
   </div>
 
-  <!-- MODAL PARA EDITAR PRENDA + VENTANA DE PINCEL (BORRAR / RESTAURAR ÁREAS) -->
   <div id="edit-item-modal" class="photo-modal" role="dialog" aria-modal="true" aria-labelledby="edit-item-title">
     <div class="photo-modal-card">
       <div class="photo-modal-header">
@@ -1012,7 +1017,6 @@
           <div id="edit-item-choices-grid" class="choices-grid"></div>
         </div>
 
-        <!-- Editor de pincel para borrar o restaurar áreas -->
         <div class="pre-upload-choices show" style="margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <strong style="font-size:0.8rem;">🖌️ Editor de áreas (borrar / restaurar)</strong>
@@ -1088,10 +1092,10 @@
 
     const CATEGORIES = ["Top", "Bottom", "Calzado", "Calcetines", "Gorras", "Accesorios", "Extra"];
     const TAB_ORDER = ["outfit", "closet", "saved", "avatar"];
-    const PROFILE_KEY = "vibe_closet_active_profile_v18";
-    const APP_SIM_KEY = "vibe_closet_app_sim_v18";
-    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v18";
-    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v18";
+    const PROFILE_KEY = "vibe_closet_active_profile_v19";
+    const APP_SIM_KEY = "vibe_closet_app_sim_v19";
+    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v19";
+    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v19";
 
     const MOTIVATIONAL_QUOTES = [
       "Hoy es un gran día para empezar con buena actitud y romperla en lo que hagas.",
@@ -1119,7 +1123,7 @@
     let editItemOptions = [];
     let selectedEditOptionIdx = 0;
     let brushTouched = false;
-    let brushMode = "erase"; // 'erase' | 'restore'
+    let brushMode = "erase";
     let brushOriginalImg = null;
 
     let waitingWorker = null;
@@ -1145,9 +1149,9 @@
 
     function getStorageKeys(profile) {
       return {
-        itemsKey: `vibe_closet_${profile}_items_v18`,
-        savedKey: `vibe_closet_${profile}_saved_v18`,
-        avatarKey: `vibe_closet_${profile}_avatar_v18`
+        itemsKey: `vibe_closet_${profile}_items_v19`,
+        savedKey: `vibe_closet_${profile}_saved_v19`,
+        avatarKey: `vibe_closet_${profile}_avatar_v19`
       };
     }
 
@@ -1184,7 +1188,6 @@
       } catch {}
     }
 
-    // BARRA DE PROGRESO AL QUITAR FONDO
     function setBgProgress(pct, labelText = "", show = true) {
       const wrap = document.getElementById("bg-progress-wrap");
       const fill = document.getElementById("bg-progress-fill");
@@ -1198,7 +1201,6 @@
       if (pctEl) pctEl.textContent = `${clamped}%`;
     }
 
-    // BOTÓN DINÁMICO MANTENER PRESIONADO PARA ELIMINAR
     function attachHoldToDelete(btnEl, onConfirmed) {
       if (!btnEl) return;
       const fillEl = btnEl.querySelector(".hold-fill");
@@ -1260,7 +1262,6 @@
       });
     }
 
-    // PROCESADO DE IMÁGENES + QUITAR FONDO
     function dataUrlSizeKB(dataUrl) {
       const base64 = (dataUrl || "").split(",")[1] || "";
       return Math.round((base64.length * 3) / 4 / 1024);
@@ -1269,25 +1270,34 @@
     function dataUrlToBlob(dataUrl) {
       const [header, base64] = dataUrl.split(",");
       const mimeMatch = header.match(/data:(.*?);base64/);
-      const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
+      const mime = mimeMatch ? mimeMatch[1] : "image/png";
       const binary = atob(base64);
       const bytes = new Uint8Array(binary.length);
       for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
       return new Blob([bytes], { type: mime });
     }
 
-    function compressCanvasToDataUrl(canvas, maxKB = MAX_PHOTO_KB) {
-      const qualities = [0.78, 0.64, 0.5, 0.38];
-      let best = canvas.toDataURL("image/jpeg", 0.78);
-      for (const q of qualities) {
-        const cand = canvas.toDataURL("image/jpeg", q);
-        best = cand;
-        if (dataUrlSizeKB(cand) <= maxKB) return cand;
+    function encodeTransparentPngDataUrl(canvas, maxKB = MAX_PHOTO_KB) {
+      const scales = [1, 0.82, 0.65, 0.5];
+      let best = canvas.toDataURL("image/png");
+      for (const sc of scales) {
+        if (sc === 1) {
+          best = canvas.toDataURL("image/png");
+          if (dataUrlSizeKB(best) <= maxKB) return best;
+        } else {
+          const tmp = document.createElement("canvas");
+          tmp.width = Math.max(120, Math.round(canvas.width * sc));
+          tmp.height = Math.max(120, Math.round(canvas.height * sc));
+          const tctx = tmp.getContext("2d");
+          tctx.drawImage(canvas, 0, 0, tmp.width, tmp.height);
+          best = tmp.toDataURL("image/png");
+          if (dataUrlSizeKB(best) <= maxKB) return best;
+        }
       }
       return best;
     }
 
-    function drawScaledToCanvas(img, maxW = 640) {
+    function drawScaledToCanvas(img, maxW = 540, transparent = false) {
       let { width, height } = img;
       if (width > maxW) {
         height = Math.round((height * maxW) / width);
@@ -1297,12 +1307,14 @@
       c.width = width;
       c.height = height;
       const ctx = c.getContext("2d");
+      if (transparent) ctx.clearRect(0, 0, width, height);
       ctx.drawImage(img, 0, 0, width, height);
       return { canvas: c, ctx, width, height };
     }
 
-    function smartSubjectCutoutDataUrl(img, maxKB = MAX_PHOTO_KB) {
-      const { canvas, ctx, width, height } = drawScaledToCanvas(img, 640);
+    // Recorte con transparencia real (canal alfa)
+    function smartTransparentCutoutDataUrl(img, maxKB = MAX_PHOTO_KB) {
+      const { canvas, ctx, width, height } = drawScaledToCanvas(img, 540, true);
       const imgData = ctx.getImageData(0, 0, width, height);
       const d = imgData.data;
 
@@ -1335,23 +1347,21 @@
           const idx = (y * width + x) * 4;
           const dist = Math.hypot(d[idx] - er, d[idx + 1] - eg, d[idx + 2] - eb);
           if (dist < 34) {
-            d[idx] = Math.round(d[idx] * 0.35 + 255 * 0.65);
-            d[idx + 1] = Math.round(d[idx + 1] * 0.35 + 255 * 0.65);
-            d[idx + 2] = Math.round(d[idx + 2] * 0.35 + 255 * 0.65);
+            d[idx + 3] = 0; // Transparente real
           }
         }
       }
       ctx.putImageData(imgData, 0, 0);
-      return compressCanvasToDataUrl(canvas, maxKB);
+      return encodeTransparentPngDataUrl(canvas, maxKB);
     }
 
-    async function tryAiBackgroundRemovalDataUrl(img, maxKB = MAX_PHOTO_KB) {
-      setBgProgress(45, "Cargando modelo de recorte de fondo...", true);
+    async function tryAiTransparentCutoutDataUrl(img, maxKB = MAX_PHOTO_KB) {
+      setBgProgress(45, "Cargando modelo de recorte...", true);
       const remover = await getBgRemover();
       if (!remover) return null;
 
-      setBgProgress(70, "Separando prenda del fondo...", true);
-      const { canvas } = drawScaledToCanvas(img, 640);
+      setBgProgress(70, "Generando PNG sin fondo...", true);
+      const { canvas } = drawScaledToCanvas(img, 540, true);
       const blob = await new Promise((res) => canvas.toBlob(res, "image/png", 0.9));
       if (!blob) return null;
 
@@ -1368,10 +1378,9 @@
       outCanvas.width = canvas.width;
       outCanvas.height = canvas.height;
       const outCtx = outCanvas.getContext("2d");
-      outCtx.fillStyle = "#ffffff";
-      outCtx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+      outCtx.clearRect(0, 0, outCanvas.width, outCanvas.height);
       outCtx.drawImage(cutoutImg, 0, 0, outCanvas.width, outCanvas.height);
-      return compressCanvasToDataUrl(outCanvas, maxKB);
+      return encodeTransparentPngDataUrl(outCanvas, maxKB);
     }
 
     async function buildThreeOptionsFromSrc(src) {
@@ -1381,31 +1390,31 @@
         img.crossOrigin = "anonymous";
         img.onload = async () => {
           try {
-            const { canvas: origCanvas } = drawScaledToCanvas(img, 640);
-            const originalDataUrl = compressCanvasToDataUrl(origCanvas, MAX_PHOTO_KB);
-            setBgProgress(35, "Quitando fondo de la prenda...", true);
+            const { canvas: origCanvas } = drawScaledToCanvas(img, 540, true);
+            const originalDataUrl = encodeTransparentPngDataUrl(origCanvas, MAX_PHOTO_KB);
+            setBgProgress(35, "Quitando fondo a PNG transparente...", true);
 
             let noBgDataUrl = null;
             try {
-              noBgDataUrl = await tryAiBackgroundRemovalDataUrl(img, MAX_PHOTO_KB);
+              noBgDataUrl = await tryAiTransparentCutoutDataUrl(img, MAX_PHOTO_KB);
             } catch {}
             if (!noBgDataUrl) {
-              noBgDataUrl = smartSubjectCutoutDataUrl(img, MAX_PHOTO_KB);
+              noBgDataUrl = smartTransparentCutoutDataUrl(img, MAX_PHOTO_KB);
             }
 
             setBgProgress(88, "Generando variante limpia...", true);
-            const { canvas: enhCanvas, ctx: enhCtx, width, height } = drawScaledToCanvas(img, 640);
+            const { canvas: enhCanvas, ctx: enhCtx, width, height } = drawScaledToCanvas(img, 540, true);
             enhCtx.filter = "contrast(1.12) saturate(1.18)";
             enhCtx.drawImage(img, 0, 0, width, height);
             enhCtx.filter = "none";
-            const enhancedDataUrl = compressCanvasToDataUrl(enhCanvas, MAX_PHOTO_KB);
+            const enhancedDataUrl = encodeTransparentPngDataUrl(enhCanvas, MAX_PHOTO_KB);
 
             setBgProgress(100, "Listo", true);
-            setTimeout(() => setBgProgress(0, "", false), 900);
+            setTimeout(() => setBgProgress(0, "", false), 800);
 
             resolve([
-              { label: "Original limpia", dataUrl: originalDataUrl },
-              { label: "Sin fondo", dataUrl: noBgDataUrl },
+              { label: "Original", dataUrl: originalDataUrl },
+              { label: "Sin fondo (PNG)", dataUrl: noBgDataUrl },
               { label: "Realce limpio", dataUrl: enhancedDataUrl }
             ]);
           } catch (e) {
@@ -1461,15 +1470,14 @@
     }
     window.pickPreUploadOption = pickPreUploadOption;
 
-    // PINCEL EN MODAL DE EDICIÓN (BORRAR / RESTAURAR ÁREAS)
+    // PINCEL CON BORRADO TRANSPARENTE REAL (destination-out)
     const brushCanvas = document.getElementById("brush-canvas");
     const brushCtx = brushCanvas.getContext("2d");
     let isBrushing = false;
 
     function loadImageIntoBrushCanvas(src) {
       brushTouched = false;
-      brushCtx.fillStyle = "#ffffff";
-      brushCtx.fillRect(0, 0, brushCanvas.width, brushCanvas.height);
+      brushCtx.clearRect(0, 0, brushCanvas.width, brushCanvas.height);
       brushOriginalImg = null;
       if (!src) return;
 
@@ -1477,8 +1485,7 @@
       img.crossOrigin = "anonymous";
       img.onload = () => {
         brushOriginalImg = img;
-        brushCtx.fillStyle = "#ffffff";
-        brushCtx.fillRect(0, 0, brushCanvas.width, brushCanvas.height);
+        brushCtx.clearRect(0, 0, brushCanvas.width, brushCanvas.height);
         const scale = Math.min(brushCanvas.width / img.width, brushCanvas.height / img.height);
         const dw = img.width * scale;
         const dh = img.height * scale;
@@ -1503,10 +1510,12 @@
       const size = parseInt(document.getElementById("brush-size-range").value || "22", 10);
       brushTouched = true;
       if (brushMode === "erase") {
-        brushCtx.fillStyle = "#ffffff";
+        brushCtx.save();
+        brushCtx.globalCompositeOperation = "destination-out";
         brushCtx.beginPath();
         brushCtx.arc(x, y, size / 2, 0, Math.PI * 2);
         brushCtx.fill();
+        brushCtx.restore();
       } else if (brushMode === "restore" && brushOriginalImg) {
         const scale = Math.min(brushCanvas.width / brushOriginalImg.width, brushCanvas.height / brushOriginalImg.height);
         const dw = brushOriginalImg.width * scale;
@@ -1515,6 +1524,7 @@
         const dy = (brushCanvas.height - dh) / 2;
 
         brushCtx.save();
+        brushCtx.globalCompositeOperation = "source-over";
         brushCtx.beginPath();
         brushCtx.arc(x, y, size / 2, 0, Math.PI * 2);
         brushCtx.clip();
@@ -1541,7 +1551,6 @@
     document.getElementById("brush-erase-btn").addEventListener("click", () => { brushMode = "erase"; });
     document.getElementById("brush-restore-btn").addEventListener("click", () => { brushMode = "restore"; });
 
-    // Botón "Retocar áreas" desde el formulario previo a subir
     document.getElementById("open-pre-brush-btn").addEventListener("click", () => {
       const chosen = preUploadOptions[selectedPreUploadIdx] || preUploadOptions[0];
       if (!chosen) return;
@@ -1640,7 +1649,7 @@
 
       let chosenDataUrl = "";
       if (brushTouched) {
-        chosenDataUrl = compressCanvasToDataUrl(brushCanvas, MAX_PHOTO_KB);
+        chosenDataUrl = encodeTransparentPngDataUrl(brushCanvas, MAX_PHOTO_KB);
       } else if (editItemOptions.length > 0) {
         chosenDataUrl = (editItemOptions[selectedEditOptionIdx] || editItemOptions[0]).dataUrl;
       }
@@ -1648,7 +1657,7 @@
       if (editingExistingItemId === "__NEW_PREUPLOAD__") {
         if (chosenDataUrl) {
           preUploadOptions[selectedPreUploadIdx] = {
-            label: "Retocada",
+            label: "Retocada (PNG)",
             dataUrl: chosenDataUrl
           };
           const cards = document.querySelectorAll("#pre-upload-grid .choice-card img");
@@ -1698,60 +1707,57 @@
       alert("Prenda actualizada ✅");
     });
 
-    // CANVAS INTERACTIVO EN TAB OUTFIT (MOVER, ROTAR, ESCALAR)
+    // CANVAS ORGÁNICO Y FLUIDO (60 FPS SIN RE-RENDER EN CADA FRAME)
     const canvasTransforms = new Map();
     let selectedCanvasCat = null;
+    let activeDragState = null;
 
-    function getDefaultPieceTransform(cat) {
+    function getDefaultPieceTransform(cat, boardWidth = 340) {
+      const cx = Math.max(30, Math.round(boardWidth / 2 - 64));
       const defaults = {
-        Gorras: { x: 115, y: 12, scale: 0.85, rot: 0 },
-        Top: { x: 110, y: 84, scale: 1.05, rot: 0 },
-        Extra: { x: 122, y: 82, scale: 1.08, rot: 0 },
-        Accesorios: { x: 165, y: 120, scale: 0.75, rot: 0 },
-        Bottom: { x: 110, y: 185, scale: 1.05, rot: 0 },
-        Calcetines: { x: 110, y: 265, scale: 0.78, rot: 0 },
-        Calzado: { x: 110, y: 292, scale: 0.92, rot: 0 }
+        Gorras: { x: cx, y: 10, scale: 0.85, rot: 0 },
+        Top: { x: cx, y: 78, scale: 1.05, rot: 0 },
+        Extra: { x: cx + 10, y: 74, scale: 1.08, rot: 0 },
+        Accesorios: { x: Math.min(boardWidth - 135, cx + 52), y: 120, scale: 0.72, rot: 0 },
+        Bottom: { x: cx, y: 184, scale: 1.05, rot: 0 },
+        Calcetines: { x: cx, y: 274, scale: 0.76, rot: 0 },
+        Calzado: { x: cx, y: 298, scale: 0.92, rot: 0 }
       };
-      return defaults[cat] || { x: 110, y: 120, scale: 1, rot: 0 };
+      return defaults[cat] || { x: cx, y: 120, scale: 1, rot: 0 };
     }
 
     function ensureCanvasTransforms() {
       const board = document.getElementById("outfit-canvas-board");
       const bw = board?.clientWidth || 340;
-      const centerX = Math.max(40, Math.round(bw / 2 - 59));
-
       CATEGORIES.forEach((cat) => {
         if (!canvasTransforms.has(cat)) {
-          const base = getDefaultPieceTransform(cat);
-          canvasTransforms.set(cat, { ...base, x: centerX });
+          canvasTransforms.set(cat, getDefaultPieceTransform(cat, bw));
         }
       });
     }
 
-    function resetCanvasArrangement() {
-      canvasTransforms.clear();
-      ensureCanvasTransforms();
-      renderOutfitCanvas();
-    }
+    // Listener global único para arrastre y rotación fluida
+    window.addEventListener("pointermove", (e) => {
+      if (!activeDragState) return;
+      const { cat, el, mode, startX, startY, origX, origY, origRot, centerX, centerY, startAngle } = activeDragState;
+      const tr = canvasTransforms.get(cat);
+      if (!tr || !el) return;
 
-    function adjustSelectedPiece(deltaScale = 0, deltaRot = 0) {
-      if (!selectedCanvasCat) {
-        const firstActive = CATEGORIES.find((c) => currentOutfit[c]);
-        if (!firstActive) return;
-        selectedCanvasCat = firstActive;
+      if (mode === "move") {
+        tr.x = origX + (e.clientX - startX);
+        tr.y = origY + (e.clientY - startY);
+        el.style.left = `${tr.x}px`;
+        el.style.top = `${tr.y}px`;
+      } else if (mode === "rotate") {
+        const ang = Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI);
+        tr.rot = Math.round(origRot + (ang - startAngle));
+        el.style.transform = `rotate(${tr.rot}deg) scale(${tr.scale})`;
       }
-      ensureCanvasTransforms();
-      const tr = canvasTransforms.get(selectedCanvasCat);
-      tr.scale = Math.max(0.45, Math.min(2.1, Number((tr.scale + deltaScale).toFixed(2))));
-      tr.rot = tr.rot + deltaRot;
-      renderOutfitCanvas();
-    }
+    });
 
-    document.getElementById("rotate-left-btn").addEventListener("click", () => adjustSelectedPiece(0, -12));
-    document.getElementById("rotate-right-btn").addEventListener("click", () => adjustSelectedPiece(0, 12));
-    document.getElementById("scale-up-btn").addEventListener("click", () => adjustSelectedPiece(0.12, 0));
-    document.getElementById("scale-down-btn").addEventListener("click", () => adjustSelectedPiece(-0.12, 0));
-    document.getElementById("reset-canvas-btn").addEventListener("click", resetCanvasArrangement);
+    window.addEventListener("pointerup", () => {
+      activeDragState = null;
+    });
 
     function renderOutfitCanvas() {
       const board = document.getElementById("outfit-canvas-board");
@@ -1760,7 +1766,7 @@
 
       const activeEntries = CATEGORIES.filter((cat) => currentOutfit[cat]);
       if (!activeEntries.length) {
-        board.innerHTML = `<div class="empty" style="color:#4b5563;">Genera un outfit para acomodar las prendas en el canvas.</div>`;
+        board.innerHTML = `<div class="empty" style="color:#475569;">Genera un outfit para acomodar las prendas en el canvas.</div>`;
         return;
       }
 
@@ -1780,6 +1786,7 @@
             data-cat="${cat}"
             style="left:${tr.x}px; top:${tr.y}px; z-index:${z}; transform:rotate(${tr.rot}deg) scale(${tr.scale});"
           >
+            <div class="rotate-handle" data-rot-cat="${cat}" title="Arrastra para girar">↻</div>
             ${item.photo
               ? `<img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.name)}" />`
               : `<div class="placeholder-img" style="height:100%;margin:0;">${escapeHtml(item.name)}</div>`}
@@ -1789,25 +1796,58 @@
 
       board.querySelectorAll(".canvas-piece").forEach((el) => {
         const cat = el.dataset.cat;
-        let dragging = false;
-        let startX = 0, startY = 0, origX = 0, origY = 0;
-        let pinchStartDist = 0, pinchStartScale = 1;
+        let pinchStartDist = 0;
+        let pinchStartScale = 1;
+
+        const rotHandle = el.querySelector(".rotate-handle");
+        if (rotHandle) {
+          rotHandle.addEventListener("pointerdown", (e) => {
+            e.stopPropagation();
+            selectedCanvasCat = cat;
+            ensureCanvasTransforms();
+            const tr = canvasTransforms.get(cat);
+            const rect = el.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const startAngle = Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
+            activeDragState = {
+              cat,
+              el,
+              mode: "rotate",
+              origRot: tr.rot || 0,
+              centerX: cx,
+              centerY: cy,
+              startAngle
+            };
+          });
+        }
 
         el.addEventListener("pointerdown", (e) => {
+          if (e.target.closest(".rotate-handle")) return;
           e.stopPropagation();
-          selectedCanvasCat = cat;
+
+          if (selectedCanvasCat !== cat) {
+            board.querySelectorAll(".canvas-piece.selected-piece").forEach(p => p.classList.remove("selected-piece"));
+            el.classList.add("selected-piece");
+            selectedCanvasCat = cat;
+          }
+
           ensureCanvasTransforms();
           const tr = canvasTransforms.get(cat);
-          dragging = true;
-          startX = e.clientX;
-          startY = e.clientY;
-          origX = tr.x;
-          origY = tr.y;
-          renderOutfitCanvas();
+          activeDragState = {
+            cat,
+            el,
+            mode: "move",
+            startX: e.clientX,
+            startY: e.clientY,
+            origX: tr.x,
+            origY: tr.y
+          };
         });
 
         el.addEventListener("touchstart", (e) => {
           if (e.touches.length === 2) {
+            activeDragState = null;
             const dx = e.touches[0].clientX - e.touches[1].clientX;
             const dy = e.touches[0].clientY - e.touches[1].clientY;
             pinchStartDist = Math.hypot(dx, dy);
@@ -1822,36 +1862,28 @@
             const dist = Math.hypot(dx, dy);
             const tr = canvasTransforms.get(cat);
             if (tr) {
-              tr.scale = Math.max(0.45, Math.min(2.2, Number((pinchStartScale * (dist / pinchStartDist)).toFixed(2))));
+              tr.scale = Math.max(0.4, Math.min(2.4, Number((pinchStartScale * (dist / pinchStartDist)).toFixed(2))));
               el.style.transform = `rotate(${tr.rot}deg) scale(${tr.scale})`;
             }
           }
         }, { passive: true });
 
-        window.addEventListener("pointermove", (e) => {
-          if (!dragging) return;
-          const tr = canvasTransforms.get(cat);
-          if (!tr) return;
-          tr.x = origX + (e.clientX - startX);
-          tr.y = origY + (e.clientY - startY);
-          el.style.left = `${tr.x}px`;
-          el.style.top = `${tr.y}px`;
-        });
-
-        window.addEventListener("pointerup", () => {
-          dragging = false;
-        });
-
         el.addEventListener("wheel", (e) => {
           e.preventDefault();
-          selectedCanvasCat = cat;
-          const delta = e.deltaY < 0 ? 0.08 : -0.08;
-          adjustSelectedPiece(delta, 0);
+          ensureCanvasTransforms();
+          const tr = canvasTransforms.get(cat);
+          if (!tr) return;
+          if (e.shiftKey) {
+            tr.rot += e.deltaY < 0 ? -10 : 10;
+          } else {
+            const delta = e.deltaY < 0 ? 0.08 : -0.08;
+            tr.scale = Math.max(0.4, Math.min(2.4, Number((tr.scale + delta).toFixed(2))));
+          }
+          el.style.transform = `rotate(${tr.rot}deg) scale(${tr.scale})`;
         }, { passive: false });
       });
     }
 
-    // COLOR DOMINANTE Y AVATAR 3D MEMOJI
     const dominantColorCache = new Map();
 
     function extractDominantHexColor(photoUrl, fallbackText = "") {
@@ -2376,7 +2408,7 @@
         if (items.length && !Object.keys(currentOutfit).length) {
           generateOutfit();
         }
-        subEl.textContent = `Perfil: ${label} · v0.18`;
+        subEl.textContent = `Perfil: ${label} · v0.19`;
         renderAll();
       } catch (err) {
         if (token !== activeLoadToken) return;
@@ -2470,10 +2502,11 @@
     async function uploadPhotoToSupabase(dataUrl, itemId) {
       if (!dataUrl) return "";
       const blob = dataUrlToBlob(dataUrl);
-      const filePath = `${activeProfile}/${itemId}.jpg`;
+      const ext = blob.type.includes("png") ? "png" : "jpg";
+      const filePath = `${activeProfile}/${itemId}.${ext}`;
       const { error: uploadErr } = await supabase.storage
         .from(STORAGE_BUCKET)
-        .upload(filePath, blob, { contentType: "image/jpeg", upsert: true });
+        .upload(filePath, blob, { contentType: blob.type || "image/png", upsert: true });
       if (uploadErr) throw uploadErr;
       const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(filePath);
       return `${data.publicUrl}?t=${Date.now()}`;
@@ -2565,7 +2598,7 @@
       renderAll();
 
       try {
-        await supabase.storage.from(STORAGE_BUCKET).remove([`${activeProfile}/${id}.jpg`]);
+        await supabase.storage.from(STORAGE_BUCKET).remove([`${activeProfile}/${id}.png`, `${activeProfile}/${id}.jpg`]);
       } catch {}
     }
     window.deleteItem = deleteItem;
@@ -2667,7 +2700,7 @@
 
       socksNote.textContent = hideSocks
         ? "👖 Bottom largo detectado: se omiten calcetines en la sugerencia."
-        : "🧦 Arrastra prendas en el canvas, toca una foto para ampliarla o 🔄 para cambiar solo esa prenda.";
+        : "🧦 Mueve y escala directo en el canvas, toca una foto para ampliarla o 🔄 para cambiar solo esa prenda.";
 
       container.innerHTML = visibleCats.map(cat => {
         const item = currentOutfit[cat];
@@ -2870,14 +2903,14 @@
             const reg = await navigator.serviceWorker.ready;
             await reg.showNotification(msg.title, {
               body: `${msg.quote}\nOutfit: ${msg.outfitSummary}`,
-              icon: "./icon-192.png?v=18",
-              badge: "./icon-192.png?v=18"
+              icon: "./icon-192.png?v=19",
+              badge: "./icon-192.png?v=19"
             });
             return;
           }
           new Notification(msg.title, {
             body: `${msg.quote} | Outfit: ${msg.outfitSummary}`,
-            icon: "./icon-192.png?v=18"
+            icon: "./icon-192.png?v=19"
           });
         } catch {
           if (isManualTest) alert(`${msg.title}\n\n${msg.quote}\n\nOutfit: ${msg.outfitSummary}`);
@@ -3072,7 +3105,7 @@
     document.getElementById("export-btn").addEventListener("click", () => {
       const payload = {
         app: "mi-closet-pwa",
-        version: "0.18",
+        version: "0.19",
         profile: activeProfile,
         exportedAt: new Date().toISOString(),
         items,
