@@ -7,10 +7,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Mi Clóset" />
-  <link rel="manifest" href="./manifest.json?v=16" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=16" />
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=16" />
-  <title>Mi Clóset · v0.16</title>
+  <link rel="manifest" href="./manifest.json?v=17" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=17" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=17" />
+  <title>Mi Clóset · v0.17</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -287,6 +287,7 @@
       object-fit: cover;
       border-radius: 7px;
       margin-bottom: 4px;
+      background: repeating-conic-gradient(#242936 0% 25%, #161922 0% 50%) 50% / 14px 14px;
     }
     .choice-card span {
       display: block;
@@ -552,7 +553,7 @@
   <div class="topbar">
     <div class="brand-title">
       <h1>👗 Mi Clóset</h1>
-      <p class="sub" id="profile-sub">Perfil: Diego · v0.16</p>
+      <p class="sub" id="profile-sub">Perfil: Diego · v0.17</p>
     </div>
     <div class="profile-switch">
       <label for="profile-select">Perfil</label>
@@ -664,7 +665,7 @@
         </div>
 
         <div id="pre-upload-choices" class="pre-upload-choices">
-          <strong style="font-size:0.82rem;">🎨 Elige cómo guardar esta prenda (se usará esa versión al guardar):</strong>
+          <strong style="font-size:0.82rem;">✂️ Elige cómo guardar esta prenda:</strong>
           <div id="pre-upload-grid" class="choices-grid"></div>
         </div>
 
@@ -876,7 +877,7 @@
           <input id="edit-item-photo" type="file" accept="image/*" />
         </div>
         <div class="pre-upload-choices show" style="margin-bottom:12px;">
-          <strong style="font-size:0.8rem;">🎨 Elige versión / caricatura:</strong>
+          <strong style="font-size:0.8rem;">✂️ Elige versión de la foto:</strong>
           <div id="edit-item-choices-grid" class="choices-grid"></div>
         </div>
         <div class="actions">
@@ -909,6 +910,21 @@
       showBootNotice("El visor 3D no cargó en esta red, pero la app funciona normal.");
     }
 
+    let removeBackgroundFn = null;
+    async function getBgRemover() {
+      if (removeBackgroundFn) return removeBackgroundFn;
+      try {
+        const mod = await import("https://esm.sh/@imgly/background-removal@1.4.5");
+        if (typeof mod.removeBackground === "function") {
+          removeBackgroundFn = mod.removeBackground;
+          return removeBackgroundFn;
+        }
+      } catch (e) {
+        console.warn("No se pudo cargar @imgly/background-removal:", e);
+      }
+      return null;
+    }
+
     const SUPABASE_URL = "https://cocnegxoidvhpkpqogvo.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_kgEJ8HnSYcCUE7AKalXKPw_8nZwRw8e";
     const STORAGE_BUCKET = "closet-photos";
@@ -922,10 +938,10 @@
 
     const CATEGORIES = ["Top", "Bottom", "Calzado", "Calcetines", "Gorras", "Accesorios", "Extra"];
     const TAB_ORDER = ["outfit", "closet", "saved", "avatar"];
-    const PROFILE_KEY = "vibe_closet_active_profile_v16";
-    const APP_SIM_KEY = "vibe_closet_app_sim_v16";
-    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v16";
-    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v16";
+    const PROFILE_KEY = "vibe_closet_active_profile_v17";
+    const APP_SIM_KEY = "vibe_closet_app_sim_v17";
+    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v17";
+    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v17";
 
     const MOTIVATIONAL_QUOTES = [
       "Hoy es un gran día para empezar con buena actitud y romperla en lo que hagas.",
@@ -976,9 +992,9 @@
 
     function getStorageKeys(profile) {
       return {
-        itemsKey: `vibe_closet_${profile}_items_v16`,
-        savedKey: `vibe_closet_${profile}_saved_v16`,
-        avatarKey: `vibe_closet_${profile}_avatar_v16`
+        itemsKey: `vibe_closet_${profile}_items_v17`,
+        savedKey: `vibe_closet_${profile}_saved_v17`,
+        avatarKey: `vibe_closet_${profile}_avatar_v17`
       };
     }
 
@@ -1030,73 +1046,144 @@
       return new Blob([bytes], { type: mime });
     }
 
-    function renderVariantOnCanvas(img, variantIdx, maxKB = MAX_PHOTO_KB) {
-      const specs = [
-        { label: "Cómic Pop", filter: "contrast(1.42) saturate(1.55) brightness(1.05)", border: "#111827", removeBg: false },
-        { label: "Ilustración", filter: "contrast(1.14) saturate(1.3) brightness(1.06)", border: "#a5b4fc", removeBg: true },
-        { label: "Tinta / Sketch", filter: "grayscale(0.7) contrast(1.5) brightness(1.1)", border: "#e5e7eb", removeBg: false }
-      ];
-      const spec = specs[variantIdx] || specs[0];
-
-      const widths = [640, 480];
-      const qualities = [0.74, 0.58, 0.44];
-      const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d");
-      let best = "";
-
-      for (const maxW of widths) {
-        let { width, height } = img;
-        if (width > maxW) {
-          height = Math.round((height * maxW) / width);
-          width = maxW;
-        }
-        canvas.width = width;
-        canvas.height = height;
-        ctx.clearRect(0, 0, width, height);
-        ctx.filter = spec.filter;
-        ctx.drawImage(img, 0, 0, width, height);
-        ctx.filter = "none";
-
-        if (spec.removeBg) {
-          const imgData = ctx.getImageData(0, 0, width, height);
-          const d = imgData.data;
-          const corners = [0, (width - 1) * 4, (height - 1) * width * 4, ((height - 1) * width + (width - 1)) * 4];
-          let br = 0, bg = 0, bb = 0;
-          corners.forEach(idx => { br += d[idx]; bg += d[idx + 1]; bb += d[idx + 2]; });
-          br /= 4; bg /= 4; bb /= 4;
-          for (let i = 0; i < d.length; i += 4) {
-            if (Math.hypot(d[i] - br, d[i + 1] - bg, d[i + 2] - bb) < 44) {
-              d[i] = 250; d[i + 1] = 250; d[i + 2] = 252;
-            }
-          }
-          ctx.putImageData(imgData, 0, 0);
-        }
-
-        ctx.strokeStyle = spec.border;
-        ctx.lineWidth = Math.max(4, Math.round(width * 0.015));
-        ctx.strokeRect(2, 2, width - 4, height - 4);
-
-        for (const q of qualities) {
-          const cand = canvas.toDataURL("image/jpeg", q);
-          best = cand;
-          if (dataUrlSizeKB(cand) <= maxKB) return { label: spec.label, dataUrl: cand };
-        }
+    function compressCanvasToDataUrl(canvas, maxKB = MAX_PHOTO_KB) {
+      const qualities = [0.78, 0.64, 0.5, 0.38];
+      let best = canvas.toDataURL("image/jpeg", 0.78);
+      for (const q of qualities) {
+        const cand = canvas.toDataURL("image/jpeg", q);
+        best = cand;
+        if (dataUrlSizeKB(cand) <= maxKB) return cand;
       }
-      return { label: spec.label, dataUrl: best };
+      return best;
     }
 
-    function buildThreeOptionsFromSrc(src) {
+    function drawScaledToCanvas(img, maxW = 640) {
+      let { width, height } = img;
+      if (width > maxW) {
+        height = Math.round((height * maxW) / width);
+        width = maxW;
+      }
+      const c = document.createElement("canvas");
+      c.width = width;
+      c.height = height;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0, width, height);
+      return { canvas: c, ctx, width, height };
+    }
+
+    // Recorte central/sujeto limpio sin dañar el interior de la prenda
+    function smartSubjectCutoutDataUrl(img, maxKB = MAX_PHOTO_KB) {
+      const { canvas, ctx, width, height } = drawScaledToCanvas(img, 640);
+      const imgData = ctx.getImageData(0, 0, width, height);
+      const d = imgData.data;
+
+      // Suavizamos y atenuamos únicamente zonas muy cercanas a los bordes exteriores si coinciden con el borde
+      const edgeSamples = [];
+      for (let x = 0; x < width; x += 8) {
+        const topIdx = x * 4;
+        const botIdx = ((height - 1) * width + x) * 4;
+        edgeSamples.push([d[topIdx], d[topIdx + 1], d[topIdx + 2]]);
+        edgeSamples.push([d[botIdx], d[botIdx + 1], d[botIdx + 2]]);
+      }
+      for (let y = 0; y < height; y += 8) {
+        const leftIdx = y * width * 4;
+        const rightIdx = (y * width + (width - 1)) * 4;
+        edgeSamples.push([d[leftIdx], d[leftIdx + 1], d[leftIdx + 2]]);
+        edgeSamples.push([d[rightIdx], d[rightIdx + 1], d[rightIdx + 2]]);
+      }
+
+      let er = 0, eg = 0, eb = 0;
+      edgeSamples.forEach(([r, g, b]) => { er += r; eg += g; eb += b; });
+      const n = Math.max(1, edgeSamples.length);
+      er /= n; eg /= n; eb /= n;
+
+      // Solo aplicamos recorte perimetral suave hacia el centro si hay color de fondo consistente
+      const marginX = Math.round(width * 0.14);
+      const marginY = Math.round(height * 0.14);
+
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const isOuter = x < marginX || x > width - marginX || y < marginY || y > height - marginY;
+          if (!isOuter) continue;
+          const idx = (y * width + x) * 4;
+          const dist = Math.hypot(d[idx] - er, d[idx + 1] - eg, d[idx + 2] - eb);
+          if (dist < 34) {
+            // Desvanecemos suavemente hacia fondo blanco limpio en el borde exterior
+            d[idx] = Math.round(d[idx] * 0.35 + 255 * 0.65);
+            d[idx + 1] = Math.round(d[idx + 1] * 0.35 + 255 * 0.65);
+            d[idx + 2] = Math.round(d[idx + 2] * 0.35 + 255 * 0.65);
+          }
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+      return compressCanvasToDataUrl(canvas, maxKB);
+    }
+
+    async function tryAiBackgroundRemovalDataUrl(img, maxKB = MAX_PHOTO_KB) {
+      const remover = await getBgRemover();
+      if (!remover) return null;
+
+      const { canvas } = drawScaledToCanvas(img, 640);
+      const blob = await new Promise((res) => canvas.toBlob(res, "image/png", 0.9));
+      if (!blob) return null;
+
+      const resultBlob = await remover(blob);
+      const cutoutImg = await new Promise((res, rej) => {
+        const u = URL.createObjectURL(resultBlob);
+        const im = new Image();
+        im.onload = () => { URL.revokeObjectURL(u); res(im); };
+        im.onerror = () => { URL.revokeObjectURL(u); rej(new Error("Error cargando recorte IA")); };
+        im.src = u;
+      });
+
+      const outCanvas = document.createElement("canvas");
+      outCanvas.width = canvas.width;
+      outCanvas.height = canvas.height;
+      const outCtx = outCanvas.getContext("2d");
+      // Fondo blanco limpio para compatibilidad total con JPEG/visor
+      outCtx.fillStyle = "#ffffff";
+      outCtx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+      outCtx.drawImage(cutoutImg, 0, 0, outCanvas.width, outCanvas.height);
+      return compressCanvasToDataUrl(outCanvas, maxKB);
+    }
+
+    async function buildThreeOptionsFromSrc(src, onProgressText = null) {
       return new Promise((resolve, reject) => {
         const img = new Image();
         img.crossOrigin = "anonymous";
-        img.onload = () => {
-          resolve([
-            renderVariantOnCanvas(img, 0),
-            renderVariantOnCanvas(img, 1),
-            renderVariantOnCanvas(img, 2)
-          ]);
+        img.onload = async () => {
+          try {
+            // Opción 0: Original limpia comprimida
+            const { canvas: origCanvas } = drawScaledToCanvas(img, 640);
+            const originalDataUrl = compressCanvasToDataUrl(origCanvas, MAX_PHOTO_KB);
+
+            // Opción 1: Quitar fondo (intenta IA en navegador, con respaldo limpio)
+            if (onProgressText) onProgressText("Quitando fondo de la prenda...");
+            let noBgDataUrl = null;
+            try {
+              noBgDataUrl = await tryAiBackgroundRemovalDataUrl(img, MAX_PHOTO_KB);
+            } catch {}
+            if (!noBgDataUrl) {
+              noBgDataUrl = smartSubjectCutoutDataUrl(img, MAX_PHOTO_KB);
+            }
+
+            // Opción 2: Recorte limpio + realce suave de prenda
+            const { canvas: enhCanvas, ctx: enhCtx, width, height } = drawScaledToCanvas(img, 640);
+            enhCtx.filter = "contrast(1.12) saturate(1.18)";
+            enhCtx.drawImage(img, 0, 0, width, height);
+            enhCtx.filter = "none";
+            const enhancedDataUrl = compressCanvasToDataUrl(enhCanvas, MAX_PHOTO_KB);
+
+            resolve([
+              { label: "Original limpia", dataUrl: originalDataUrl },
+              { label: "Sin fondo", dataUrl: noBgDataUrl },
+              { label: "Realce limpio", dataUrl: enhancedDataUrl }
+            ]);
+          } catch (e) {
+            reject(e);
+          }
         };
-        img.onerror = () => reject(new Error("No se pudo cargar la imagen para generar las caricaturas."));
+        img.onerror = () => reject(new Error("No se pudo cargar la imagen."));
         img.src = src;
       });
     }
@@ -1111,20 +1198,20 @@
         return;
       }
 
-      setStatus("Generando 3 opciones de caricatura...", "");
+      setStatus("Preparando opciones de foto y sin fondo...", "");
       const reader = new FileReader();
       reader.onload = async () => {
         try {
-          preUploadOptions = await buildThreeOptionsFromSrc(reader.result);
-          selectedPreUploadIdx = 0;
+          preUploadOptions = await buildThreeOptionsFromSrc(reader.result, (txt) => setStatus(txt, ""));
+          selectedPreUploadIdx = 1; // Selecciona "Sin fondo" por defecto para probarlo directo
           grid.innerHTML = preUploadOptions.map((opt, idx) => `
-            <div class="choice-card ${idx === 0 ? "selected" : ""}" onclick="pickPreUploadOption(${idx})">
+            <div class="choice-card ${idx === selectedPreUploadIdx ? "selected" : ""}" onclick="pickPreUploadOption(${idx})">
               <img src="${opt.dataUrl}" alt="${escapeHtml(opt.label)}" />
               <span>${escapeHtml(opt.label)}</span>
             </div>
           `).join("");
           box.classList.add("show");
-          setStatus("Elige la caricatura que quieras guardar.", "ok");
+          setStatus("Opciones listas. Elige cuál guardar.", "ok");
         } catch (err) {
           setStatus(err.message, "err");
         }
@@ -1158,17 +1245,18 @@
         grid.innerHTML = `<div class="note-hint" style="grid-column:1/-1;">Esta prenda no tiene foto.</div>`;
         return;
       }
+      grid.innerHTML = `<div class="note-hint" style="grid-column:1/-1;">Procesando opciones sin fondo...</div>`;
       try {
         editItemOptions = await buildThreeOptionsFromSrc(src);
-        selectedEditOptionIdx = 0;
+        selectedEditOptionIdx = 1;
         grid.innerHTML = editItemOptions.map((opt, idx) => `
-          <div class="choice-card ${idx === 0 ? "selected" : ""}" onclick="pickEditOption(${idx})">
+          <div class="choice-card ${idx === selectedEditOptionIdx ? "selected" : ""}" onclick="pickEditOption(${idx})">
             <img src="${opt.dataUrl}" alt="${escapeHtml(opt.label)}" />
             <span>${escapeHtml(opt.label)}</span>
           </div>
         `).join("");
       } catch {
-        grid.innerHTML = `<div class="note-hint" style="grid-column:1/-1;">No se pudieron generar opciones de caricatura.</div>`;
+        grid.innerHTML = `<div class="note-hint" style="grid-column:1/-1;">No se pudieron generar opciones.</div>`;
       }
     }
 
@@ -1250,7 +1338,6 @@
       alert("Prenda actualizada ✅");
     });
 
-    // EXTRAER COLOR DOMINANTE DE LA PRENDA PARA RECONSTRUIRLA EN 3D SIN PIXELADO
     const dominantColorCache = new Map();
 
     function extractDominantHexColor(photoUrl, fallbackText = "") {
@@ -1294,7 +1381,6 @@
 
           for (let i = 0; i < data.length; i += 4) {
             const pr = data[i], pg = data[i + 1], pb = data[i + 2];
-            // Ignoramos fondos casi blancos o grises muy claros de borde
             if (pr > 235 && pg > 235 && pb > 235) continue;
             r += pr; g += pg; b += pb; count++;
           }
@@ -1316,7 +1402,6 @@
       });
     }
 
-    // AVATAR 3D MEMOJI + PRENDAS RECONSTRUIDAS EN 3D
     let scene, camera, renderer, avatarRoot, bodyMeshes = [], hairMeshes = [];
     let mouthMesh = null, glassesGroup = null;
     let garmentGroups = {};
@@ -1390,13 +1475,11 @@
         const trackSkin = (m) => { bodyMeshes.push(m); return m; };
         const trackHair = (m) => { hairMeshes.push(m); return m; };
 
-        // Cabeza estilo Memoji sin papada extra
         const head = trackSkin(new THREE.Mesh(new THREE.SphereGeometry(0.265, 40, 40), skinMat));
         head.scale.set(0.94, 1.08, 0.98);
         head.position.set(0, 1.80, 0);
         avatarRoot.add(head);
 
-        // Orejas limpias
         const leftEar = trackSkin(new THREE.Mesh(new THREE.SphereGeometry(0.046, 20, 20), skinMat));
         leftEar.scale.set(0.45, 0.95, 0.75);
         leftEar.position.set(-0.242, 1.79, 0);
@@ -1407,7 +1490,6 @@
         rightEar.position.set(0.242, 1.79, 0);
         avatarRoot.add(rightEar);
 
-        // Ojos, cejas, nariz discreta y boca
         const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.03, 20, 20), irisMat);
         leftEye.position.set(-0.088, 1.82, 0.245);
         avatarRoot.add(leftEye);
@@ -1441,7 +1523,6 @@
         mouthMesh.position.set(0, 1.685, 0.252);
         avatarRoot.add(mouthMesh);
 
-        // Lentes opcionales
         glassesGroup = new THREE.Group();
         const frameMat = new THREE.MeshStandardMaterial({ color: "#111827", roughness: 0.3, metalness: 0.4 });
         const leftRim = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.007, 12, 24), frameMat);
@@ -1454,7 +1535,6 @@
         glassesGroup.visible = false;
         avatarRoot.add(glassesGroup);
 
-        // Cuello y cuerpo
         const neck = trackSkin(new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.085, 0.14, 24), skinMat));
         neck.position.set(0, 1.51, 0);
         avatarRoot.add(neck);
@@ -1471,7 +1551,6 @@
         hairLongBack.name = "longHair";
         avatarRoot.add(hairLongBack);
 
-        // Cuerpo base
         const torso = trackSkin(new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.195, 0.62, 32), skinMat));
         torso.position.set(0, 1.16, 0);
         avatarRoot.add(torso);
@@ -1494,7 +1573,6 @@
         rightLeg.position.set(0.115, 0.55, 0);
         avatarRoot.add(rightLeg);
 
-        // PRENDAS RECONSTRUIDAS EN 3D CON COLOR LIMPIO (SIN TEXTURA PIXELEADA DE FOTO)
         const topGroup = new THREE.Group();
         const topMat = new THREE.MeshStandardMaterial({ color: "#4f46e5", roughness: 0.55 });
         const topAccentMat = new THREE.MeshStandardMaterial({ color: "#e2e8f0", roughness: 0.5 });
@@ -1784,7 +1862,7 @@
         if (items.length && !Object.keys(currentOutfit).length) {
           generateOutfit();
         }
-        subEl.textContent = `Perfil: ${label} · v0.16`;
+        subEl.textContent = `Perfil: ${label} · v0.17`;
         renderAll();
       } catch (err) {
         if (token !== activeLoadToken) return;
@@ -2276,14 +2354,14 @@
             const reg = await navigator.serviceWorker.ready;
             await reg.showNotification(msg.title, {
               body: `${msg.quote}\nOutfit: ${msg.outfitSummary}`,
-              icon: "./icon-192.png?v=16",
-              badge: "./icon-192.png?v=16"
+              icon: "./icon-192.png?v=17",
+              badge: "./icon-192.png?v=17"
             });
             return;
           }
           new Notification(msg.title, {
             body: `${msg.quote} | Outfit: ${msg.outfitSummary}`,
-            icon: "./icon-192.png?v=16"
+            icon: "./icon-192.png?v=17"
           });
         } catch {
           if (isManualTest) alert(`${msg.title}\n\n${msg.quote}\n\nOutfit: ${msg.outfitSummary}`);
@@ -2468,7 +2546,7 @@
     document.getElementById("export-btn").addEventListener("click", () => {
       const payload = {
         app: "mi-closet-pwa",
-        version: "0.16",
+        version: "0.17",
         profile: activeProfile,
         exportedAt: new Date().toISOString(),
         items,
