@@ -2,15 +2,15 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Mi Clóset" />
-  <link rel="manifest" href="./manifest.json?v=20" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=20" />
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=20" />
-  <title>Mi Clóset · v0.20</title>
+  <link rel="manifest" href="./manifest.json?v=21" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=21" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=21" />
+  <title>Mi Clóset · v0.21</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -25,7 +25,14 @@
       --err: #ef4444;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      touch-action: manipulation;
+    }
     body {
       margin: 0;
       background: var(--bg);
@@ -85,6 +92,7 @@
       font-size: 0.7rem;
       font-weight: 600;
       cursor: pointer;
+      touch-action: manipulation;
     }
     .bottom-nav-btn .nav-icon { font-size: 1.15rem; line-height: 1.1; }
     .bottom-nav-btn.active { color: #a5b4fc; }
@@ -147,6 +155,7 @@
       border: 1px solid var(--border);
       color: var(--text);
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .install-banner {
@@ -181,6 +190,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      touch-action: manipulation;
     }
     .tab span { font-size: 0.72rem; opacity: 0.9; }
     .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
@@ -225,6 +235,7 @@
       background: var(--card-2);
       color: var(--text);
       font-size: 0.9rem;
+      touch-action: manipulation;
     }
     button.primary {
       background: var(--accent);
@@ -241,8 +252,13 @@
       padding: 6px 9px;
       width: auto;
     }
+    button.ghost.active-tool {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.35);
+    }
 
-    /* Spinner dinámico + barra de progreso */
     .spinner-inline {
       display: inline-block;
       width: 14px;
@@ -254,9 +270,7 @@
       vertical-align: -2px;
       margin-right: 6px;
     }
-    @keyframes spin360 {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes spin360 { to { transform: rotate(360deg); } }
 
     .progress-wrap {
       display: none;
@@ -279,7 +293,7 @@
       transition: width 0.2s ease;
     }
 
-    /* Botón Eliminar con mantener presionado + doble confirmación */
+    /* Botón Eliminar: bloqueo total de selección/callout en iOS/móvil + captura de puntero */
     button.hold-delete-btn {
       position: relative;
       overflow: hidden;
@@ -292,6 +306,8 @@
       width: auto;
       cursor: pointer;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       touch-action: none;
     }
     button.hold-delete-btn .hold-fill {
@@ -300,7 +316,7 @@
       top: 0;
       bottom: 0;
       width: 0%;
-      background: rgba(239, 68, 68, 0.55);
+      background: rgba(239, 68, 68, 0.58);
       pointer-events: none;
     }
     button.hold-delete-btn .hold-label {
@@ -309,6 +325,8 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      pointer-events: none;
+      -webkit-user-select: none;
     }
 
     .status-msg { margin-top: 8px; font-size: 0.84rem; min-height: 20px; display: flex; align-items: center; gap: 6px; }
@@ -357,7 +375,7 @@
       font-weight: 600;
     }
 
-    /* Canvas interactivo + modo pantalla completa al tocar espacio vacío */
+    /* Canvas con zoom global + prendas con pinch sin salto */
     .outfit-canvas-board {
       position: relative;
       width: 100%;
@@ -377,6 +395,13 @@
       margin: 0;
       border-radius: 0;
       z-index: 9500;
+    }
+    .canvas-world-layer {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      will-change: transform;
     }
     .exit-fullscreen-btn {
       display: none;
@@ -407,6 +432,8 @@
       transform-origin: center center;
       cursor: grab;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       touch-action: none;
       will-change: left, top, transform;
     }
@@ -468,7 +495,6 @@
       cursor: zoom-in;
     }
 
-    /* Tarjetas del Clóset más compactas para que quepan más prendas */
     .category-section { margin-bottom: 14px; }
     .category-title {
       display: flex;
@@ -707,7 +733,6 @@
     }
     .photo-modal-meta { margin-top: 10px; font-size: 0.85rem; color: var(--muted); }
 
-    /* Editor de áreas con zoom hasta 4x */
     .brush-stage-wrap {
       position: relative;
       height: 280px;
@@ -726,6 +751,7 @@
       cursor: crosshair;
       display: block;
       transform-origin: center center;
+      will-change: transform;
     }
   </style>
 </head>
@@ -753,7 +779,7 @@
   <div class="topbar">
     <div class="brand-title">
       <h1>👗 Mi Clóset</h1>
-      <p class="sub" id="profile-sub">Perfil: Diego · v0.20</p>
+      <p class="sub" id="profile-sub">Perfil: Diego · v0.21</p>
     </div>
     <div class="profile-switch">
       <label for="profile-select">Perfil</label>
@@ -797,8 +823,10 @@
           </div>
         </div>
 
-        <div id="outfit-canvas-board" class="outfit-canvas-board"></div>
-        <div class="note-hint">Toca un espacio en blanco para pantalla completa · Arrastra prendas para mover · Pellizca/rueda para zoom · Gira con ↻.</div>
+        <div id="outfit-canvas-board" class="outfit-canvas-board">
+          <div id="canvas-world-layer" class="canvas-world-layer"></div>
+        </div>
+        <div class="note-hint">Toca espacio vacío para pantalla completa · Pinch en el fondo para zoom de todo el canvas · Pinch en prenda para acercarla · Gira con ↻.</div>
 
         <div id="outfit-result" class="outfit-grid"></div>
         <div id="socks-note" class="note-hint"></div>
@@ -1053,7 +1081,7 @@
     </div>
   </div>
 
-  <!-- MODAL PARA EDITAR PRENDA + ZOOM PROFUNDO + PINCEL -->
+  <!-- MODAL PARA EDITAR PRENDA + MODO ZOOM DEDICADO + PINCEL -->
   <div id="edit-item-modal" class="photo-modal" role="dialog" aria-modal="true" aria-labelledby="edit-item-title">
     <div class="photo-modal-card">
       <div class="photo-modal-header">
@@ -1101,12 +1129,11 @@
 
         <div class="pre-upload-choices show" style="margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-            <strong style="font-size:0.8rem;">🖌️ Editor de áreas (<span id="brush-zoom-label">100%</span>)</strong>
+            <strong style="font-size:0.8rem;">Herramienta (<span id="brush-zoom-label">100%</span>):</strong>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="ghost" type="button" id="brush-erase-btn">🧽 Borrar</button>
+              <button class="ghost active-tool" type="button" id="brush-erase-btn">🧽 Borrar</button>
               <button class="ghost" type="button" id="brush-restore-btn">↩️ Restaurar</button>
-              <button class="ghost" type="button" id="brush-zoom-in-btn">🔍+</button>
-              <button class="ghost" type="button" id="brush-zoom-out-btn">🔍-</button>
+              <button class="ghost" type="button" id="brush-zoom-mode-btn">🔍 Modo Zoom</button>
               <button class="ghost" type="button" id="brush-zoom-reset-btn">1:1</button>
             </div>
           </div>
@@ -1207,10 +1234,10 @@
 
     const CATEGORIES = ["Top", "Bottom", "Calzado", "Calcetines", "Gorras", "Accesorios", "Extra"];
     const TAB_ORDER = ["outfit", "closet", "saved", "avatar"];
-    const PROFILE_KEY = "vibe_closet_active_profile_v20";
-    const APP_SIM_KEY = "vibe_closet_app_sim_v20";
-    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v20";
-    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v20";
+    const PROFILE_KEY = "vibe_closet_active_profile_v21";
+    const APP_SIM_KEY = "vibe_closet_app_sim_v21";
+    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v21";
+    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v21";
 
     const MOTIVATIONAL_QUOTES = [
       "Hoy es un gran día para empezar con buena actitud y romperla en lo que hagas.",
@@ -1238,7 +1265,7 @@
     let editItemOptions = [];
     let selectedEditOptionIdx = 0;
     let brushTouched = false;
-    let brushMode = "erase";
+    let brushTool = "erase"; // 'erase' | 'restore' | 'zoom'
     let brushOriginalImg = null;
     let brushZoom = 1;
     let brushPanX = 0;
@@ -1251,6 +1278,16 @@
       if (waitingWorker) waitingWorker.postMessage({ type: "SKIP_WAITING" });
       else window.location.reload();
     });
+
+    // Evitar zoom por doble tap en botones/controles móviles
+    let lastTouchEndTime = 0;
+    document.addEventListener("touchend", (e) => {
+      const now = Date.now();
+      if (now - lastTouchEndTime <= 300 && e.target.closest("button, .tab, .bottom-nav-btn")) {
+        e.preventDefault();
+      }
+      lastTouchEndTime = now;
+    }, { passive: false });
 
     function isStandalonePWA() {
       return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
@@ -1269,9 +1306,9 @@
 
     function getStorageKeys(profile) {
       return {
-        itemsKey: `vibe_closet_${profile}_items_v20`,
-        savedKey: `vibe_closet_${profile}_saved_v20`,
-        avatarKey: `vibe_closet_${profile}_avatar_v20`
+        itemsKey: `vibe_closet_${profile}_items_v21`,
+        savedKey: `vibe_closet_${profile}_saved_v21`,
+        avatarKey: `vibe_closet_${profile}_avatar_v21`
       };
     }
 
@@ -1357,7 +1394,7 @@
       if (typeof fn === "function") await fn();
     });
 
-    // BOTÓN ELIMINAR: MANTENER PRESIONADO -> DOBLE CONFIRMACIÓN
+    // BOTÓN MANTENER PRESIONADO COMPATIBLE CON IPHONE / MÓVIL Y ESCRITORIO
     function attachHoldToDelete(btnEl, labelName, onConfirmed) {
       if (!btnEl) return;
       const fillEl = btnEl.querySelector(".hold-fill");
@@ -1365,11 +1402,13 @@
       let startTime = 0;
       let rafId = null;
       let triggered = false;
+      let activePointerId = null;
 
       function resetHold() {
         if (rafId) cancelAnimationFrame(rafId);
         rafId = null;
         startTime = 0;
+        activePointerId = null;
         if (fillEl) fillEl.style.width = "0%";
       }
 
@@ -1381,7 +1420,11 @@
 
         if (ratio >= 1) {
           triggered = true;
+          const pid = activePointerId;
           resetHold();
+          if (pid !== null && btnEl.hasPointerCapture?.(pid)) {
+            try { btnEl.releasePointerCapture(pid); } catch {}
+          }
           openDoubleConfirmDelete(labelName, onConfirmed);
           return;
         }
@@ -1389,16 +1432,25 @@
       }
 
       btnEl.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
         e.stopPropagation();
         triggered = false;
+        activePointerId = e.pointerId;
+        try { btnEl.setPointerCapture(e.pointerId); } catch {}
         startTime = performance.now();
         rafId = requestAnimationFrame(tick);
       });
 
-      ["pointerup", "pointerleave", "pointercancel"].forEach((evName) => {
-        btnEl.addEventListener(evName, () => {
+      ["pointerup", "pointercancel"].forEach((evName) => {
+        btnEl.addEventListener(evName, (e) => {
+          e.stopPropagation();
           if (!triggered) resetHold();
         });
+      });
+
+      btnEl.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
       });
 
       btnEl.addEventListener("click", (e) => {
@@ -1627,13 +1679,32 @@
     }
     window.pickPreUploadOption = pickPreUploadOption;
 
-    // PINCEL + ZOOM IN / ZOOM OUT PROFUNDO (HASTA 4X) EN EDITOR DE ÁREAS
+    // EDITOR DE ÁREAS: HERRAMIENTAS CLARAS + MODO ZOOM PINCH SIN BORRAR/RESTAURAR
     const brushCanvas = document.getElementById("brush-canvas");
     const brushCtx = brushCanvas.getContext("2d");
     const brushStageWrap = document.getElementById("brush-stage-wrap");
-    let isBrushing = false;
-    let isPanningBrush = false;
-    let panStartClientX = 0, panStartClientY = 0, origPanX = 0, origPanY = 0;
+
+    const brushPointers = new Map();
+    let brushPinchStartDist = 0;
+    let brushPinchStartZoom = 1;
+    let brushPanPrevX = 0, brushPanPrevY = 0;
+    let isPaintingBrush = false;
+
+    function syncBrushToolButtons() {
+      document.getElementById("brush-erase-btn").classList.toggle("active-tool", brushTool === "erase");
+      document.getElementById("brush-restore-btn").classList.toggle("active-tool", brushTool === "restore");
+      document.getElementById("brush-zoom-mode-btn").classList.toggle("active-tool", brushTool === "zoom");
+    }
+
+    function setBrushTool(nextTool) {
+      brushTool = nextTool;
+      syncBrushToolButtons();
+      brushCanvas.style.cursor = nextTool === "zoom" ? "grab" : "crosshair";
+    }
+
+    document.getElementById("brush-erase-btn").addEventListener("click", () => setBrushTool("erase"));
+    document.getElementById("brush-restore-btn").addEventListener("click", () => setBrushTool("restore"));
+    document.getElementById("brush-zoom-mode-btn").addEventListener("click", () => setBrushTool("zoom"));
 
     function applyBrushTransform() {
       brushCanvas.style.transform = `translate(${brushPanX}px, ${brushPanY}px) scale(${brushZoom})`;
@@ -1649,8 +1720,6 @@
       applyBrushTransform();
     }
 
-    document.getElementById("brush-zoom-in-btn").addEventListener("click", () => setBrushZoom(brushZoom + 0.5));
-    document.getElementById("brush-zoom-out-btn").addEventListener("click", () => setBrushZoom(brushZoom - 0.5));
     document.getElementById("brush-zoom-reset-btn").addEventListener("click", () => setBrushZoom(1));
 
     brushStageWrap.addEventListener("wheel", (e) => {
@@ -1686,7 +1755,7 @@
         const dx = (brushCanvas.width - dw) / 2;
         const dy = (brushCanvas.height - dh) / 2;
         brushCtx.drawImage(img, dx, dy, dw, dh);
-        if (noteEl) noteEl.textContent = "Usa 🔍+ / 🔍- para acercarte (hasta 400%) y borra o restaura detalles.";
+        if (noteEl) noteEl.textContent = "Usa 🔍 Modo Zoom para pellizcar y encuadrar sin borrar; luego usa Borrar o Restaurar.";
       };
       img.onerror = () => {
         if (editingExistingItemId !== tokenId) return;
@@ -1703,16 +1772,17 @@
     }
 
     function paintBrushAt(x, y) {
+      if (brushTool === "zoom") return;
       const size = parseInt(document.getElementById("brush-size-range").value || "22", 10);
       brushTouched = true;
-      if (brushMode === "erase") {
+      if (brushTool === "erase") {
         brushCtx.save();
         brushCtx.globalCompositeOperation = "destination-out";
         brushCtx.beginPath();
         brushCtx.arc(x, y, size / 2, 0, Math.PI * 2);
         brushCtx.fill();
         brushCtx.restore();
-      } else if (brushMode === "restore" && brushOriginalImg) {
+      } else if (brushTool === "restore" && brushOriginalImg) {
         const scale = Math.min(brushCanvas.width / brushOriginalImg.width, brushCanvas.height / brushOriginalImg.height);
         const dw = brushOriginalImg.width * scale;
         const dh = brushOriginalImg.height * scale;
@@ -1729,48 +1799,75 @@
       }
     }
 
-    brushCanvas.addEventListener("pointerdown", (e) => {
-      if (e.shiftKey || e.button === 1) {
-        isPanningBrush = true;
-        panStartClientX = e.clientX;
-        panStartClientY = e.clientY;
-        origPanX = brushPanX;
-        origPanY = brushPanY;
+    brushStageWrap.addEventListener("pointerdown", (e) => {
+      brushPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (brushPointers.size === 2) {
+        isPaintingBrush = false;
+        const pts = [...brushPointers.values()];
+        brushPinchStartDist = Math.max(10, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y));
+        brushPinchStartZoom = brushZoom;
         return;
       }
-      isBrushing = true;
-      const pt = getBrushCoords(e);
-      paintBrushAt(pt.x, pt.y);
+      if (brushPointers.size === 1) {
+        if (brushTool === "zoom") {
+          brushPanPrevX = e.clientX;
+          brushPanPrevY = e.clientY;
+        } else {
+          isPaintingBrush = true;
+          const pt = getBrushCoords(e);
+          paintBrushAt(pt.x, pt.y);
+        }
+      }
     });
 
-    window.addEventListener("pointermove", (e) => {
-      if (isPanningBrush) {
-        brushPanX = origPanX + (e.clientX - panStartClientX);
-        brushPanY = origPanY + (e.clientY - panStartClientY);
-        applyBrushTransform();
+    brushStageWrap.addEventListener("pointermove", (e) => {
+      if (!brushPointers.has(e.pointerId)) return;
+      brushPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (brushPointers.size === 2 && brushPinchStartDist > 0) {
+        const pts = [...brushPointers.values()];
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        setBrushZoom(brushPinchStartZoom * (dist / brushPinchStartDist));
         return;
       }
-      if (!isBrushing) return;
-      const pt = getBrushCoords(e);
-      paintBrushAt(pt.x, pt.y);
+
+      if (brushPointers.size === 1) {
+        if (brushTool === "zoom") {
+          brushPanX += e.clientX - brushPanPrevX;
+          brushPanY += e.clientY - brushPanPrevY;
+          brushPanPrevX = e.clientX;
+          brushPanPrevY = e.clientY;
+          applyBrushTransform();
+        } else if (isPaintingBrush) {
+          const pt = getBrushCoords(e);
+          paintBrushAt(pt.x, pt.y);
+        }
+      }
     });
 
-    window.addEventListener("pointerup", () => {
-      isBrushing = false;
-      isPanningBrush = false;
-    });
+    function clearBrushPointer(e) {
+      brushPointers.delete(e.pointerId);
+      if (brushPointers.size < 2) {
+        brushPinchStartDist = 0;
+      }
+      if (brushPointers.size === 0) {
+        isPaintingBrush = false;
+      }
+    }
+
+    brushStageWrap.addEventListener("pointerup", clearBrushPointer);
+    brushStageWrap.addEventListener("pointercancel", clearBrushPointer);
 
     document.getElementById("brush-size-range").addEventListener("input", (e) => {
       document.getElementById("brush-size-val").textContent = e.target.value;
     });
-    document.getElementById("brush-erase-btn").addEventListener("click", () => { brushMode = "erase"; });
-    document.getElementById("brush-restore-btn").addEventListener("click", () => { brushMode = "restore"; });
 
     document.getElementById("open-pre-brush-btn").addEventListener("click", () => {
       const chosen = preUploadOptions[selectedPreUploadIdx] || preUploadOptions[0];
       if (!chosen) return;
       const tokenId = "__NEW_PREUPLOAD__" + Date.now();
       editingExistingItemId = tokenId;
+      setBrushTool("erase");
       document.getElementById("edit-item-name").value = document.getElementById("name").value.trim() || "Nueva prenda";
       document.getElementById("edit-item-category").value = document.getElementById("category").value;
       document.getElementById("edit-item-brand").value = document.getElementById("brand").value.trim();
@@ -1795,6 +1892,8 @@
       editItemSourceUrl = "";
       editItemOptions = [];
       brushTouched = false;
+      brushPointers.clear();
+      isPaintingBrush = false;
       brushCtx.clearRect(0, 0, brushCanvas.width, brushCanvas.height);
       setEditProgress(0, "", false);
     }
@@ -1845,8 +1944,8 @@
       const tokenId = String(item.id);
       editingExistingItemId = tokenId;
       editItemSourceUrl = item.photo || "";
+      setBrushTool("erase");
 
-      // Limpiamos de inmediato para no mostrar la prenda anterior
       brushCtx.clearRect(0, 0, brushCanvas.width, brushCanvas.height);
       document.getElementById("edit-item-choices-grid").innerHTML =
         `<div class="note-hint" style="grid-column:1/-1;"><span class="spinner-inline"></span>Cargando prenda...</div>`;
@@ -1947,24 +2046,28 @@
       }
     });
 
-    // CANVAS INTERACTIVO + PANTALLA COMPLETA AL TOCAR ESPACIO VACÍO
+    // CANVAS CON ZOOM GLOBAL + PINCH EN PRENDA SIN REINICIOS NI SALTOS
     const canvasTransforms = new Map();
     let selectedCanvasCat = null;
-    let activeDragState = null;
 
-    function toggleCanvasFullscreen(forceState = null) {
-      const board = document.getElementById("outfit-canvas-board");
-      if (!board) return;
-      const next = typeof forceState === "boolean"
-        ? forceState
-        : !board.classList.contains("fullscreen-canvas");
-      board.classList.toggle("fullscreen-canvas", next);
-      document.body.classList.toggle("canvas-fs-active", next);
-      canvasTransforms.clear();
-      renderOutfitCanvas();
+    // Zoom y pan de todo el canvas
+    let worldZoom = 1;
+    let worldPanX = 0;
+    let worldPanY = 0;
+    const boardPointers = new Map();
+    let boardPinchStartDist = 0;
+    let boardPinchStartZoom = 1;
+    let boardPanPrevX = 0, boardPanPrevY = 0;
+
+    // Estado de interacción por prenda (sin reiniciar al añadir segundo dedo)
+    let activePieceDrag = null; // { cat, el, pointerId, startX, startY, origX, origY }
+    let activePiecePinch = null; // { cat, el, p1, p2, startDist, startScale }
+
+    function applyWorldTransform() {
+      const world = document.getElementById("canvas-world-layer");
+      if (!world) return;
+      world.style.transform = `translate(${worldPanX}px, ${worldPanY}px) scale(${worldZoom})`;
     }
-
-    document.getElementById("exit-fullscreen-btn").addEventListener("click", () => toggleCanvasFullscreen(false));
 
     function getDefaultPieceTransform(cat, boardWidth = 340) {
       const cx = Math.max(30, Math.round(boardWidth / 2 - 64));
@@ -1990,15 +2093,98 @@
       });
     }
 
+    function toggleCanvasFullscreen(forceState = null) {
+      const board = document.getElementById("outfit-canvas-board");
+      if (!board) return;
+      const next = typeof forceState === "boolean"
+        ? forceState
+        : !board.classList.contains("fullscreen-canvas");
+      board.classList.toggle("fullscreen-canvas", next);
+      document.body.classList.toggle("canvas-fs-active", next);
+      worldZoom = 1;
+      worldPanX = 0;
+      worldPanY = 0;
+      applyWorldTransform();
+      canvasTransforms.clear();
+      renderOutfitCanvas();
+    }
+
+    document.getElementById("exit-fullscreen-btn").addEventListener("click", () => toggleCanvasFullscreen(false));
+
+    // Gestos de zoom/pan de todo el canvas en el tablero
+    const canvasBoardEl = document.getElementById("outfit-canvas-board");
+
+    canvasBoardEl.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".canvas-piece")) return;
+      boardPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (boardPointers.size === 2) {
+        const pts = [...boardPointers.values()];
+        boardPinchStartDist = Math.max(10, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y));
+        boardPinchStartZoom = worldZoom;
+      } else if (boardPointers.size === 1) {
+        boardPanPrevX = e.clientX;
+        boardPanPrevY = e.clientY;
+      }
+    });
+
+    canvasBoardEl.addEventListener("pointermove", (e) => {
+      if (!boardPointers.has(e.pointerId)) return;
+      boardPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (boardPointers.size === 2 && boardPinchStartDist > 0) {
+        const pts = [...boardPointers.values()];
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        worldZoom = Math.max(0.75, Math.min(3.5, Number((boardPinchStartZoom * (dist / boardPinchStartDist)).toFixed(2))));
+        applyWorldTransform();
+      } else if (boardPointers.size === 1 && worldZoom > 1.02) {
+        worldPanX += e.clientX - boardPanPrevX;
+        worldPanY += e.clientY - boardPanPrevY;
+        boardPanPrevX = e.clientX;
+        boardPanPrevY = e.clientY;
+        applyWorldTransform();
+      }
+    });
+
+    function clearBoardPointer(e) {
+      boardPointers.delete(e.pointerId);
+      if (boardPointers.size < 2) boardPinchStartDist = 0;
+    }
+    canvasBoardEl.addEventListener("pointerup", clearBoardPointer);
+    canvasBoardEl.addEventListener("pointercancel", clearBoardPointer);
+
+    canvasBoardEl.addEventListener("wheel", (e) => {
+      if (e.target.closest(".canvas-piece")) return;
+      e.preventDefault();
+      worldZoom = Math.max(0.75, Math.min(3.5, Number((worldZoom + (e.deltaY < 0 ? 0.12 : -0.12)).toFixed(2))));
+      if (worldZoom <= 1) {
+        worldPanX = 0;
+        worldPanY = 0;
+      }
+      applyWorldTransform();
+    }, { passive: false });
+
+    // Movimiento y pinch fluido en prendas sin reinicios ni saltos
     window.addEventListener("pointermove", (e) => {
-      if (!activeDragState) return;
-      const { cat, el, mode, startX, startY, origX, origY, origRot, centerX, centerY, startAngle } = activeDragState;
+      if (activePiecePinch) {
+        const { cat, el, p1, p2, startDist, startScale } = activePiecePinch;
+        if (e.pointerId === p1.id) { p1.x = e.clientX; p1.y = e.clientY; }
+        if (e.pointerId === p2.id) { p2.x = e.clientX; p2.y = e.clientY; }
+        const tr = canvasTransforms.get(cat);
+        if (tr && el) {
+          const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+          tr.scale = Math.max(0.4, Math.min(2.8, Number((startScale * (dist / startDist)).toFixed(2))));
+          el.style.transform = `rotate(${tr.rot}deg) scale(${tr.scale})`;
+        }
+        return;
+      }
+
+      if (!activePieceDrag) return;
+      const { cat, el, mode, startX, startY, origX, origY, origRot, centerX, centerY, startAngle } = activePieceDrag;
       const tr = canvasTransforms.get(cat);
       if (!tr || !el) return;
 
       if (mode === "move") {
-        tr.x = origX + (e.clientX - startX);
-        tr.y = origY + (e.clientY - startY);
+        tr.x = origX + (e.clientX - startX) / worldZoom;
+        tr.y = origY + (e.clientY - startY) / worldZoom;
         el.style.left = `${tr.x}px`;
         el.style.top = `${tr.y}px`;
       } else if (mode === "rotate") {
@@ -2008,18 +2194,25 @@
       }
     });
 
-    window.addEventListener("pointerup", () => {
-      activeDragState = null;
+    window.addEventListener("pointerup", (e) => {
+      if (activePiecePinch && (e.pointerId === activePiecePinch.p1.id || e.pointerId === activePiecePinch.p2.id)) {
+        activePiecePinch = null;
+      }
+      if (activePieceDrag && activePieceDrag.pointerId === e.pointerId) {
+        activePieceDrag = null;
+      }
     });
 
     function renderOutfitCanvas() {
       const board = document.getElementById("outfit-canvas-board");
-      if (!board) return;
+      const world = document.getElementById("canvas-world-layer");
+      if (!board || !world) return;
       ensureCanvasTransforms();
+      applyWorldTransform();
 
       const activeEntries = CATEGORIES.filter((cat) => currentOutfit[cat]);
       if (!activeEntries.length) {
-        board.innerHTML = `<div class="empty" style="color:#475569;">Genera un outfit para acomodar las prendas en el canvas.</div>`;
+        world.innerHTML = `<div class="empty" style="color:#475569;">Genera un outfit para acomodar las prendas en el canvas.</div>`;
         return;
       }
 
@@ -2027,7 +2220,7 @@
         selectedCanvasCat = activeEntries[0];
       }
 
-      board.innerHTML = activeEntries.map((cat) => {
+      world.innerHTML = activeEntries.map((cat) => {
         const item = currentOutfit[cat];
         const tr = canvasTransforms.get(cat);
         const isSel = selectedCanvasCat === cat;
@@ -2047,16 +2240,21 @@
         `;
       }).join("");
 
-      // Tocar en un espacio vacío del canvas alterna pantalla completa
       board.onclick = (e) => {
         if (e.target.closest(".canvas-piece")) return;
+        if (worldZoom > 1.05) {
+          worldZoom = 1;
+          worldPanX = 0;
+          worldPanY = 0;
+          applyWorldTransform();
+          return;
+        }
         toggleCanvasFullscreen();
       };
 
-      board.querySelectorAll(".canvas-piece").forEach((el) => {
+      world.querySelectorAll(".canvas-piece").forEach((el) => {
         const cat = el.dataset.cat;
-        let pinchStartDist = 0;
-        let pinchStartScale = 1;
+        const piecePointers = new Map();
 
         const rotHandle = el.querySelector(".rotate-handle");
         if (rotHandle) {
@@ -2069,9 +2267,10 @@
             const cx = rect.left + rect.width / 2;
             const cy = rect.top + rect.height / 2;
             const startAngle = Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
-            activeDragState = {
+            activePieceDrag = {
               cat,
               el,
+              pointerId: e.pointerId,
               mode: "rotate",
               origRot: tr.rot || 0,
               centerX: cx,
@@ -2086,46 +2285,46 @@
           e.stopPropagation();
 
           if (selectedCanvasCat !== cat) {
-            board.querySelectorAll(".canvas-piece.selected-piece").forEach(p => p.classList.remove("selected-piece"));
+            world.querySelectorAll(".canvas-piece.selected-piece").forEach(p => p.classList.remove("selected-piece"));
             el.classList.add("selected-piece");
             selectedCanvasCat = cat;
           }
 
           ensureCanvasTransforms();
           const tr = canvasTransforms.get(cat);
-          activeDragState = {
-            cat,
-            el,
-            mode: "move",
-            startX: e.clientX,
-            startY: e.clientY,
-            origX: tr.x,
-            origY: tr.y
-          };
+          piecePointers.set(e.pointerId, { id: e.pointerId, x: e.clientX, y: e.clientY });
+
+          if (piecePointers.size === 2) {
+            activePieceDrag = null;
+            const [a, b] = [...piecePointers.values()];
+            activePiecePinch = {
+              cat,
+              el,
+              p1: { ...a },
+              p2: { ...b },
+              startDist: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)),
+              startScale: tr.scale || 1
+            };
+          } else if (piecePointers.size === 1 && !activePiecePinch) {
+            activePieceDrag = {
+              cat,
+              el,
+              pointerId: e.pointerId,
+              mode: "move",
+              startX: e.clientX,
+              startY: e.clientY,
+              origX: tr.x,
+              origY: tr.y
+            };
+          }
         });
 
-        el.addEventListener("touchstart", (e) => {
-          if (e.touches.length === 2) {
-            activeDragState = null;
-            const dx = e.touches[0].clientX - e.touches[1].clientX;
-            const dy = e.touches[0].clientY - e.touches[1].clientY;
-            pinchStartDist = Math.hypot(dx, dy);
-            pinchStartScale = canvasTransforms.get(cat)?.scale || 1;
-          }
-        }, { passive: true });
-
-        el.addEventListener("touchmove", (e) => {
-          if (e.touches.length === 2 && pinchStartDist > 0) {
-            const dx = e.touches[0].clientX - e.touches[1].clientX;
-            const dy = e.touches[0].clientY - e.touches[1].clientY;
-            const dist = Math.hypot(dx, dy);
-            const tr = canvasTransforms.get(cat);
-            if (tr) {
-              tr.scale = Math.max(0.4, Math.min(2.6, Number((pinchStartScale * (dist / pinchStartDist)).toFixed(2))));
-              el.style.transform = `rotate(${tr.rot}deg) scale(${tr.scale})`;
-            }
-          }
-        }, { passive: true });
+        el.addEventListener("pointerup", (e) => {
+          piecePointers.delete(e.pointerId);
+        });
+        el.addEventListener("pointercancel", (e) => {
+          piecePointers.delete(e.pointerId);
+        });
 
         el.addEventListener("wheel", (e) => {
           e.preventDefault();
@@ -2136,7 +2335,7 @@
             tr.rot += e.deltaY < 0 ? -10 : 10;
           } else {
             const delta = e.deltaY < 0 ? 0.1 : -0.1;
-            tr.scale = Math.max(0.4, Math.min(2.6, Number((tr.scale + delta).toFixed(2))));
+            tr.scale = Math.max(0.4, Math.min(2.8, Number((tr.scale + delta).toFixed(2))));
           }
           el.style.transform = `rotate(${tr.rot}deg) scale(${tr.scale})`;
         }, { passive: false });
@@ -2671,7 +2870,7 @@
         if (items.length && !Object.keys(currentOutfit).length) {
           generateOutfit();
         }
-        subEl.textContent = `Perfil: ${label} · v0.20`;
+        subEl.textContent = `Perfil: ${label} · v0.21`;
         renderAll();
       } catch (err) {
         if (token !== activeLoadToken) return;
@@ -3174,14 +3373,14 @@
             const reg = await navigator.serviceWorker.ready;
             await reg.showNotification(msg.title, {
               body: `${msg.quote}\nOutfit: ${msg.outfitSummary}`,
-              icon: "./icon-192.png?v=20",
-              badge: "./icon-192.png?v=20"
+              icon: "./icon-192.png?v=21",
+              badge: "./icon-192.png?v=21"
             });
             return;
           }
           new Notification(msg.title, {
             body: `${msg.quote} | Outfit: ${msg.outfitSummary}`,
-            icon: "./icon-192.png?v=20"
+            icon: "./icon-192.png?v=21"
           });
         } catch {
           if (isManualTest) alert(`${msg.title}\n\n${msg.quote}\n\nOutfit: ${msg.outfitSummary}`);
@@ -3372,7 +3571,7 @@
     document.getElementById("export-btn").addEventListener("click", () => {
       const payload = {
         app: "mi-closet-pwa",
-        version: "0.20",
+        version: "0.21",
         profile: activeProfile,
         exportedAt: new Date().toISOString(),
         items,
