@@ -7,10 +7,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Mi Clóset" />
-  <link rel="manifest" href="./manifest.json?v=22" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=22" />
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=22" />
-  <title>Mi Clóset · v0.22</title>
+  <link rel="manifest" href="./manifest.json?v=23" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=23" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=23" />
+  <title>Mi Clóset · v0.23</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -97,7 +97,6 @@
     .bottom-nav-btn .nav-icon { font-size: 1.15rem; line-height: 1.1; }
     .bottom-nav-btn.active { color: #a5b4fc; }
 
-    /* Botón flotante + Prenda disponible en cualquier pantalla */
     .fab-add-item {
       position: fixed;
       right: 16px;
@@ -264,6 +263,14 @@
       font-size: 0.9rem;
       touch-action: manipulation;
     }
+    input[type="time"] {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      -webkit-appearance: none;
+      appearance: none;
+    }
     button.primary {
       background: var(--accent);
       border-color: var(--accent);
@@ -276,7 +283,7 @@
       background: var(--card-2);
       cursor: pointer;
       font-size: 0.8rem;
-      padding: 6px 9px;
+      padding: 7px 10px;
       width: auto;
     }
     button.ghost.active-tool {
@@ -286,14 +293,23 @@
       box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.35);
     }
 
+    /* Bloque de horario y botones siempre dentro del contenedor */
+    .notif-controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+      width: 100%;
+    }
     .notif-actions-row {
       display: flex;
       gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
+      width: 100%;
     }
     .notif-actions-row button.ghost {
-      flex: 1 1 110px;
+      flex: 1 1 0;
+      width: auto;
+      min-width: 0;
       text-align: center;
     }
 
@@ -831,7 +847,7 @@
   <div class="topbar">
     <div class="brand-title">
       <h1>👗 Mi Clóset</h1>
-      <p class="sub" id="profile-sub">Perfil: Diego · v0.22</p>
+      <p class="sub" id="profile-sub">Perfil: Diego · v0.23</p>
     </div>
     <div class="profile-switch">
       <label for="profile-select">Perfil</label>
@@ -895,16 +911,14 @@
         <strong>⏰ Notificación diaria (mensaje + outfit)</strong>
         <p class="note-hint">Configura tu hora diaria (ej. 08:00 o 16:00). Se guarda en tu perfil para el envío programado por WhatsApp.</p>
 
-        <div class="row" style="margin-top:10px; margin-bottom:0;">
+        <div class="notif-controls-stack">
           <div>
             <label for="notif-time">Hora de envío</label>
             <input id="notif-time" type="time" value="08:00" />
           </div>
-          <div style="display:flex; align-items:flex-end;">
-            <div class="notif-actions-row" style="width:100%;">
-              <button class="ghost" id="enable-notif-btn" type="button">💾 Guardar</button>
-              <button class="ghost" id="test-notif-btn" type="button">⚡ Vista previa</button>
-            </div>
+          <div class="notif-actions-row">
+            <button class="ghost" id="enable-notif-btn" type="button">💾 Guardar</button>
+            <button class="ghost" id="test-notif-btn" type="button">⚡ Vista previa</button>
           </div>
         </div>
 
@@ -913,7 +927,7 @@
       </div>
     </section>
 
-    <!-- TAB 2: CLOSET (SOLO FILTROS Y PRENDAS PARA MÁXIMO ESPACIO) -->
+    <!-- TAB 2: CLOSET -->
     <section id="closet" class="panel">
       <div class="card">
         <div class="row-3" style="margin-bottom:0;">
@@ -1063,7 +1077,6 @@
     </button>
   </nav>
 
-  <!-- VENTANA EMERGENTE PARA AGREGAR PRENDA NUEVA -->
   <div id="add-item-modal" class="photo-modal" role="dialog" aria-modal="true" aria-labelledby="add-item-modal-title">
     <div class="photo-modal-card">
       <div class="photo-modal-header">
@@ -1145,7 +1158,6 @@
     </div>
   </div>
 
-  <!-- MODAL PARA EDITAR PRENDA + MODO ZOOM DEDICADO + PINCEL -->
   <div id="edit-item-modal" class="photo-modal" role="dialog" aria-modal="true" aria-labelledby="edit-item-title">
     <div class="photo-modal-card">
       <div class="photo-modal-header">
@@ -1229,7 +1241,6 @@
     </div>
   </div>
 
-  <!-- MODAL DE DOBLE CONFIRMACIÓN PARA ELIMINAR -->
   <div id="confirm-delete-modal" class="photo-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-delete-title">
     <div class="photo-modal-card" style="max-width:380px;">
       <div class="photo-modal-header">
@@ -1298,10 +1309,10 @@
 
     const CATEGORIES = ["Top", "Bottom", "Calzado", "Calcetines", "Gorras", "Accesorios", "Extra"];
     const TAB_ORDER = ["outfit", "closet", "saved", "avatar"];
-    const PROFILE_KEY = "vibe_closet_active_profile_v22";
-    const APP_SIM_KEY = "vibe_closet_app_sim_v22";
-    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v22";
-    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v22";
+    const PROFILE_KEY = "vibe_closet_active_profile_v23";
+    const APP_SIM_KEY = "vibe_closet_app_sim_v23";
+    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v23";
+    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v23";
 
     const MOTIVATIONAL_QUOTES = [
       "Hoy es un gran día para empezar con buena actitud y romperla en lo que hagas.",
@@ -1343,7 +1354,6 @@
       else window.location.reload();
     });
 
-    // Ventana emergente para agregar prenda nueva desde cualquier pantalla
     const addItemModal = document.getElementById("add-item-modal");
     function openAddItemModal() {
       addItemModal.classList.add("open");
@@ -1383,9 +1393,9 @@
 
     function getStorageKeys(profile) {
       return {
-        itemsKey: `vibe_closet_${profile}_items_v22`,
-        savedKey: `vibe_closet_${profile}_saved_v22`,
-        avatarKey: `vibe_closet_${profile}_avatar_v22`
+        itemsKey: `vibe_closet_${profile}_items_v23`,
+        savedKey: `vibe_closet_${profile}_saved_v23`,
+        avatarKey: `vibe_closet_${profile}_avatar_v23`
       };
     }
 
@@ -2120,7 +2130,6 @@
       }
     });
 
-    // CANVAS: TOCAR ESPACIO VACÍO SOLO QUITA SELECCIÓN SIN REINICIAR VISTA
     const canvasTransforms = new Map();
     let selectedCanvasCat = null;
 
@@ -2312,7 +2321,6 @@
         `;
       }).join("");
 
-      // Al tocar espacio vacío solo quitamos selección para limpiar la vista, sin reiniciar zoom/posición
       board.onclick = (e) => {
         if (e.target.closest(".canvas-piece, .canvas-fs-trigger")) return;
         if (boardMovedDuringPointer) return;
@@ -2941,7 +2949,7 @@
         if (items.length && !Object.keys(currentOutfit).length) {
           generateOutfit();
         }
-        subEl.textContent = `Perfil: ${label} · v0.22`;
+        subEl.textContent = `Perfil: ${label} · v0.23`;
         renderAll();
       } catch (err) {
         if (token !== activeLoadToken) return;
@@ -3447,14 +3455,14 @@
             const reg = await navigator.serviceWorker.ready;
             await reg.showNotification(msg.title, {
               body: `${msg.quote}\nOutfit: ${msg.outfitSummary}`,
-              icon: "./icon-192.png?v=22",
-              badge: "./icon-192.png?v=22"
+              icon: "./icon-192.png?v=23",
+              badge: "./icon-192.png?v=23"
             });
             return;
           }
           new Notification(msg.title, {
             body: `${msg.quote} | Outfit: ${msg.outfitSummary}`,
-            icon: "./icon-192.png?v=22"
+            icon: "./icon-192.png?v=23"
           });
         } catch {
           if (isManualTest) alert(`${msg.title}\n\n${msg.quote}\n\nOutfit: ${msg.outfitSummary}`);
@@ -3645,7 +3653,7 @@
     document.getElementById("export-btn").addEventListener("click", () => {
       const payload = {
         app: "mi-closet-pwa",
-        version: "0.22",
+        version: "0.23",
         profile: activeProfile,
         exportedAt: new Date().toISOString(),
         items,
