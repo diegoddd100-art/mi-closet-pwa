@@ -1,4 +1,4 @@
-const CACHE_NAME = "mi-closet-pwa-v22";
+const CACHE_NAME = "mi-closet-pwa-v23";
 const STATIC_ASSETS = [
   "./manifest.json",
   "./icon-192.png",
