@@ -7,10 +7,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Mi Clóset" />
-  <link rel="manifest" href="./manifest.json?v=21" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=21" />
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=21" />
-  <title>Mi Clóset · v0.21</title>
+  <link rel="manifest" href="./manifest.json?v=22" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=22" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=22" />
+  <title>Mi Clóset · v0.22</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -44,7 +44,7 @@
     }
 
     body.app-mode {
-      padding: 12px 14px calc(86px + var(--safe-bottom));
+      padding: 12px 14px calc(92px + var(--safe-bottom));
       background: #0b0d12;
     }
     body.app-mode .topbar {
@@ -96,6 +96,27 @@
     }
     .bottom-nav-btn .nav-icon { font-size: 1.15rem; line-height: 1.1; }
     .bottom-nav-btn.active { color: #a5b4fc; }
+
+    /* Botón flotante + Prenda disponible en cualquier pantalla */
+    .fab-add-item {
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 75;
+      width: auto;
+      padding: 11px 16px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.2);
+      font-weight: 700;
+      font-size: 0.85rem;
+      box-shadow: 0 10px 24px rgba(99, 102, 241, 0.45);
+      cursor: pointer;
+    }
+    body.app-mode .fab-add-item {
+      bottom: calc(74px + var(--safe-bottom));
+    }
 
     .update-banner, .boot-error-banner {
       display: none;
@@ -209,6 +230,7 @@
       border-radius: 14px;
       padding: 14px;
       margin-bottom: 14px;
+      overflow: hidden;
     }
     .editing-banner {
       display: none;
@@ -223,12 +245,17 @@
       font-size: 0.84rem;
     }
     .editing-banner.show { display: flex; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+
+    .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-bottom: 10px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .row > div, .row-3 > div { min-width: 0; }
     @media (max-width: 600px) { .row, .row-3 { grid-template-columns: 1fr; } }
+
     label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
     input, select, button {
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -257,6 +284,17 @@
       border-color: var(--accent);
       color: #ffffff;
       box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.35);
+    }
+
+    .notif-actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .notif-actions-row button.ghost {
+      flex: 1 1 110px;
+      text-align: center;
     }
 
     .spinner-inline {
@@ -293,7 +331,6 @@
       transition: width 0.2s ease;
     }
 
-    /* Botón Eliminar: bloqueo total de selección/callout en iOS/móvil + captura de puntero */
     button.hold-delete-btn {
       position: relative;
       overflow: hidden;
@@ -375,7 +412,6 @@
       font-weight: 600;
     }
 
-    /* Canvas con zoom global + prendas con pinch sin salto */
     .outfit-canvas-board {
       position: relative;
       width: 100%;
@@ -402,6 +438,21 @@
       height: 100%;
       transform-origin: center center;
       will-change: transform;
+    }
+    .canvas-fs-trigger {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 30;
+      width: auto;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #ffffff;
+      border: none;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
     }
     .exit-fullscreen-btn {
       display: none;
@@ -757,6 +808,7 @@
 </head>
 <body>
   <button id="exit-fullscreen-btn" class="exit-fullscreen-btn" type="button">✕ Salir de pantalla completa</button>
+  <button id="fab-add-item-btn" class="fab-add-item" type="button">+ Prenda</button>
 
   <div id="boot-error-banner" class="boot-error-banner">
     <span id="boot-error-text">Aviso de inicio</span>
@@ -779,7 +831,7 @@
   <div class="topbar">
     <div class="brand-title">
       <h1>👗 Mi Clóset</h1>
-      <p class="sub" id="profile-sub">Perfil: Diego · v0.21</p>
+      <p class="sub" id="profile-sub">Perfil: Diego · v0.22</p>
     </div>
     <div class="profile-switch">
       <label for="profile-select">Perfil</label>
@@ -824,9 +876,10 @@
         </div>
 
         <div id="outfit-canvas-board" class="outfit-canvas-board">
+          <button id="canvas-fs-btn" class="canvas-fs-trigger" type="button" title="Pantalla completa">⛶ Completa</button>
           <div id="canvas-world-layer" class="canvas-world-layer"></div>
         </div>
-        <div class="note-hint">Toca espacio vacío para pantalla completa · Pinch en el fondo para zoom de todo el canvas · Pinch en prenda para acercarla · Gira con ↻.</div>
+        <div class="note-hint">Toca un espacio en blanco para quitar selección · Pinch en el fondo para zoom · Pinch en prenda para acercarla · Gira con ↻.</div>
 
         <div id="outfit-result" class="outfit-grid"></div>
         <div id="socks-note" class="note-hint"></div>
@@ -842,14 +895,16 @@
         <strong>⏰ Notificación diaria (mensaje + outfit)</strong>
         <p class="note-hint">Configura tu hora diaria (ej. 08:00 o 16:00). Se guarda en tu perfil para el envío programado por WhatsApp.</p>
 
-        <div class="row" style="margin-top:10px;">
+        <div class="row" style="margin-top:10px; margin-bottom:0;">
           <div>
             <label for="notif-time">Hora de envío</label>
             <input id="notif-time" type="time" value="08:00" />
           </div>
-          <div style="display:flex; align-items:flex-end; gap:8px;">
-            <button class="ghost" id="enable-notif-btn" type="button">💾 Guardar horario</button>
-            <button class="ghost" id="test-notif-btn" type="button">⚡ Vista previa</button>
+          <div style="display:flex; align-items:flex-end;">
+            <div class="notif-actions-row" style="width:100%;">
+              <button class="ghost" id="enable-notif-btn" type="button">💾 Guardar</button>
+              <button class="ghost" id="test-notif-btn" type="button">⚡ Vista previa</button>
+            </div>
           </div>
         </div>
 
@@ -858,65 +913,8 @@
       </div>
     </section>
 
-    <!-- TAB 2: CLOSET -->
+    <!-- TAB 2: CLOSET (SOLO FILTROS Y PRENDAS PARA MÁXIMO ESPACIO) -->
     <section id="closet" class="panel">
-      <form class="card" id="add-form">
-        <div class="row-3">
-          <div>
-            <label for="name">Nombre de la prenda *</label>
-            <input id="name" placeholder="Ej. Shorts cargo, Tenis blancos" required />
-          </div>
-          <div>
-            <label for="category">Categoría *</label>
-            <select id="category">
-              <option value="Top">Top</option>
-              <option value="Bottom">Bottom</option>
-              <option value="Calzado">Calzado</option>
-              <option value="Calcetines">Calcetines</option>
-              <option value="Gorras">Gorras</option>
-              <option value="Accesorios">Accesorios</option>
-              <option value="Extra">Extra / Capa</option>
-            </select>
-          </div>
-          <div>
-            <label for="brand">Marca (opcional)</label>
-            <input id="brand" placeholder="Ej. Nike, Zara, Levi's" />
-          </div>
-        </div>
-
-        <div class="row">
-          <div>
-            <label for="color">Color principal</label>
-            <input id="color" placeholder="Ej. Negro, Blanco, Azul marino" />
-          </div>
-          <div>
-            <label for="photo">Foto (máx. ~150 KB al comprimir)</label>
-            <input id="photo" type="file" accept="image/*" />
-          </div>
-        </div>
-
-        <div id="bg-progress-wrap" class="progress-wrap">
-          <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--muted); margin-bottom:4px;">
-            <span id="bg-progress-label">Procesando...</span>
-            <span id="bg-progress-pct">0%</span>
-          </div>
-          <div class="progress-track">
-            <div id="bg-progress-fill" class="progress-fill"></div>
-          </div>
-        </div>
-
-        <div id="pre-upload-choices" class="pre-upload-choices">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <strong style="font-size:0.82rem;">✂️ Elige cómo guardar esta prenda:</strong>
-            <button class="ghost" type="button" id="open-pre-brush-btn">🖌️ Retocar áreas</button>
-          </div>
-          <div id="pre-upload-grid" class="choices-grid"></div>
-        </div>
-
-        <button class="primary" id="add-btn" type="submit">+ Agregar prenda</button>
-        <div id="status-msg" class="status-msg"></div>
-      </form>
-
       <div class="card">
         <div class="row-3" style="margin-bottom:0;">
           <div>
@@ -1064,6 +1062,72 @@
       <span>Avatar 3D</span>
     </button>
   </nav>
+
+  <!-- VENTANA EMERGENTE PARA AGREGAR PRENDA NUEVA -->
+  <div id="add-item-modal" class="photo-modal" role="dialog" aria-modal="true" aria-labelledby="add-item-modal-title">
+    <div class="photo-modal-card">
+      <div class="photo-modal-header">
+        <strong id="add-item-modal-title">+ Agregar nueva prenda</strong>
+        <button id="close-add-item-btn" class="photo-modal-close" type="button">✕</button>
+      </div>
+      <form id="add-form">
+        <div class="row-3">
+          <div>
+            <label for="name">Nombre *</label>
+            <input id="name" placeholder="Ej. Shorts cargo, Tenis" required />
+          </div>
+          <div>
+            <label for="category">Categoría *</label>
+            <select id="category">
+              <option value="Top">Top</option>
+              <option value="Bottom">Bottom</option>
+              <option value="Calzado">Calzado</option>
+              <option value="Calcetines">Calcetines</option>
+              <option value="Gorras">Gorras</option>
+              <option value="Accesorios">Accesorios</option>
+              <option value="Extra">Extra / Capa</option>
+            </select>
+          </div>
+          <div>
+            <label for="brand">Marca (opcional)</label>
+            <input id="brand" placeholder="Ej. Nike, Zara" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="color">Color principal</label>
+            <input id="color" placeholder="Ej. Negro, Blanco" />
+          </div>
+          <div>
+            <label for="photo">Foto (máx. ~150 KB)</label>
+            <input id="photo" type="file" accept="image/*" />
+          </div>
+        </div>
+
+        <div id="bg-progress-wrap" class="progress-wrap">
+          <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--muted); margin-bottom:4px;">
+            <span id="bg-progress-label">Procesando...</span>
+            <span id="bg-progress-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="bg-progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div id="pre-upload-choices" class="pre-upload-choices">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong style="font-size:0.82rem;">✂️ Elige cómo guardar:</strong>
+            <button class="ghost" type="button" id="open-pre-brush-btn">🖌️ Retocar áreas</button>
+          </div>
+          <div id="pre-upload-grid" class="choices-grid"></div>
+        </div>
+
+        <button class="primary" id="add-btn" type="submit">+ Guardar prenda</button>
+        <div id="status-msg" class="status-msg"></div>
+      </form>
+    </div>
+  </div>
 
   <div id="photo-modal" class="photo-modal" role="dialog" aria-modal="true" aria-labelledby="modal-item-title">
     <div class="photo-modal-card">
@@ -1234,10 +1298,10 @@
 
     const CATEGORIES = ["Top", "Bottom", "Calzado", "Calcetines", "Gorras", "Accesorios", "Extra"];
     const TAB_ORDER = ["outfit", "closet", "saved", "avatar"];
-    const PROFILE_KEY = "vibe_closet_active_profile_v21";
-    const APP_SIM_KEY = "vibe_closet_app_sim_v21";
-    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v21";
-    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v21";
+    const PROFILE_KEY = "vibe_closet_active_profile_v22";
+    const APP_SIM_KEY = "vibe_closet_app_sim_v22";
+    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v22";
+    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v22";
 
     const MOTIVATIONAL_QUOTES = [
       "Hoy es un gran día para empezar con buena actitud y romperla en lo que hagas.",
@@ -1265,7 +1329,7 @@
     let editItemOptions = [];
     let selectedEditOptionIdx = 0;
     let brushTouched = false;
-    let brushTool = "erase"; // 'erase' | 'restore' | 'zoom'
+    let brushTool = "erase";
     let brushOriginalImg = null;
     let brushZoom = 1;
     let brushPanX = 0;
@@ -1279,7 +1343,20 @@
       else window.location.reload();
     });
 
-    // Evitar zoom por doble tap en botones/controles móviles
+    // Ventana emergente para agregar prenda nueva desde cualquier pantalla
+    const addItemModal = document.getElementById("add-item-modal");
+    function openAddItemModal() {
+      addItemModal.classList.add("open");
+    }
+    function closeAddItemModal() {
+      addItemModal.classList.remove("open");
+    }
+    document.getElementById("fab-add-item-btn").addEventListener("click", openAddItemModal);
+    document.getElementById("close-add-item-btn").addEventListener("click", closeAddItemModal);
+    addItemModal.addEventListener("click", (e) => {
+      if (e.target === addItemModal) closeAddItemModal();
+    });
+
     let lastTouchEndTime = 0;
     document.addEventListener("touchend", (e) => {
       const now = Date.now();
@@ -1306,9 +1383,9 @@
 
     function getStorageKeys(profile) {
       return {
-        itemsKey: `vibe_closet_${profile}_items_v21`,
-        savedKey: `vibe_closet_${profile}_saved_v21`,
-        avatarKey: `vibe_closet_${profile}_avatar_v21`
+        itemsKey: `vibe_closet_${profile}_items_v22`,
+        savedKey: `vibe_closet_${profile}_saved_v22`,
+        avatarKey: `vibe_closet_${profile}_avatar_v22`
       };
     }
 
@@ -1371,7 +1448,6 @@
       if (pctEl) pctEl.textContent = `${clamped}%`;
     }
 
-    // DOBLE CONFIRMACIÓN MODAL
     const confirmDeleteModal = document.getElementById("confirm-delete-modal");
 
     function openDoubleConfirmDelete(itemLabel, onConfirm) {
@@ -1394,7 +1470,6 @@
       if (typeof fn === "function") await fn();
     });
 
-    // BOTÓN MANTENER PRESIONADO COMPATIBLE CON IPHONE / MÓVIL Y ESCRITORIO
     function attachHoldToDelete(btnEl, labelName, onConfirmed) {
       if (!btnEl) return;
       const fillEl = btnEl.querySelector(".hold-fill");
@@ -1679,7 +1754,6 @@
     }
     window.pickPreUploadOption = pickPreUploadOption;
 
-    // EDITOR DE ÁREAS: HERRAMIENTAS CLARAS + MODO ZOOM PINCH SIN BORRAR/RESTAURAR
     const brushCanvas = document.getElementById("brush-canvas");
     const brushCtx = brushCanvas.getContext("2d");
     const brushStageWrap = document.getElementById("brush-stage-wrap");
@@ -2046,11 +2120,10 @@
       }
     });
 
-    // CANVAS CON ZOOM GLOBAL + PINCH EN PRENDA SIN REINICIOS NI SALTOS
+    // CANVAS: TOCAR ESPACIO VACÍO SOLO QUITA SELECCIÓN SIN REINICIAR VISTA
     const canvasTransforms = new Map();
     let selectedCanvasCat = null;
 
-    // Zoom y pan de todo el canvas
     let worldZoom = 1;
     let worldPanX = 0;
     let worldPanY = 0;
@@ -2058,10 +2131,10 @@
     let boardPinchStartDist = 0;
     let boardPinchStartZoom = 1;
     let boardPanPrevX = 0, boardPanPrevY = 0;
+    let boardMovedDuringPointer = false;
 
-    // Estado de interacción por prenda (sin reiniciar al añadir segundo dedo)
-    let activePieceDrag = null; // { cat, el, pointerId, startX, startY, origX, origY }
-    let activePiecePinch = null; // { cat, el, p1, p2, startDist, startScale }
+    let activePieceDrag = null;
+    let activePiecePinch = null;
 
     function applyWorldTransform() {
       const world = document.getElementById("canvas-world-layer");
@@ -2101,21 +2174,20 @@
         : !board.classList.contains("fullscreen-canvas");
       board.classList.toggle("fullscreen-canvas", next);
       document.body.classList.toggle("canvas-fs-active", next);
-      worldZoom = 1;
-      worldPanX = 0;
-      worldPanY = 0;
-      applyWorldTransform();
-      canvasTransforms.clear();
       renderOutfitCanvas();
     }
 
+    document.getElementById("canvas-fs-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleCanvasFullscreen();
+    });
     document.getElementById("exit-fullscreen-btn").addEventListener("click", () => toggleCanvasFullscreen(false));
 
-    // Gestos de zoom/pan de todo el canvas en el tablero
     const canvasBoardEl = document.getElementById("outfit-canvas-board");
 
     canvasBoardEl.addEventListener("pointerdown", (e) => {
-      if (e.target.closest(".canvas-piece")) return;
+      if (e.target.closest(".canvas-piece, .canvas-fs-trigger")) return;
+      boardMovedDuringPointer = false;
       boardPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (boardPointers.size === 2) {
         const pts = [...boardPointers.values()];
@@ -2129,7 +2201,12 @@
 
     canvasBoardEl.addEventListener("pointermove", (e) => {
       if (!boardPointers.has(e.pointerId)) return;
+      const prev = boardPointers.get(e.pointerId);
+      if (Math.hypot(e.clientX - prev.x, e.clientY - prev.y) > 4) {
+        boardMovedDuringPointer = true;
+      }
       boardPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
       if (boardPointers.size === 2 && boardPinchStartDist > 0) {
         const pts = [...boardPointers.values()];
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
@@ -2162,7 +2239,6 @@
       applyWorldTransform();
     }, { passive: false });
 
-    // Movimiento y pinch fluido en prendas sin reinicios ni saltos
     window.addEventListener("pointermove", (e) => {
       if (activePiecePinch) {
         const { cat, el, p1, p2, startDist, startScale } = activePiecePinch;
@@ -2216,10 +2292,6 @@
         return;
       }
 
-      if (!selectedCanvasCat || !currentOutfit[selectedCanvasCat]) {
-        selectedCanvasCat = activeEntries[0];
-      }
-
       world.innerHTML = activeEntries.map((cat) => {
         const item = currentOutfit[cat];
         const tr = canvasTransforms.get(cat);
@@ -2240,16 +2312,14 @@
         `;
       }).join("");
 
+      // Al tocar espacio vacío solo quitamos selección para limpiar la vista, sin reiniciar zoom/posición
       board.onclick = (e) => {
-        if (e.target.closest(".canvas-piece")) return;
-        if (worldZoom > 1.05) {
-          worldZoom = 1;
-          worldPanX = 0;
-          worldPanY = 0;
-          applyWorldTransform();
-          return;
+        if (e.target.closest(".canvas-piece, .canvas-fs-trigger")) return;
+        if (boardMovedDuringPointer) return;
+        if (selectedCanvasCat !== null) {
+          selectedCanvasCat = null;
+          world.querySelectorAll(".canvas-piece.selected-piece").forEach(p => p.classList.remove("selected-piece"));
         }
-        toggleCanvasFullscreen();
       };
 
       world.querySelectorAll(".canvas-piece").forEach((el) => {
@@ -2808,6 +2878,7 @@
           toggleCanvasFullscreen(false);
         }
         if (confirmDeleteModal.classList.contains("open")) closeDoubleConfirmDelete();
+        if (addItemModal.classList.contains("open")) closeAddItemModal();
         if (photoModal.classList.contains("open")) closePhotoModal();
         if (editItemModal.classList.contains("open")) closeEditItemModal();
       }
@@ -2870,7 +2941,7 @@
         if (items.length && !Object.keys(currentOutfit).length) {
           generateOutfit();
         }
-        subEl.textContent = `Perfil: ${label} · v0.21`;
+        subEl.textContent = `Perfil: ${label} · v0.22`;
         renderAll();
       } catch (err) {
         if (token !== activeLoadToken) return;
@@ -3034,7 +3105,10 @@
         document.getElementById("pre-upload-choices").classList.remove("show");
         document.getElementById("pre-upload-grid").innerHTML = "";
         setBgProgress(100, "Listo", true);
-        setTimeout(() => setBgProgress(0, "", false), 700);
+        setTimeout(() => {
+          setBgProgress(0, "", false);
+          closeAddItemModal();
+        }, 550);
         renderAll();
         setStatus("Prenda guardada ✅", "ok");
       } catch (err) {
@@ -3042,7 +3116,7 @@
         setStatus(err.message || "Error al guardar la prenda.", "err");
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `+ Agregar prenda`;
+        btn.innerHTML = `+ Guardar prenda`;
       }
     });
 
@@ -3373,14 +3447,14 @@
             const reg = await navigator.serviceWorker.ready;
             await reg.showNotification(msg.title, {
               body: `${msg.quote}\nOutfit: ${msg.outfitSummary}`,
-              icon: "./icon-192.png?v=21",
-              badge: "./icon-192.png?v=21"
+              icon: "./icon-192.png?v=22",
+              badge: "./icon-192.png?v=22"
             });
             return;
           }
           new Notification(msg.title, {
             body: `${msg.quote} | Outfit: ${msg.outfitSummary}`,
-            icon: "./icon-192.png?v=21"
+            icon: "./icon-192.png?v=22"
           });
         } catch {
           if (isManualTest) alert(`${msg.title}\n\n${msg.quote}\n\nOutfit: ${msg.outfitSummary}`);
@@ -3571,7 +3645,7 @@
     document.getElementById("export-btn").addEventListener("click", () => {
       const payload = {
         app: "mi-closet-pwa",
-        version: "0.21",
+        version: "0.22",
         profile: activeProfile,
         exportedAt: new Date().toISOString(),
         items,
