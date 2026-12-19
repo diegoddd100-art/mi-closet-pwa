@@ -7,10 +7,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Mi Clóset" />
-  <link rel="manifest" href="./manifest.json?v=24" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=24" />
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=24" />
-  <title>Mi Clóset · v0.24</title>
+  <link rel="manifest" href="./manifest.json?v=25" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=25" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=25" />
+  <title>Mi Clóset · v0.25</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -63,19 +63,31 @@
     body.app-mode input,
     body.app-mode select { border-radius: 12px; }
 
-    /* Clóset móvil ultra-condensado */
+    /* Clóset móvil ultra-condensado con acciones 50/50 */
     body.app-mode .closet-list {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
     }
-    body.app-mode .item-card { padding: 5px; }
+    body.app-mode .item-card { padding: 6px; }
     body.app-mode .item-card img,
     body.app-mode .item-card .placeholder-img { height: 64px; margin-bottom: 4px; }
     body.app-mode .item-title-compact { font-size: 0.72rem; }
     body.app-mode .item-meta-compact { font-size: 0.62rem; }
-    body.app-mode .item-card .actions { gap: 3px; margin-top: 4px; }
+    body.app-mode .item-card .actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 5px;
+    }
     body.app-mode .item-card button.ghost,
-    body.app-mode .item-card button.hold-delete-btn { padding: 3px 4px; font-size: 0.62rem; border-radius: 6px; }
+    body.app-mode .item-card button.hold-delete-btn {
+      width: 100%;
+      min-height: 28px;
+      padding: 4px 5px;
+      font-size: 0.65rem;
+      border-radius: 7px;
+      justify-content: center;
+    }
 
     .bottom-nav { display: none; }
     body.app-mode .bottom-nav {
@@ -210,7 +222,6 @@
     .choice-card img { width: 100%; height: 78px; object-fit: contain; border-radius: 7px; margin-bottom: 4px; background: repeating-conic-gradient(#272c3a 0% 25%, #181c26 0% 50%) 50% / 12px 12px; }
     .choice-card span { display: block; font-size: 0.7rem; color: var(--text); font-weight: 600; }
 
-    /* Asistente ergonómico de Batch Upload */
     .batch-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
     .batch-thumb {
       width: 58px; height: 58px; flex-shrink: 0; border-radius: 10px; border: 2px solid var(--border);
@@ -269,16 +280,29 @@
 
     .category-section { margin-bottom: 14px; }
     .category-title { display: flex; justify-content: space-between; align-items: center; font-size: 0.92rem; font-weight: 700; margin: 0 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
-    .closet-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); gap: 8px; }
-    .item-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 7px; }
+    .closet-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); gap: 8px; }
+    .item-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
     .item-card img, .item-card .placeholder-img {
       width: 100%; height: 84px; object-fit: contain; border-radius: 8px;
       background: repeating-conic-gradient(#1e222d 0% 25%, #12151c 0% 50%) 50% / 12px 12px; margin-bottom: 5px; cursor: zoom-in;
     }
     .item-title-compact { font-weight: 600; font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .item-meta-compact { color: var(--muted); font-size: 0.7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .item-card .actions { gap: 4px; margin-top: 6px; }
-    .item-card button.ghost, .item-card button.hold-delete-btn { padding: 4px 6px; font-size: 0.7rem; border-radius: 8px; }
+    .item-card .actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .item-card button.ghost,
+    .item-card button.hold-delete-btn {
+      width: 100%;
+      min-height: 30px;
+      padding: 5px 6px;
+      font-size: 0.72rem;
+      border-radius: 8px;
+      justify-content: center;
+    }
 
     .placeholder-img { width: 100%; height: 95px; border-radius: 8px; background: #111318; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.78rem; margin-bottom: 6px; padding: 4px; text-align: center; }
     .badge { display: inline-block; font-size: 0.68rem; padding: 1px 6px; border-radius: 999px; background: #2b303c; color: #d1d5db; }
@@ -343,7 +367,7 @@
   <div class="topbar">
     <div class="brand-title">
       <h1>👗 Mi Clóset</h1>
-      <p class="sub" id="profile-sub">Perfil: Diego · v0.24</p>
+      <p class="sub" id="profile-sub">Perfil: Diego · v0.25</p>
     </div>
     <div class="profile-switch">
       <label for="profile-select">Perfil</label>
@@ -555,7 +579,6 @@
     <button class="bottom-nav-btn" data-tab="avatar" type="button"><span class="nav-icon">🧍</span><span>Avatar 3D</span></button>
   </nav>
 
-  <!-- MODAL AGREGAR PRENDA (INDIVIDUAL + BATCH UPLOAD DESDE FOTOTECA) -->
   <div id="add-item-modal" class="photo-modal" role="dialog" aria-modal="true" aria-labelledby="add-item-modal-title">
     <div class="photo-modal-card">
       <div class="photo-modal-header">
@@ -567,7 +590,6 @@
         </div>
       </div>
 
-      <!-- Modo 1 prenda -->
       <form id="add-form">
         <div class="row-3">
           <div><label for="name">Nombre *</label><input id="name" placeholder="Ej. Shorts cargo" required /></div>
@@ -602,7 +624,6 @@
         <div id="status-msg" class="status-msg"></div>
       </form>
 
-      <!-- Modo Batch Upload desde fototeca -->
       <div id="batch-upload-panel" style="display:none;">
         <label for="batch-photos-input">Selecciona varias fotos de tu fototeca (PNG sin fondo automático)</label>
         <input id="batch-photos-input" type="file" accept="image/*" multiple />
@@ -764,10 +785,10 @@
 
     const CATEGORIES = ["Top", "Bottom", "Calzado", "Calcetines", "Gorras", "Accesorios", "Extra"];
     const TAB_ORDER = ["outfit", "closet", "saved", "avatar"];
-    const PROFILE_KEY = "vibe_closet_active_profile_v24";
-    const APP_SIM_KEY = "vibe_closet_app_sim_v24";
-    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v24";
-    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v24";
+    const PROFILE_KEY = "vibe_closet_active_profile_v25";
+    const APP_SIM_KEY = "vibe_closet_app_sim_v25";
+    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v25";
+    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v25";
 
     const MOTIVATIONAL_QUOTES = [
       "Hoy es un gran día para empezar con buena actitud y romperla en lo que hagas.",
@@ -788,9 +809,8 @@
     let activeLoadToken = 0;
 
     let preUploadOptions = [];
-    let selectedPreUploadIdx = 1; // PNG sin fondo por defecto
+    let selectedPreUploadIdx = 1;
 
-    // Estado Batch Upload
     let batchQueue = [];
     let batchIndex = 0;
 
@@ -817,7 +837,6 @@
     document.getElementById("close-add-item-btn").addEventListener("click", closeAddItemModal);
     addItemModal.addEventListener("click", (e) => { if (e.target === addItemModal) closeAddItemModal(); });
 
-    // Alternar entre 1 prenda y Lote (Batch Upload)
     document.getElementById("mode-single-btn").addEventListener("click", () => {
       document.getElementById("mode-single-btn").classList.add("active-tool");
       document.getElementById("mode-batch-btn").classList.remove("active-tool");
@@ -846,7 +865,7 @@
     });
 
     function getStorageKeys(profile) {
-      return { itemsKey: `vibe_closet_${profile}_items_v24`, savedKey: `vibe_closet_${profile}_saved_v24`, avatarKey: `vibe_closet_${profile}_avatar_v24` };
+      return { itemsKey: `vibe_closet_${profile}_items_v25`, savedKey: `vibe_closet_${profile}_saved_v25`, avatarKey: `vibe_closet_${profile}_avatar_v25` };
     }
     function createId() { return window.crypto?.randomUUID ? window.crypto.randomUUID() : "id_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9); }
     function escapeHtml(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
@@ -857,30 +876,22 @@
     }
 
     function setBgProgress(pct, labelText = "", show = true) {
-      const wrap = document.getElementById("bg-progress-wrap");
-      const fill = document.getElementById("bg-progress-fill");
-      if (!wrap || !fill) return;
-      wrap.classList.toggle("show", show);
+      const wrap = document.getElementById("bg-progress-wrap"), fill = document.getElementById("bg-progress-fill");
+      if (!wrap || !fill) return; wrap.classList.toggle("show", show);
       fill.style.width = `${Math.max(0, Math.min(100, Math.round(pct)))}%`;
       if (labelText) document.getElementById("bg-progress-label").textContent = labelText;
       document.getElementById("bg-progress-pct").textContent = `${Math.max(0, Math.min(100, Math.round(pct)))}%`;
     }
-
     function setBatchProgress(pct, labelText = "", show = true) {
-      const wrap = document.getElementById("batch-progress-wrap");
-      const fill = document.getElementById("batch-progress-fill");
-      if (!wrap || !fill) return;
-      wrap.classList.toggle("show", show);
+      const wrap = document.getElementById("batch-progress-wrap"), fill = document.getElementById("batch-progress-fill");
+      if (!wrap || !fill) return; wrap.classList.toggle("show", show);
       fill.style.width = `${Math.max(0, Math.min(100, Math.round(pct)))}%`;
       if (labelText) document.getElementById("batch-progress-label").textContent = labelText;
       document.getElementById("batch-progress-pct").textContent = `${Math.max(0, Math.min(100, Math.round(pct)))}%`;
     }
-
     function setEditProgress(pct, labelText = "", show = true) {
-      const wrap = document.getElementById("edit-progress-wrap");
-      const fill = document.getElementById("edit-progress-fill");
-      if (!wrap || !fill) return;
-      wrap.classList.toggle("show", show);
+      const wrap = document.getElementById("edit-progress-wrap"), fill = document.getElementById("edit-progress-fill");
+      if (!wrap || !fill) return; wrap.classList.toggle("show", show);
       fill.style.width = `${Math.max(0, Math.min(100, Math.round(pct)))}%`;
       if (labelText) document.getElementById("edit-progress-label").textContent = labelText;
       document.getElementById("edit-progress-pct").textContent = `${Math.max(0, Math.min(100, Math.round(pct)))}%`;
@@ -942,8 +953,7 @@
     function dataUrlToBlob(dataUrl) {
       const [header, base64] = dataUrl.split(",");
       const mime = header.match(/data:(.*?);base64/)?.[1] || "image/png";
-      const binary = atob(base64);
-      const bytes = new Uint8Array(binary.length);
+      const binary = atob(base64); const bytes = new Uint8Array(binary.length);
       for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
       return new Blob([bytes], { type: mime });
     }
@@ -951,10 +961,8 @@
       for (const sc of [1, 0.82, 0.65, 0.5]) {
         const target = sc === 1 ? canvas : (() => {
           const t = document.createElement("canvas");
-          t.width = Math.max(120, Math.round(canvas.width * sc));
-          t.height = Math.max(120, Math.round(canvas.height * sc));
-          t.getContext("2d").drawImage(canvas, 0, 0, t.width, t.height);
-          return t;
+          t.width = Math.max(120, Math.round(canvas.width * sc)); t.height = Math.max(120, Math.round(canvas.height * sc));
+          t.getContext("2d").drawImage(canvas, 0, 0, t.width, t.height); return t;
         })();
         const url = target.toDataURL("image/png");
         if (dataUrlSizeKB(url) <= maxKB) return url;
@@ -965,9 +973,7 @@
       let { width, height } = img;
       if (width > maxW) { height = Math.round((height * maxW) / width); width = maxW; }
       const c = document.createElement("canvas"); c.width = width; c.height = height;
-      const ctx = c.getContext("2d");
-      if (transparent) ctx.clearRect(0, 0, width, height);
-      ctx.drawImage(img, 0, 0, width, height);
+      const ctx = c.getContext("2d"); if (transparent) ctx.clearRect(0, 0, width, height); ctx.drawImage(img, 0, 0, width, height);
       return { canvas: c, ctx, width, height };
     }
     function smartTransparentCutoutDataUrl(img, maxKB = MAX_PHOTO_KB) {
@@ -1002,23 +1008,19 @@
       out.getContext("2d").drawImage(cutoutImg, 0, 0, out.width, out.height);
       return encodeTransparentPngDataUrl(out, maxKB);
     }
-
     async function removeBgToPngDefault(src) {
       return new Promise((resolve, reject) => {
         const img = new Image(); img.crossOrigin = "anonymous";
         img.onload = async () => {
           try {
-            let out = null;
-            try { out = await tryAiTransparentCutoutDataUrl(img, MAX_PHOTO_KB); } catch {}
+            let out = null; try { out = await tryAiTransparentCutoutDataUrl(img, MAX_PHOTO_KB); } catch {}
             if (!out) out = smartTransparentCutoutDataUrl(img, MAX_PHOTO_KB);
             resolve(out);
           } catch (e) { reject(e); }
         };
-        img.onerror = () => reject(new Error("Error cargando imagen."));
-        img.src = src;
+        img.onerror = () => reject(new Error("Error cargando imagen.")); img.src = src;
       });
     }
-
     function guessCategoryFromFilename(filename = "") {
       const f = filename.toLowerCase();
       if (f.includes("tenis") || f.includes("shoe") || f.includes("boot") || f.includes("sneaker")) return "Calzado";
@@ -1028,46 +1030,30 @@
       if (f.includes("jacket") || f.includes("hoodie") || f.includes("chamarra")) return "Extra";
       return "Top";
     }
-
     function guessColorFromPngDataUrl(dataUrl) {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
-          const c = document.createElement("canvas"); c.width = 24; c.height = 24;
-          const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0, 24, 24);
-          const d = ctx.getImageData(0, 0, 24, 24).data;
-          let r = 0, g = 0, b = 0, n = 0;
-          for (let i = 0; i < d.length; i += 4) {
-            if (d[i + 3] < 80) continue;
-            r += d[i]; g += d[i + 1]; b += d[i + 2]; n++;
-          }
+          const c = document.createElement("canvas"); c.width = 24; c.height = 24; const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0, 24, 24);
+          const d = ctx.getImageData(0, 0, 24, 24).data; let r = 0, g = 0, b = 0, n = 0;
+          for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 80) continue; r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
           if (!n) { resolve("Sin color"); return; }
-          r /= n; g /= n; b /= n;
-          const max = Math.max(r, g, b), min = Math.min(r, g, b);
-          if (max < 55) resolve("Negro");
-          else if (min > 205) resolve("Blanco");
-          else if (max - min < 28) resolve("Gris");
-          else if (r > g && r > b) resolve(g > 130 ? "Naranja / Café" : "Rojo");
-          else if (b > r && b > g) resolve("Azul");
-          else if (g > r && g > b) resolve("Verde");
-          else resolve("Multicolor");
+          r /= n; g /= n; b /= n; const max = Math.max(r, g, b), min = Math.min(r, g, b);
+          if (max < 55) resolve("Negro"); else if (min > 205) resolve("Blanco"); else if (max - min < 28) resolve("Gris");
+          else if (r > g && r > b) resolve(g > 130 ? "Naranja / Café" : "Rojo"); else if (b > r && b > g) resolve("Azul"); else if (g > r && g > b) resolve("Verde"); else resolve("Multicolor");
         };
-        img.onerror = () => resolve("Sin color");
-        img.src = dataUrl;
+        img.onerror = () => resolve("Sin color"); img.src = dataUrl;
       });
     }
-
     async function buildThreeOptionsFromSrc(src) {
       setBgProgress(15, "Leyendo imagen...", true);
       return new Promise((resolve, reject) => {
         const img = new Image(); img.crossOrigin = "anonymous";
         img.onload = async () => {
           try {
-            const { canvas: origCanvas } = drawScaledToCanvas(img, 540, true);
-            const originalDataUrl = encodeTransparentPngDataUrl(origCanvas, MAX_PHOTO_KB);
+            const { canvas: origCanvas } = drawScaledToCanvas(img, 540, true); const originalDataUrl = encodeTransparentPngDataUrl(origCanvas, MAX_PHOTO_KB);
             setBgProgress(45, "Quitando fondo a PNG transparente...", true);
-            let noBgDataUrl = null;
-            try { noBgDataUrl = await tryAiTransparentCutoutDataUrl(img, MAX_PHOTO_KB); } catch {}
+            let noBgDataUrl = null; try { noBgDataUrl = await tryAiTransparentCutoutDataUrl(img, MAX_PHOTO_KB); } catch {}
             if (!noBgDataUrl) noBgDataUrl = smartTransparentCutoutDataUrl(img, MAX_PHOTO_KB);
             setBgProgress(88, "Generando realce...", true);
             const { canvas: enhCanvas, ctx: enhCtx, width, height } = drawScaledToCanvas(img, 540, true);
@@ -1077,211 +1063,103 @@
             resolve([{ label: "Original", dataUrl: originalDataUrl }, { label: "Sin fondo (PNG)", dataUrl: noBgDataUrl }, { label: "Realce limpio", dataUrl: enhancedDataUrl }]);
           } catch (e) { setBgProgress(0, "", false); reject(e); }
         };
-        img.onerror = () => { setBgProgress(0, "", false); reject(new Error("No se pudo cargar la imagen.")); };
-        img.src = src;
+        img.onerror = () => { setBgProgress(0, "", false); reject(new Error("No se pudo cargar la imagen.")); }; img.src = src;
       });
     }
 
     document.getElementById("photo").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      const box = document.getElementById("pre-upload-choices");
-      const grid = document.getElementById("pre-upload-grid");
+      const file = e.target.files?.[0]; const box = document.getElementById("pre-upload-choices"), grid = document.getElementById("pre-upload-grid");
       if (!file) { preUploadOptions = []; box.classList.remove("show"); setBgProgress(0, "", false); return; }
       setStatus(`<span class="spinner-inline"></span>Procesando PNG sin fondo...`, "");
       const reader = new FileReader();
       reader.onload = async () => {
         try {
-          preUploadOptions = await buildThreeOptionsFromSrc(reader.result);
-          selectedPreUploadIdx = 1;
+          preUploadOptions = await buildThreeOptionsFromSrc(reader.result); selectedPreUploadIdx = 1;
           grid.innerHTML = preUploadOptions.map((opt, idx) => `<div class="choice-card ${idx === 1 ? "selected" : ""}" onclick="pickPreUploadOption(${idx})"><img src="${opt.dataUrl}" alt="${escapeHtml(opt.label)}" /><span>${escapeHtml(opt.label)}</span></div>`).join("");
-          box.classList.add("show");
-          setStatus("Listo (PNG sin fondo seleccionado).", "ok");
+          box.classList.add("show"); setStatus("Listo (PNG sin fondo seleccionado).", "ok");
         } catch (err) { setStatus(err.message, "err"); }
       };
       reader.readAsDataURL(file);
     });
-    function pickPreUploadOption(idx) {
-      selectedPreUploadIdx = idx;
-      document.querySelectorAll("#pre-upload-grid .choice-card").forEach((el, i) => el.classList.toggle("selected", i === idx));
-    }
+    function pickPreUploadOption(idx) { selectedPreUploadIdx = idx; document.querySelectorAll("#pre-upload-grid .choice-card").forEach((el, i) => el.classList.toggle("selected", i === idx)); }
     window.pickPreUploadOption = pickPreUploadOption;
 
-    // BATCH UPLOAD WIZARD
     function saveCurrentBatchDraft() {
-      const entry = batchQueue[batchIndex];
-      if (!entry) return;
+      const entry = batchQueue[batchIndex]; if (!entry) return;
       entry.name = document.getElementById("batch-name").value.trim() || entry.name;
       entry.category = document.getElementById("batch-category").value;
       entry.brand = document.getElementById("batch-brand").value.trim();
       entry.color = document.getElementById("batch-color").value.trim() || entry.color;
     }
-
     function renderBatchWizard() {
-      const wizard = document.getElementById("batch-wizard");
-      if (!batchQueue.length) { wizard.style.display = "none"; return; }
-      wizard.style.display = "block";
-      const entry = batchQueue[batchIndex];
-
+      const wizard = document.getElementById("batch-wizard"); if (!batchQueue.length) { wizard.style.display = "none"; return; }
+      wizard.style.display = "block"; const entry = batchQueue[batchIndex];
       document.getElementById("batch-counter-label").textContent = `Prenda ${batchIndex + 1} de ${batchQueue.length}`;
       document.getElementById("batch-current-img").src = entry.pngDataUrl;
-      document.getElementById("batch-name").value = entry.name;
-      document.getElementById("batch-category").value = entry.category;
-      document.getElementById("batch-brand").value = entry.brand;
-      document.getElementById("batch-color").value = entry.color;
-
-      document.getElementById("batch-strip").innerHTML = batchQueue.map((q, idx) => `
-        <div class="batch-thumb ${idx === batchIndex ? "active" : ""} ${q.skipped ? "" : "done"}" onclick="jumpBatchTo(${idx})" style="opacity:${q.skipped ? 0.4 : 1};">
-          <img src="${q.pngDataUrl}" alt="${escapeHtml(q.name)}" />
-        </div>
-      `).join("");
+      document.getElementById("batch-name").value = entry.name; document.getElementById("batch-category").value = entry.category;
+      document.getElementById("batch-brand").value = entry.brand; document.getElementById("batch-color").value = entry.color;
+      document.getElementById("batch-strip").innerHTML = batchQueue.map((q, idx) => `<div class="batch-thumb ${idx === batchIndex ? "active" : ""} ${q.skipped ? "" : "done"}" onclick="jumpBatchTo(${idx})" style="opacity:${q.skipped ? 0.4 : 1};"><img src="${q.pngDataUrl}" alt="${escapeHtml(q.name)}" /></div>`).join("");
     }
     function jumpBatchTo(idx) { saveCurrentBatchDraft(); batchIndex = idx; renderBatchWizard(); }
     window.jumpBatchTo = jumpBatchTo;
 
     document.getElementById("batch-photos-input").addEventListener("change", async (e) => {
-      const files = [...(e.target.files || [])];
-      if (!files.length) return;
-      batchQueue = []; batchIndex = 0;
-      setBatchProgress(5, `Preparando ${files.length} fotos...`, true);
+      const files = [...(e.target.files || [])]; if (!files.length) return;
+      batchQueue = []; batchIndex = 0; setBatchProgress(5, `Preparando ${files.length} fotos...`, true);
       document.getElementById("batch-status-msg").innerHTML = `<span class="spinner-inline"></span>Quitando fondo en lote...`;
-
       for (let i = 0; i < files.length; i++) {
-        const f = files[i];
-        setBatchProgress(Math.round(((i + 0.3) / files.length) * 95), `Procesando ${i + 1}/${files.length}...`, true);
+        const f = files[i]; setBatchProgress(Math.round(((i + 0.3) / files.length) * 95), `Procesando ${i + 1}/${files.length}...`, true);
         const rawUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
         const pngUrl = await removeBgToPngDefault(rawUrl);
-        const cleanBaseName = f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || `Prenda ${i + 1}`;
-        const detectedColor = await guessColorFromPngDataUrl(pngUrl);
-        batchQueue.push({
-          id: createId(),
-          name: cleanBaseName,
-          category: guessCategoryFromFilename(f.name),
-          brand: "",
-          color: detectedColor,
-          pngDataUrl: pngUrl,
-          skipped: false
-        });
+        batchQueue.push({ id: createId(), name: f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || `Prenda ${i + 1}`, category: guessCategoryFromFilename(f.name), brand: "", color: await guessColorFromPngDataUrl(pngUrl), pngDataUrl: pngUrl, skipped: false });
       }
-
-      setBatchProgress(100, "Lote listo para revisar", true);
-      setTimeout(() => setBatchProgress(0, "", false), 700);
-      document.getElementById("batch-status-msg").textContent = "Confirma o ajusta los datos prellenados y sube todo el lote.";
-      renderBatchWizard();
+      setBatchProgress(100, "Lote listo", true); setTimeout(() => setBatchProgress(0, "", false), 700);
+      document.getElementById("batch-status-msg").textContent = "Confirma o ajusta los datos prellenados y sube todo el lote."; renderBatchWizard();
     });
-
-    document.getElementById("batch-prev-btn").addEventListener("click", () => {
-      saveCurrentBatchDraft();
-      if (batchIndex > 0) { batchIndex--; renderBatchWizard(); }
-    });
-    document.getElementById("batch-skip-btn").addEventListener("click", () => {
-      const entry = batchQueue[batchIndex];
-      if (entry) entry.skipped = !entry.skipped;
-      if (batchIndex < batchQueue.length - 1) batchIndex++;
-      renderBatchWizard();
-    });
-
+    document.getElementById("batch-prev-btn").addEventListener("click", () => { saveCurrentBatchDraft(); if (batchIndex > 0) { batchIndex--; renderBatchWizard(); } });
+    document.getElementById("batch-skip-btn").addEventListener("click", () => { const entry = batchQueue[batchIndex]; if (entry) entry.skipped = !entry.skipped; if (batchIndex < batchQueue.length - 1) batchIndex++; renderBatchWizard(); });
     document.getElementById("batch-save-all-btn").addEventListener("click", async () => {
-      saveCurrentBatchDraft();
-      const toUpload = batchQueue.filter(q => !q.skipped);
-      if (!toUpload.length) return;
-
-      const btn = document.getElementById("batch-save-all-btn");
-      btn.disabled = true;
-      setBatchProgress(10, `Subiendo ${toUpload.length} prendas...`, true);
-
+      saveCurrentBatchDraft(); const toUpload = batchQueue.filter(q => !q.skipped); if (!toUpload.length) return;
+      const btn = document.getElementById("batch-save-all-btn"); btn.disabled = true; setBatchProgress(10, `Subiendo ${toUpload.length} prendas...`, true);
       try {
         for (let i = 0; i < toUpload.length; i++) {
-          const entry = toUpload[i];
-          setBatchProgress(Math.round(((i + 1) / toUpload.length) * 100), `Subiendo ${i + 1}/${toUpload.length}...`, true);
+          const entry = toUpload[i]; setBatchProgress(Math.round(((i + 1) / toUpload.length) * 100), `Subiendo ${i + 1}/${toUpload.length}...`, true);
           const photoUrl = await uploadPhotoToSupabase(entry.pngDataUrl, entry.id);
-          const { error } = await supabase.from("items").insert({
-            id: entry.id, profile: activeProfile, name: entry.name, category: entry.category,
-            brand: entry.brand || null, color: entry.color || "Sin color", photo_url: photoUrl
-          });
+          const { error } = await supabase.from("items").insert({ id: entry.id, profile: activeProfile, name: entry.name, category: entry.category, brand: entry.brand || null, color: entry.color || "Sin color", photo_url: photoUrl });
           if (error) throw error;
           items.unshift({ id: entry.id, name: entry.name, category: entry.category, brand: entry.brand, color: entry.color, photo: photoUrl });
         }
-
-        saveLocalCache();
-        batchQueue = [];
-        document.getElementById("batch-wizard").style.display = "none";
-        document.getElementById("batch-photos-input").value = "";
-        setBatchProgress(0, "", false);
-        renderAll();
-        alert(`Se subieron ${toUpload.length} prendas en lote ✅`);
-        closeAddItemModal();
-      } catch (err) {
-        document.getElementById("batch-status-msg").textContent = "Error al subir lote: " + (err?.message || err);
-      } finally {
-        btn.disabled = false;
-      }
+        saveLocalCache(); batchQueue = []; document.getElementById("batch-wizard").style.display = "none"; document.getElementById("batch-photos-input").value = ""; setBatchProgress(0, "", false); renderAll(); alert(`Se subieron ${toUpload.length} prendas en lote ✅`); closeAddItemModal();
+      } catch (err) { document.getElementById("batch-status-msg").textContent = "Error: " + (err?.message || err); }
+      finally { btn.disabled = false; }
     });
 
-    // PINCEL + ZOOM EN MODAL EDICIÓN
-    const brushCanvas = document.getElementById("brush-canvas");
-    const brushCtx = brushCanvas.getContext("2d");
-    const brushStageWrap = document.getElementById("brush-stage-wrap");
-    const brushPointers = new Map();
-    let brushPinchStartDist = 0, brushPinchStartZoom = 1, brushPanPrevX = 0, brushPanPrevY = 0, isPaintingBrush = false;
-
-    function syncBrushToolButtons() {
-      document.getElementById("brush-erase-btn").classList.toggle("active-tool", brushTool === "erase");
-      document.getElementById("brush-restore-btn").classList.toggle("active-tool", brushTool === "restore");
-      document.getElementById("brush-zoom-mode-btn").classList.toggle("active-tool", brushTool === "zoom");
-    }
-    function setBrushTool(nextTool) { brushTool = nextTool; syncBrushToolButtons(); brushCanvas.style.cursor = nextTool === "zoom" ? "grab" : "crosshair"; }
+    const brushCanvas = document.getElementById("brush-canvas"), brushCtx = brushCanvas.getContext("2d"), brushStageWrap = document.getElementById("brush-stage-wrap");
+    const brushPointers = new Map(); let brushPinchStartDist = 0, brushPinchStartZoom = 1, brushPanPrevX = 0, brushPanPrevY = 0, isPaintingBrush = false;
+    function syncBrushToolButtons() { document.getElementById("brush-erase-btn").classList.toggle("active-tool", brushTool === "erase"); document.getElementById("brush-restore-btn").classList.toggle("active-tool", brushTool === "restore"); document.getElementById("brush-zoom-mode-btn").classList.toggle("active-tool", brushTool === "zoom"); }
+    function setBrushTool(t) { brushTool = t; syncBrushToolButtons(); brushCanvas.style.cursor = t === "zoom" ? "grab" : "crosshair"; }
     document.getElementById("brush-erase-btn").addEventListener("click", () => setBrushTool("erase"));
     document.getElementById("brush-restore-btn").addEventListener("click", () => setBrushTool("restore"));
     document.getElementById("brush-zoom-mode-btn").addEventListener("click", () => setBrushTool("zoom"));
-
-    function applyBrushTransform() {
-      brushCanvas.style.transform = `translate(${brushPanX}px, ${brushPanY}px) scale(${brushZoom})`;
-      document.getElementById("brush-zoom-label").textContent = `${Math.round(brushZoom * 100)}%`;
-    }
-    function setBrushZoom(nextZoom) { brushZoom = Math.max(1, Math.min(4, Number(nextZoom.toFixed(2)))); if (brushZoom === 1) { brushPanX = 0; brushPanY = 0; } applyBrushTransform(); }
+    function applyBrushTransform() { brushCanvas.style.transform = `translate(${brushPanX}px, ${brushPanY}px) scale(${brushZoom})`; document.getElementById("brush-zoom-label").textContent = `${Math.round(brushZoom * 100)}%`; }
+    function setBrushZoom(z) { brushZoom = Math.max(1, Math.min(4, Number(z.toFixed(2)))); if (brushZoom === 1) { brushPanX = 0; brushPanY = 0; } applyBrushTransform(); }
     document.getElementById("brush-zoom-reset-btn").addEventListener("click", () => setBrushZoom(1));
     brushStageWrap.addEventListener("wheel", (e) => { e.preventDefault(); setBrushZoom(brushZoom + (e.deltaY < 0 ? 0.25 : -0.25)); }, { passive: false });
-
     function loadImageIntoBrushCanvas(src, tokenId) {
-      brushTouched = false; brushZoom = 1; brushPanX = 0; brushPanY = 0; applyBrushTransform();
-      brushCtx.clearRect(0, 0, brushCanvas.width, brushCanvas.height); brushOriginalImg = null;
-      const noteEl = document.getElementById("brush-loading-note");
-      if (!src) { if (noteEl) noteEl.textContent = "Esta prenda no tiene foto."; return; }
-      if (noteEl) noteEl.textContent = "Cargando foto actual...";
+      brushTouched = false; brushZoom = 1; brushPanX = 0; brushPanY = 0; applyBrushTransform(); brushCtx.clearRect(0, 0, brushCanvas.width, brushCanvas.height); brushOriginalImg = null;
+      const noteEl = document.getElementById("brush-loading-note"); if (!src) { if (noteEl) noteEl.textContent = "Sin foto."; return; }
       const img = new Image(); img.crossOrigin = "anonymous";
-      img.onload = () => {
-        if (editingExistingItemId !== tokenId) return;
-        brushOriginalImg = img;
-        const scale = Math.min(brushCanvas.width / img.width, brushCanvas.height / img.height);
-        brushCtx.drawImage(img, (brushCanvas.width - img.width * scale) / 2, (brushCanvas.height - img.height * scale) / 2, img.width * scale, img.height * scale);
-        if (noteEl) noteEl.textContent = "Usa 🔍 Modo Zoom para pellizcar sin borrar; luego Borrar o Restaurar.";
-      };
+      img.onload = () => { if (editingExistingItemId !== tokenId) return; brushOriginalImg = img; const s = Math.min(brushCanvas.width / img.width, brushCanvas.height / img.height); brushCtx.drawImage(img, (brushCanvas.width - img.width * s) / 2, (brushCanvas.height - img.height * s) / 2, img.width * s, img.height * s); if (noteEl) noteEl.textContent = "Usa 🔍 Modo Zoom para pellizcar; luego Borrar o Restaurar."; };
       img.src = src;
     }
     function getBrushCoords(e) { const r = brushCanvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * brushCanvas.width, y: ((e.clientY - r.top) / r.height) * brushCanvas.height }; }
     function paintBrushAt(x, y) {
-      if (brushTool === "zoom") return;
-      const size = parseInt(document.getElementById("brush-size-range").value || "22", 10);
-      brushTouched = true;
-      if (brushTool === "erase") {
-        brushCtx.save(); brushCtx.globalCompositeOperation = "destination-out"; brushCtx.beginPath(); brushCtx.arc(x, y, size / 2, 0, Math.PI * 2); brushCtx.fill(); brushCtx.restore();
-      } else if (brushTool === "restore" && brushOriginalImg) {
-        const scale = Math.min(brushCanvas.width / brushOriginalImg.width, brushCanvas.height / brushOriginalImg.height);
-        brushCtx.save(); brushCtx.globalCompositeOperation = "source-over"; brushCtx.beginPath(); brushCtx.arc(x, y, size / 2, 0, Math.PI * 2); brushCtx.clip();
-        brushCtx.drawImage(brushOriginalImg, (brushCanvas.width - brushOriginalImg.width * scale) / 2, (brushCanvas.height - brushOriginalImg.height * scale) / 2, brushOriginalImg.width * scale, brushOriginalImg.height * scale);
-        brushCtx.restore();
-      }
+      if (brushTool === "zoom") return; const size = parseInt(document.getElementById("brush-size-range").value || "22", 10); brushTouched = true;
+      if (brushTool === "erase") { brushCtx.save(); brushCtx.globalCompositeOperation = "destination-out"; brushCtx.beginPath(); brushCtx.arc(x, y, size / 2, 0, Math.PI * 2); brushCtx.fill(); brushCtx.restore(); }
+      else if (brushTool === "restore" && brushOriginalImg) { const s = Math.min(brushCanvas.width / brushOriginalImg.width, brushCanvas.height / brushOriginalImg.height); brushCtx.save(); brushCtx.globalCompositeOperation = "source-over"; brushCtx.beginPath(); brushCtx.arc(x, y, size / 2, 0, Math.PI * 2); brushCtx.clip(); brushCtx.drawImage(brushOriginalImg, (brushCanvas.width - brushOriginalImg.width * s) / 2, (brushCanvas.height - brushOriginalImg.height * s) / 2, brushOriginalImg.width * s, brushOriginalImg.height * s); brushCtx.restore(); }
     }
-    brushStageWrap.addEventListener("pointerdown", (e) => {
-      brushPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (brushPointers.size === 2) { isPaintingBrush = false; const pts = [...brushPointers.values()]; brushPinchStartDist = Math.max(10, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)); brushPinchStartZoom = brushZoom; return; }
-      if (brushPointers.size === 1) { if (brushTool === "zoom") { brushPanPrevX = e.clientX; brushPanPrevY = e.clientY; } else { isPaintingBrush = true; const p = getBrushCoords(e); paintBrushAt(p.x, p.y); } }
-    });
-    brushStageWrap.addEventListener("pointermove", (e) => {
-      if (!brushPointers.has(e.pointerId)) return; brushPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (brushPointers.size === 2 && brushPinchStartDist > 0) { const pts = [...brushPointers.values()]; setBrushZoom(brushPinchStartZoom * (Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) / brushPinchStartDist)); return; }
-      if (brushPointers.size === 1) { if (brushTool === "zoom") { brushPanX += e.clientX - brushPanPrevX; brushPanY += e.clientY - brushPanPrevY; brushPanPrevX = e.clientX; brushPanPrevY = e.clientY; applyBrushTransform(); } else if (isPaintingBrush) { const p = getBrushCoords(e); paintBrushAt(p.x, p.y); } }
-    });
+    brushStageWrap.addEventListener("pointerdown", (e) => { brushPointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (brushPointers.size === 2) { isPaintingBrush = false; const pts = [...brushPointers.values()]; brushPinchStartDist = Math.max(10, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)); brushPinchStartZoom = brushZoom; return; } if (brushPointers.size === 1) { if (brushTool === "zoom") { brushPanPrevX = e.clientX; brushPanPrevY = e.clientY; } else { isPaintingBrush = true; const p = getBrushCoords(e); paintBrushAt(p.x, p.y); } } });
+    brushStageWrap.addEventListener("pointermove", (e) => { if (!brushPointers.has(e.pointerId)) return; brushPointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (brushPointers.size === 2 && brushPinchStartDist > 0) { const pts = [...brushPointers.values()]; setBrushZoom(brushPinchStartZoom * (Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) / brushPinchStartDist)); return; } if (brushPointers.size === 1) { if (brushTool === "zoom") { brushPanX += e.clientX - brushPanPrevX; brushPanY += e.clientY - brushPanPrevY; brushPanPrevX = e.clientX; brushPanPrevY = e.clientY; applyBrushTransform(); } else if (isPaintingBrush) { const p = getBrushCoords(e); paintBrushAt(p.x, p.y); } } });
     function clearBrushPointer(e) { brushPointers.delete(e.pointerId); if (brushPointers.size < 2) brushPinchStartDist = 0; if (brushPointers.size === 0) isPaintingBrush = false; }
     brushStageWrap.addEventListener("pointerup", clearBrushPointer); brushStageWrap.addEventListener("pointercancel", clearBrushPointer);
     document.getElementById("brush-size-range").addEventListener("input", (e) => { document.getElementById("brush-size-val").textContent = e.target.value; });
@@ -1289,31 +1167,20 @@
     document.getElementById("open-pre-brush-btn").addEventListener("click", () => {
       const chosen = preUploadOptions[selectedPreUploadIdx] || preUploadOptions[0]; if (!chosen) return;
       const tokenId = "__NEW_PREUPLOAD__" + Date.now(); editingExistingItemId = tokenId; setBrushTool("erase");
-      document.getElementById("edit-item-name").value = document.getElementById("name").value.trim() || "Nueva prenda";
-      document.getElementById("edit-item-category").value = document.getElementById("category").value;
-      document.getElementById("edit-item-brand").value = document.getElementById("brand").value.trim();
-      document.getElementById("edit-item-color").value = document.getElementById("color").value.trim();
+      document.getElementById("edit-item-name").value = document.getElementById("name").value.trim() || "Nueva prenda"; document.getElementById("edit-item-category").value = document.getElementById("category").value;
+      document.getElementById("edit-item-brand").value = document.getElementById("brand").value.trim(); document.getElementById("edit-item-color").value = document.getElementById("color").value.trim();
       document.getElementById("edit-item-choices-grid").innerHTML = preUploadOptions.map((opt, idx) => `<div class="choice-card ${idx === selectedPreUploadIdx ? "selected" : ""}" onclick="pickEditOption(${idx})"><img src="${opt.dataUrl}" alt="${escapeHtml(opt.label)}" /><span>${escapeHtml(opt.label)}</span></div>`).join("");
-      editItemOptions = preUploadOptions; selectedEditOptionIdx = selectedPreUploadIdx;
-      editItemModal.classList.add("open"); loadImageIntoBrushCanvas(chosen.dataUrl, tokenId);
+      editItemOptions = preUploadOptions; selectedEditOptionIdx = selectedPreUploadIdx; editItemModal.classList.add("open"); loadImageIntoBrushCanvas(chosen.dataUrl, tokenId);
     });
 
     const editItemModal = document.getElementById("edit-item-modal");
     function closeEditItemModal() { editItemModal.classList.remove("open"); editingExistingItemId = null; editItemSourceUrl = ""; editItemOptions = []; brushTouched = false; brushPointers.clear(); isPaintingBrush = false; brushCtx.clearRect(0, 0, brushCanvas.width, brushCanvas.height); setEditProgress(0, "", false); }
-    document.getElementById("close-edit-item-btn").addEventListener("click", closeEditItemModal);
-    document.getElementById("cancel-edit-item-btn").addEventListener("click", closeEditItemModal);
+    document.getElementById("close-edit-item-btn").addEventListener("click", closeEditItemModal); document.getElementById("cancel-edit-item-btn").addEventListener("click", closeEditItemModal);
 
     async function refreshEditModalOptions(src, tokenId) {
-      const grid = document.getElementById("edit-item-choices-grid");
-      if (!src) { grid.innerHTML = `<div class="note-hint" style="grid-column:1/-1;">Sin foto.</div>`; loadImageIntoBrushCanvas("", tokenId); return; }
+      const grid = document.getElementById("edit-item-choices-grid"); if (!src) { grid.innerHTML = `<div class="note-hint" style="grid-column:1/-1;">Sin foto.</div>`; loadImageIntoBrushCanvas("", tokenId); return; }
       grid.innerHTML = `<div class="note-hint" style="grid-column:1/-1;"><span class="spinner-inline"></span>Cargando...</div>`;
-      try {
-        editItemOptions = await buildThreeOptionsFromSrc(src);
-        if (editingExistingItemId !== tokenId) return;
-        selectedEditOptionIdx = 1;
-        grid.innerHTML = editItemOptions.map((opt, idx) => `<div class="choice-card ${idx === 1 ? "selected" : ""}" onclick="pickEditOption(${idx})"><img src="${opt.dataUrl}" alt="${escapeHtml(opt.label)}" /><span>${escapeHtml(opt.label)}</span></div>`).join("");
-        loadImageIntoBrushCanvas(editItemOptions[1].dataUrl, tokenId);
-      } catch {}
+      try { editItemOptions = await buildThreeOptionsFromSrc(src); if (editingExistingItemId !== tokenId) return; selectedEditOptionIdx = 1; grid.innerHTML = editItemOptions.map((opt, idx) => `<div class="choice-card ${idx === 1 ? "selected" : ""}" onclick="pickEditOption(${idx})"><img src="${opt.dataUrl}" alt="${escapeHtml(opt.label)}" /><span>${escapeHtml(opt.label)}</span></div>`).join(""); loadImageIntoBrushCanvas(editItemOptions[1].dataUrl, tokenId); } catch {}
     }
     function pickEditOption(idx) { selectedEditOptionIdx = idx; document.querySelectorAll("#edit-item-choices-grid .choice-card").forEach((el, i) => el.classList.toggle("selected", i === idx)); if (editItemOptions[idx]) loadImageIntoBrushCanvas(editItemOptions[idx].dataUrl, editingExistingItemId); }
     window.pickEditOption = pickEditOption;
@@ -1321,197 +1188,84 @@
     async function openEditItemModal(itemId) {
       const item = items.find(i => String(i.id) === String(itemId)); if (!item) return;
       const tokenId = String(item.id); editingExistingItemId = tokenId; editItemSourceUrl = item.photo || ""; setBrushTool("erase");
-      brushCtx.clearRect(0, 0, brushCanvas.width, brushCanvas.height);
-      document.getElementById("edit-item-choices-grid").innerHTML = `<div class="note-hint" style="grid-column:1/-1;"><span class="spinner-inline"></span>Cargando prenda...</div>`;
-      document.getElementById("edit-item-name").value = item.name || ""; document.getElementById("edit-item-category").value = item.category || "Top";
-      document.getElementById("edit-item-brand").value = item.brand || ""; document.getElementById("edit-item-color").value = item.color || "";
-      document.getElementById("edit-item-photo").value = ""; editItemModal.classList.add("open");
-      await refreshEditModalOptions(editItemSourceUrl, tokenId);
+      brushCtx.clearRect(0, 0, brushCanvas.width, brushCanvas.height); document.getElementById("edit-item-choices-grid").innerHTML = `<div class="note-hint" style="grid-column:1/-1;"><span class="spinner-inline"></span>Cargando prenda...</div>`;
+      document.getElementById("edit-item-name").value = item.name || ""; document.getElementById("edit-item-category").value = item.category || "Top"; document.getElementById("edit-item-brand").value = item.brand || ""; document.getElementById("edit-item-color").value = item.color || ""; document.getElementById("edit-item-photo").value = "";
+      editItemModal.classList.add("open"); await refreshEditModalOptions(editItemSourceUrl, tokenId);
     }
     window.openEditItemModal = openEditItemModal;
 
-    document.getElementById("edit-item-photo").addEventListener("change", (e) => {
-      const f = e.target.files?.[0]; if (!f) return;
-      const r = new FileReader(); r.onload = () => refreshEditModalOptions(r.result, editingExistingItemId); r.readAsDataURL(f);
-    });
-
+    document.getElementById("edit-item-photo").addEventListener("change", (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => refreshEditModalOptions(r.result, editingExistingItemId); r.readAsDataURL(f); });
     document.getElementById("edit-item-form").addEventListener("submit", async (e) => {
-      e.preventDefault(); if (!editingExistingItemId) return;
-      const saveBtn = document.getElementById("save-edit-item-btn"); saveBtn.disabled = true; setEditProgress(25, "Preparando...", true);
+      e.preventDefault(); if (!editingExistingItemId) return; const saveBtn = document.getElementById("save-edit-item-btn"); saveBtn.disabled = true; setEditProgress(25, "Preparando...", true);
       try {
-        let chosenDataUrl = brushTouched ? encodeTransparentPngDataUrl(brushCanvas, MAX_PHOTO_KB) : (editItemOptions[selectedEditOptionIdx] || editItemOptions[0])?.dataUrl || "";
-        if (String(editingExistingItemId).startsWith("__NEW_PREUPLOAD__")) {
-          if (chosenDataUrl) { preUploadOptions[selectedPreUploadIdx] = { label: "Retocada (PNG)", dataUrl: chosenDataUrl }; const imgs = document.querySelectorAll("#pre-upload-grid .choice-card img"); if (imgs[selectedPreUploadIdx]) imgs[selectedPreUploadIdx].src = chosenDataUrl; }
-          setEditProgress(100, "Listo", true); closeEditItemModal(); return;
-        }
+        let chosen = brushTouched ? encodeTransparentPngDataUrl(brushCanvas, MAX_PHOTO_KB) : (editItemOptions[selectedEditOptionIdx] || editItemOptions[0])?.dataUrl || "";
+        if (String(editingExistingItemId).startsWith("__NEW_PREUPLOAD__")) { if (chosen) { preUploadOptions[selectedPreUploadIdx] = { label: "Retocada (PNG)", dataUrl: chosen }; const imgs = document.querySelectorAll("#pre-upload-grid .choice-card img"); if (imgs[selectedPreUploadIdx]) imgs[selectedPreUploadIdx].src = chosen; } setEditProgress(100, "Listo", true); closeEditItemModal(); return; }
         const name = document.getElementById("edit-item-name").value.trim(), category = document.getElementById("edit-item-category").value, brand = document.getElementById("edit-item-brand").value.trim(), color = document.getElementById("edit-item-color").value.trim() || "Sin color";
-        const existing = items.find(i => String(i.id) === String(editingExistingItemId));
-        let photoUrl = existing?.photo || "";
-        if (chosenDataUrl) { setEditProgress(60, "Subiendo...", true); photoUrl = await uploadPhotoToSupabase(chosenDataUrl, editingExistingItemId); }
+        const existing = items.find(i => String(i.id) === String(editingExistingItemId)); let photoUrl = existing?.photo || "";
+        if (chosen) { setEditProgress(60, "Subiendo...", true); photoUrl = await uploadPhotoToSupabase(chosen, editingExistingItemId); }
         setEditProgress(85, "Guardando...", true);
         const { error } = await supabase.from("items").update({ name, category, brand: brand || null, color, photo_url: photoUrl || null }).eq("id", editingExistingItemId).eq("profile", activeProfile);
-        if (error) { alert("Error: " + error.message); return; }
+        if (error) { alert(error.message); return; }
         items = items.map(i => String(i.id) === String(editingExistingItemId) ? { ...i, name, category, brand, color, photo: photoUrl } : i);
         saveLocalCache(); setEditProgress(100, "Listo", true); closeEditItemModal(); renderAll(); alert("Prenda actualizada ✅");
       } finally { saveBtn.disabled = false; }
     });
 
-    // CANVAS OUTFIT
     const canvasTransforms = new Map(); let selectedCanvasCat = null, worldZoom = 1, worldPanX = 0, worldPanY = 0;
     const boardPointers = new Map(); let boardPinchStartDist = 0, boardPinchStartZoom = 1, boardPanPrevX = 0, boardPanPrevY = 0, boardMovedDuringPointer = false;
     let activePieceDrag = null, activePiecePinch = null;
-
     function applyWorldTransform() { const w = document.getElementById("canvas-world-layer"); if (w) w.style.transform = `translate(${worldPanX}px, ${worldPanY}px) scale(${worldZoom})`; }
-    function getDefaultPieceTransform(cat, bw = 340) {
-      const cx = Math.max(30, Math.round(bw / 2 - 64));
-      return { Gorras: { x: cx, y: 10, scale: 0.85, rot: 0 }, Top: { x: cx, y: 78, scale: 1.05, rot: 0 }, Extra: { x: cx + 10, y: 74, scale: 1.08, rot: 0 }, Accesorios: { x: Math.min(bw - 135, cx + 52), y: 120, scale: 0.72, rot: 0 }, Bottom: { x: cx, y: 184, scale: 1.05, rot: 0 }, Calcetines: { x: cx, y: 274, scale: 0.76, rot: 0 }, Calzado: { x: cx, y: 298, scale: 0.92, rot: 0 } }[cat] || { x: cx, y: 120, scale: 1, rot: 0 };
-    }
+    function getDefaultPieceTransform(cat, bw = 340) { const cx = Math.max(30, Math.round(bw / 2 - 64)); return { Gorras: { x: cx, y: 10, scale: 0.85, rot: 0 }, Top: { x: cx, y: 78, scale: 1.05, rot: 0 }, Extra: { x: cx + 10, y: 74, scale: 1.08, rot: 0 }, Accesorios: { x: Math.min(bw - 135, cx + 52), y: 120, scale: 0.72, rot: 0 }, Bottom: { x: cx, y: 184, scale: 1.05, rot: 0 }, Calcetines: { x: cx, y: 274, scale: 0.76, rot: 0 }, Calzado: { x: cx, y: 298, scale: 0.92, rot: 0 } }[cat] || { x: cx, y: 120, scale: 1, rot: 0 }; }
     function ensureCanvasTransforms() { const bw = document.getElementById("outfit-canvas-board")?.clientWidth || 340; CATEGORIES.forEach((c) => { if (!canvasTransforms.has(c)) canvasTransforms.set(c, getDefaultPieceTransform(c, bw)); }); }
     function toggleCanvasFullscreen(forceState = null) { const b = document.getElementById("outfit-canvas-board"); if (!b) return; const next = typeof forceState === "boolean" ? forceState : !b.classList.contains("fullscreen-canvas"); b.classList.toggle("fullscreen-canvas", next); document.body.classList.toggle("canvas-fs-active", next); renderOutfitCanvas(); }
     document.getElementById("canvas-fs-btn").addEventListener("click", (e) => { e.stopPropagation(); toggleCanvasFullscreen(); });
     document.getElementById("exit-fullscreen-btn").addEventListener("click", () => toggleCanvasFullscreen(false));
-
     const canvasBoardEl = document.getElementById("outfit-canvas-board");
-    canvasBoardEl.addEventListener("pointerdown", (e) => {
-      if (e.target.closest(".canvas-piece, .canvas-fs-trigger")) return;
-      boardMovedDuringPointer = false; boardPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (boardPointers.size === 2) { const pts = [...boardPointers.values()]; boardPinchStartDist = Math.max(10, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)); boardPinchStartZoom = worldZoom; }
-      else if (boardPointers.size === 1) { boardPanPrevX = e.clientX; boardPanPrevY = e.clientY; }
-    });
-    canvasBoardEl.addEventListener("pointermove", (e) => {
-      if (!boardPointers.has(e.pointerId)) return;
-      const prev = boardPointers.get(e.pointerId); if (Math.hypot(e.clientX - prev.x, e.clientY - prev.y) > 4) boardMovedDuringPointer = true;
-      boardPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (boardPointers.size === 2 && boardPinchStartDist > 0) { const pts = [...boardPointers.values()]; worldZoom = Math.max(0.75, Math.min(3.5, Number((boardPinchStartZoom * (Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) / boardPinchStartDist)).toFixed(2)))); applyWorldTransform(); }
-      else if (boardPointers.size === 1 && worldZoom > 1.02) { worldPanX += e.clientX - boardPanPrevX; worldPanY += e.clientY - boardPanPrevY; boardPanPrevX = e.clientX; boardPanPrevY = e.clientY; applyWorldTransform(); }
-    });
+    canvasBoardEl.addEventListener("pointerdown", (e) => { if (e.target.closest(".canvas-piece, .canvas-fs-trigger")) return; boardMovedDuringPointer = false; boardPointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (boardPointers.size === 2) { const pts = [...boardPointers.values()]; boardPinchStartDist = Math.max(10, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)); boardPinchStartZoom = worldZoom; } else if (boardPointers.size === 1) { boardPanPrevX = e.clientX; boardPanPrevY = e.clientY; } });
+    canvasBoardEl.addEventListener("pointermove", (e) => { if (!boardPointers.has(e.pointerId)) return; const prev = boardPointers.get(e.pointerId); if (Math.hypot(e.clientX - prev.x, e.clientY - prev.y) > 4) boardMovedDuringPointer = true; boardPointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (boardPointers.size === 2 && boardPinchStartDist > 0) { const pts = [...boardPointers.values()]; worldZoom = Math.max(0.75, Math.min(3.5, Number((boardPinchStartZoom * (Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) / boardPinchStartDist)).toFixed(2)))); applyWorldTransform(); } else if (boardPointers.size === 1 && worldZoom > 1.02) { worldPanX += e.clientX - boardPanPrevX; worldPanY += e.clientY - boardPanPrevY; boardPanPrevX = e.clientX; boardPanPrevY = e.clientY; applyWorldTransform(); } });
     function clearBoardPointer(e) { boardPointers.delete(e.pointerId); if (boardPointers.size < 2) boardPinchStartDist = 0; }
     canvasBoardEl.addEventListener("pointerup", clearBoardPointer); canvasBoardEl.addEventListener("pointercancel", clearBoardPointer);
     canvasBoardEl.addEventListener("wheel", (e) => { if (e.target.closest(".canvas-piece")) return; e.preventDefault(); worldZoom = Math.max(0.75, Math.min(3.5, Number((worldZoom + (e.deltaY < 0 ? 0.12 : -0.12)).toFixed(2)))); if (worldZoom <= 1) { worldPanX = 0; worldPanY = 0; } applyWorldTransform(); }, { passive: false });
-
-    window.addEventListener("pointermove", (e) => {
-      if (activePiecePinch) {
-        const { cat, el, p1, p2, startDist, startScale } = activePiecePinch;
-        if (e.pointerId === p1.id) { p1.x = e.clientX; p1.y = e.clientY; } if (e.pointerId === p2.id) { p2.x = e.clientX; p2.y = e.clientY; }
-        const tr = canvasTransforms.get(cat); if (tr && el) { tr.scale = Math.max(0.4, Math.min(2.8, Number((startScale * (Math.hypot(p1.x - p2.x, p1.y - p2.y) / startDist)).toFixed(2)))); el.style.transform = `rotate(${tr.rot}deg) scale(${tr.scale})`; } return;
-      }
-      if (!activePieceDrag) return;
-      const { cat, el, mode, startX, startY, origX, origY, origRot, centerX, centerY, startAngle } = activePieceDrag;
-      const tr = canvasTransforms.get(cat); if (!tr || !el) return;
-      if (mode === "move") { tr.x = origX + (e.clientX - startX) / worldZoom; tr.y = origY + (e.clientY - startY) / worldZoom; el.style.left = `${tr.x}px`; el.style.top = `${tr.y}px`; }
-      else if (mode === "rotate") { tr.rot = Math.round(origRot + (Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI) - startAngle)); el.style.transform = `rotate(${tr.rot}deg) scale(${tr.scale})`; }
-    });
-    window.addEventListener("pointerup", (e) => {
-      if (activePiecePinch && (e.pointerId === activePiecePinch.p1.id || e.pointerId === activePiecePinch.p2.id)) activePiecePinch = null;
-      if (activePieceDrag && activePieceDrag.pointerId === e.pointerId) activePieceDrag = null;
-    });
-
+    window.addEventListener("pointermove", (e) => { if (activePiecePinch) { const { cat, el, p1, p2, startDist, startScale } = activePiecePinch; if (e.pointerId === p1.id) { p1.x = e.clientX; p1.y = e.clientY; } if (e.pointerId === p2.id) { p2.x = e.clientX; p2.y = e.clientY; } const tr = canvasTransforms.get(cat); if (tr && el) { tr.scale = Math.max(0.4, Math.min(2.8, Number((startScale * (Math.hypot(p1.x - p2.x, p1.y - p2.y) / startDist)).toFixed(2)))); el.style.transform = `rotate(${tr.rot}deg) scale(${tr.scale})`; } return; } if (!activePieceDrag) return; const { cat, el, mode, startX, startY, origX, origY, origRot, centerX, centerY, startAngle } = activePieceDrag; const tr = canvasTransforms.get(cat); if (!tr || !el) return; if (mode === "move") { tr.x = origX + (e.clientX - startX) / worldZoom; tr.y = origY + (e.clientY - startY) / worldZoom; el.style.left = `${tr.x}px`; el.style.top = `${tr.y}px`; } else if (mode === "rotate") { tr.rot = Math.round(origRot + (Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI) - startAngle)); el.style.transform = `rotate(${tr.rot}deg) scale(${tr.scale})`; } });
+    window.addEventListener("pointerup", (e) => { if (activePiecePinch && (e.pointerId === activePiecePinch.p1.id || e.pointerId === activePiecePinch.p2.id)) activePiecePinch = null; if (activePieceDrag && activePieceDrag.pointerId === e.pointerId) activePieceDrag = null; });
     function renderOutfitCanvas() {
       const board = document.getElementById("outfit-canvas-board"), world = document.getElementById("canvas-world-layer");
       if (!board || !world) return; ensureCanvasTransforms(); applyWorldTransform();
       const activeEntries = CATEGORIES.filter((cat) => currentOutfit[cat]);
       if (!activeEntries.length) { world.innerHTML = `<div class="empty" style="color:#475569;">Genera un outfit para acomodar las prendas.</div>`; return; }
-      world.innerHTML = activeEntries.map((cat) => {
-        const item = currentOutfit[cat], tr = canvasTransforms.get(cat), isSel = selectedCanvasCat === cat;
-        const z = cat === "Extra" ? 2 : cat === "Top" ? 3 : cat === "Bottom" ? 4 : cat === "Calzado" ? 5 : 6;
-        return `<div class="canvas-piece ${isSel ? "selected-piece" : ""}" data-cat="${cat}" style="left:${tr.x}px; top:${tr.y}px; z-index:${z}; transform:rotate(${tr.rot}deg) scale(${tr.scale});"><div class="rotate-handle" data-rot-cat="${cat}">↻</div>${item.photo ? `<img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.name)}" />` : `<div class="placeholder-img" style="height:100%;margin:0;">${escapeHtml(item.name)}</div>`}</div>`;
-      }).join("");
+      world.innerHTML = activeEntries.map((cat) => { const item = currentOutfit[cat], tr = canvasTransforms.get(cat), isSel = selectedCanvasCat === cat; const z = cat === "Extra" ? 2 : cat === "Top" ? 3 : cat === "Bottom" ? 4 : cat === "Calzado" ? 5 : 6; return `<div class="canvas-piece ${isSel ? "selected-piece" : ""}" data-cat="${cat}" style="left:${tr.x}px; top:${tr.y}px; z-index:${z}; transform:rotate(${tr.rot}deg) scale(${tr.scale});"><div class="rotate-handle" data-rot-cat="${cat}">↻</div>${item.photo ? `<img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.name)}" />` : `<div class="placeholder-img" style="height:100%;margin:0;">${escapeHtml(item.name)}</div>`}</div>`; }).join("");
       board.onclick = (e) => { if (e.target.closest(".canvas-piece, .canvas-fs-trigger") || boardMovedDuringPointer) return; selectedCanvasCat = null; world.querySelectorAll(".canvas-piece.selected-piece").forEach(p => p.classList.remove("selected-piece")); };
       world.querySelectorAll(".canvas-piece").forEach((el) => {
-        const cat = el.dataset.cat, piecePointers = new Map();
-        const rotHandle = el.querySelector(".rotate-handle");
+        const cat = el.dataset.cat, piecePointers = new Map(); const rotHandle = el.querySelector(".rotate-handle");
         if (rotHandle) rotHandle.addEventListener("pointerdown", (e) => { e.stopPropagation(); selectedCanvasCat = cat; ensureCanvasTransforms(); const tr = canvasTransforms.get(cat); const r = el.getBoundingClientRect(); activePieceDrag = { cat, el, pointerId: e.pointerId, mode: "rotate", origRot: tr.rot || 0, centerX: r.left + r.width / 2, centerY: r.top + r.height / 2, startAngle: Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * (180 / Math.PI) }; });
-        el.addEventListener("pointerdown", (e) => {
-          if (e.target.closest(".rotate-handle")) return; e.stopPropagation();
-          if (selectedCanvasCat !== cat) { world.querySelectorAll(".canvas-piece.selected-piece").forEach(p => p.classList.remove("selected-piece")); el.classList.add("selected-piece"); selectedCanvasCat = cat; }
-          ensureCanvasTransforms(); const tr = canvasTransforms.get(cat); piecePointers.set(e.pointerId, { id: e.pointerId, x: e.clientX, y: e.clientY });
-          if (piecePointers.size === 2) { activePieceDrag = null; const [a, b] = [...piecePointers.values()]; activePiecePinch = { cat, el, p1: { ...a }, p2: { ...b }, startDist: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), startScale: tr.scale || 1 }; }
-          else if (piecePointers.size === 1 && !activePiecePinch) activePieceDrag = { cat, el, pointerId: e.pointerId, mode: "move", startX: e.clientX, startY: e.clientY, origX: tr.x, origY: tr.y };
-        });
+        el.addEventListener("pointerdown", (e) => { if (e.target.closest(".rotate-handle")) return; e.stopPropagation(); if (selectedCanvasCat !== cat) { world.querySelectorAll(".canvas-piece.selected-piece").forEach(p => p.classList.remove("selected-piece")); el.classList.add("selected-piece"); selectedCanvasCat = cat; } ensureCanvasTransforms(); const tr = canvasTransforms.get(cat); piecePointers.set(e.pointerId, { id: e.pointerId, x: e.clientX, y: e.clientY }); if (piecePointers.size === 2) { activePieceDrag = null; const [a, b] = [...piecePointers.values()]; activePiecePinch = { cat, el, p1: { ...a }, p2: { ...b }, startDist: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), startScale: tr.scale || 1 }; } else if (piecePointers.size === 1 && !activePiecePinch) activePieceDrag = { cat, el, pointerId: e.pointerId, mode: "move", startX: e.clientX, startY: e.clientY, origX: tr.x, origY: tr.y }; });
         el.addEventListener("pointerup", (e) => piecePointers.delete(e.pointerId)); el.addEventListener("pointercancel", (e) => piecePointers.delete(e.pointerId));
         el.addEventListener("wheel", (e) => { e.preventDefault(); ensureCanvasTransforms(); const tr = canvasTransforms.get(cat); if (!tr) return; if (e.shiftKey) tr.rot += e.deltaY < 0 ? -10 : 10; else tr.scale = Math.max(0.4, Math.min(2.8, Number((tr.scale + (e.deltaY < 0 ? 0.1 : -0.1)).toFixed(2)))); el.style.transform = `rotate(${tr.rot}deg) scale(${tr.scale})`; }, { passive: false });
       });
     }
 
-    // AVATAR 3D
     const dominantColorCache = new Map();
-    function extractDominantHexColor(photoUrl, fallbackText = "") {
-      return new Promise((resolve) => {
-        const key = `${photoUrl}|${fallbackText}`; if (dominantColorCache.has(key)) { resolve(dominantColorCache.get(key)); return; }
-        if (!photoUrl) { resolve("#6366f1"); return; }
-        const img = new Image(); img.crossOrigin = "anonymous";
-        img.onload = () => {
-          const c = document.createElement("canvas"); c.width = 32; c.height = 32; const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0, 32, 32);
-          const d = ctx.getImageData(4, 4, 24, 24).data; let r = 0, g = 0, b = 0, n = 0;
-          for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 80) continue; r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
-          if (!n) { resolve("#6366f1"); return; }
-          const hex = "#" + [r / n, g / n, b / n].map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
-          dominantColorCache.set(key, hex); resolve(hex);
-        };
-        img.onerror = () => resolve("#6366f1"); img.src = photoUrl;
-      });
-    }
+    function extractDominantHexColor(photoUrl, fallbackText = "") { return new Promise((resolve) => { const key = `${photoUrl}|${fallbackText}`; if (dominantColorCache.has(key)) { resolve(dominantColorCache.get(key)); return; } if (!photoUrl) { resolve("#6366f1"); return; } const img = new Image(); img.crossOrigin = "anonymous"; img.onload = () => { const c = document.createElement("canvas"); c.width = 32; c.height = 32; const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0, 32, 32); const d = ctx.getImageData(4, 4, 24, 24).data; let r = 0, g = 0, b = 0, n = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 80) continue; r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; } if (!n) { resolve("#6366f1"); return; } const hex = "#" + [r / n, g / n, b / n].map(v => Math.round(v).toString(16).padStart(2, "0")).join(""); dominantColorCache.set(key, hex); resolve(hex); }; img.onerror = () => resolve("#6366f1"); img.src = photoUrl; }); }
     let scene, camera, renderer, avatarRoot, bodyMeshes = [], hairMeshes = [], mouthMesh = null, glassesGroup = null, garmentGroups = {}, isDragging3D = false, prevPointerX = 0, targetRotY = 0.2;
-    function buildShoe3D(sideSign) {
-      const g = new THREE.Group(); const soleMat = new THREE.MeshStandardMaterial({ color: "#f1f5f9", roughness: 0.65 }); const bodyMat = new THREE.MeshStandardMaterial({ color: "#334155", roughness: 0.45 });
-      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.036, 0.25), soleMat); sole.position.set(0, 0.018, 0.03);
-      const upper = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.068, 0.22), bodyMat); upper.position.set(0, 0.065, 0.02);
-      g.add(sole, upper); g.position.set(sideSign * 0.115, 0.16, 0.02); g.userData.bodyMat = bodyMat; return g;
-    }
+    function buildShoe3D(sideSign) { const g = new THREE.Group(); const soleMat = new THREE.MeshStandardMaterial({ color: "#f1f5f9", roughness: 0.65 }); const bodyMat = new THREE.MeshStandardMaterial({ color: "#334155", roughness: 0.45 }); const sole = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.036, 0.25), soleMat); sole.position.set(0, 0.018, 0.03); const upper = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.068, 0.22), bodyMat); upper.position.set(0, 0.065, 0.02); g.add(sole, upper); g.position.set(sideSign * 0.115, 0.16, 0.02); g.userData.bodyMat = bodyMat; return g; }
     function init3DAvatar() {
       const box = document.getElementById("avatar-3d-container"); if (!box || !THREE || renderer) return;
       try {
-        const w = box.clientWidth || 260, h = box.clientHeight || 360;
-        scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(33, w / h, 0.1, 100); camera.position.set(0, 1.16, 3.6); camera.lookAt(0, 1.08, 0);
-        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer.setSize(w, h); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        box.innerHTML = ""; box.appendChild(renderer.domElement);
-        scene.add(new THREE.AmbientLight(0xffffff, 1.2)); const kl = new THREE.DirectionalLight(0xfffbeb, 1.0); kl.position.set(2.2, 4.0, 3.5); scene.add(kl);
-        avatarRoot = new THREE.Group(); scene.add(avatarRoot);
-        const skinMat = new THREE.MeshStandardMaterial({ color: "#e5b382", roughness: 0.48 }), hairMat = new THREE.MeshStandardMaterial({ color: "#3b2314", roughness: 0.58 });
-        const eyeMat = new THREE.MeshStandardMaterial({ color: "#1e293b", roughness: 0.25 }), shineMat = new THREE.MeshStandardMaterial({ color: "#ffffff" }), lipMat = new THREE.MeshStandardMaterial({ color: "#c26262" });
+        const w = box.clientWidth || 260, h = box.clientHeight || 360; scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(33, w / h, 0.1, 100); camera.position.set(0, 1.16, 3.6); camera.lookAt(0, 1.08, 0); renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer.setSize(w, h); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); box.innerHTML = ""; box.appendChild(renderer.domElement); scene.add(new THREE.AmbientLight(0xffffff, 1.2)); const kl = new THREE.DirectionalLight(0xfffbeb, 1.0); kl.position.set(2.2, 4.0, 3.5); scene.add(kl); avatarRoot = new THREE.Group(); scene.add(avatarRoot);
+        const skinMat = new THREE.MeshStandardMaterial({ color: "#e5b382", roughness: 0.48 }), hairMat = new THREE.MeshStandardMaterial({ color: "#3b2314", roughness: 0.58 }), eyeMat = new THREE.MeshStandardMaterial({ color: "#1e293b", roughness: 0.25 }), shineMat = new THREE.MeshStandardMaterial({ color: "#ffffff" }), lipMat = new THREE.MeshStandardMaterial({ color: "#c26262" });
         const ts = (m) => { bodyMeshes.push(m); return m; }, th = (m) => { hairMeshes.push(m); return m; };
         const head = ts(new THREE.Mesh(new THREE.SphereGeometry(0.265, 36, 36), skinMat)); head.scale.set(0.94, 1.08, 0.98); head.position.set(0, 1.80, 0); avatarRoot.add(head);
-        const le = ts(new THREE.Mesh(new THREE.SphereGeometry(0.046, 16, 16), skinMat)); le.scale.set(0.45, 0.95, 0.75); le.position.set(-0.242, 1.79, 0);
-        const re = ts(new THREE.Mesh(new THREE.SphereGeometry(0.046, 16, 16), skinMat)); re.scale.set(0.45, 0.95, 0.75); re.position.set(0.242, 1.79, 0); avatarRoot.add(le, re);
-        const e1 = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 16), eyeMat); e1.position.set(-0.088, 1.82, 0.245);
-        const e2 = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 16), eyeMat); e2.position.set(0.088, 1.82, 0.245);
-        const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.01, 10, 10), shineMat); s1.position.set(-0.077, 1.832, 0.27);
-        const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.01, 10, 10), shineMat); s2.position.set(0.099, 1.832, 0.27);
-        const nose = ts(new THREE.Mesh(new THREE.SphereGeometry(0.028, 16, 16), skinMat)); nose.position.set(0, 1.765, 0.268);
-        mouthMesh = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.02, 0.022), lipMat); mouthMesh.position.set(0, 1.685, 0.252);
-        avatarRoot.add(e1, e2, s1, s2, nose, mouthMesh);
-        glassesGroup = new THREE.Group(); const fm = new THREE.MeshStandardMaterial({ color: "#111827" });
-        const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.007, 10, 20), fm); r1.position.set(-0.088, 1.82, 0.268);
-        const r2 = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.007, 10, 20), fm); r2.position.set(0.088, 1.82, 0.268);
-        glassesGroup.add(r1, r2); glassesGroup.visible = false; avatarRoot.add(glassesGroup);
-        const neck = ts(new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.085, 0.14, 20), skinMat)); neck.position.set(0, 1.51, 0);
-        const hc = th(new THREE.Mesh(new THREE.SphereGeometry(0.278, 32, 32, 0, Math.PI * 2, 0, Math.PI * 0.44), hairMat)); hc.position.set(0, 1.84, -0.015);
-        const hl = th(new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.62, 0.16), hairMat)); hl.position.set(0, 1.49, -0.16); hl.name = "longHair";
-        const torso = ts(new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.195, 0.62, 28), skinMat)); torso.position.set(0, 1.16, 0);
-        const a1 = ts(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.048, 0.5, 20), skinMat)); a1.position.set(-0.325, 1.15, 0); a1.rotation.z = 0.12;
-        const a2 = ts(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.048, 0.5, 20), skinMat)); a2.position.set(0.325, 1.15, 0); a2.rotation.z = -0.12;
-        const l1 = ts(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.064, 0.58, 20), skinMat)); l1.position.set(-0.115, 0.55, 0);
-        const l2 = ts(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.064, 0.58, 20), skinMat)); l2.position.set(0.115, 0.55, 0);
-        avatarRoot.add(neck, hc, hl, torso, a1, a2, l1, l2);
-
-        const topMat = new THREE.MeshStandardMaterial({ color: "#4f46e5" }); const topGroup = new THREE.Group();
-        const tb = new THREE.Mesh(new THREE.CylinderGeometry(0.248, 0.208, 0.54, 28), topMat); tb.position.set(0, 1.20, 0); topGroup.add(tb); topGroup.userData.mat = topMat; avatarRoot.add(topGroup); garmentGroups.Top = topGroup;
-        const extraMat = new THREE.MeshStandardMaterial({ color: "#374151" }); const extraGroup = new THREE.Group();
-        const eb = new THREE.Mesh(new THREE.CylinderGeometry(0.265, 0.225, 0.58, 28), extraMat); eb.position.set(0, 1.19, 0); extraGroup.add(eb); extraGroup.userData.mat = extraMat; avatarRoot.add(extraGroup); garmentGroups.Extra = extraGroup;
-        const botMat = new THREE.MeshStandardMaterial({ color: "#1e3a8a" }); const botGroup = new THREE.Group();
-        const p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.072, 0.46, 20), botMat); p1.position.set(-0.115, 0.65, 0);
-        const p2 = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.072, 0.46, 20), botMat); p2.position.set(0.115, 0.65, 0);
-        botGroup.add(p1, p2); botGroup.userData.mat = botMat; avatarRoot.add(botGroup); garmentGroups.Bottom = botGroup;
-        const capMat = new THREE.MeshStandardMaterial({ color: "#6366f1" }); const capGroup = new THREE.Group();
-        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.285, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.44), capMat); dome.position.set(0, 1.85, -0.01);
-        capGroup.add(dome); capGroup.userData.mat = capMat; avatarRoot.add(capGroup); garmentGroups.Gorras = capGroup;
+        const le = ts(new THREE.Mesh(new THREE.SphereGeometry(0.046, 16, 16), skinMat)); le.scale.set(0.45, 0.95, 0.75); le.position.set(-0.242, 1.79, 0); const re = ts(new THREE.Mesh(new THREE.SphereGeometry(0.046, 16, 16), skinMat)); re.scale.set(0.45, 0.95, 0.75); re.position.set(0.242, 1.79, 0); avatarRoot.add(le, re);
+        const e1 = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 16), eyeMat); e1.position.set(-0.088, 1.82, 0.245); const e2 = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 16), eyeMat); e2.position.set(0.088, 1.82, 0.245); const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.01, 10, 10), shineMat); s1.position.set(-0.077, 1.832, 0.27); const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.01, 10, 10), shineMat); s2.position.set(0.099, 1.832, 0.27); const nose = ts(new THREE.Mesh(new THREE.SphereGeometry(0.028, 16, 16), skinMat)); nose.position.set(0, 1.765, 0.268); mouthMesh = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.02, 0.022), lipMat); mouthMesh.position.set(0, 1.685, 0.252); avatarRoot.add(e1, e2, s1, s2, nose, mouthMesh);
+        glassesGroup = new THREE.Group(); const fm = new THREE.MeshStandardMaterial({ color: "#111827" }); const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.007, 10, 20), fm); r1.position.set(-0.088, 1.82, 0.268); const r2 = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.007, 10, 20), fm); r2.position.set(0.088, 1.82, 0.268); glassesGroup.add(r1, r2); glassesGroup.visible = false; avatarRoot.add(glassesGroup);
+        const neck = ts(new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.085, 0.14, 20), skinMat)); neck.position.set(0, 1.51, 0); const hc = th(new THREE.Mesh(new THREE.SphereGeometry(0.278, 32, 32, 0, Math.PI * 2, 0, Math.PI * 0.44), hairMat)); hc.position.set(0, 1.84, -0.015); const hl = th(new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.62, 0.16), hairMat)); hl.position.set(0, 1.49, -0.16); hl.name = "longHair"; const torso = ts(new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.195, 0.62, 28), skinMat)); torso.position.set(0, 1.16, 0); const a1 = ts(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.048, 0.5, 20), skinMat)); a1.position.set(-0.325, 1.15, 0); a1.rotation.z = 0.12; const a2 = ts(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.048, 0.5, 20), skinMat)); a2.position.set(0.325, 1.15, 0); a2.rotation.z = -0.12; const l1 = ts(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.064, 0.58, 20), skinMat)); l1.position.set(-0.115, 0.55, 0); const l2 = ts(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.064, 0.58, 20), skinMat)); l2.position.set(0.115, 0.55, 0); avatarRoot.add(neck, hc, hl, torso, a1, a2, l1, l2);
+        const topMat = new THREE.MeshStandardMaterial({ color: "#4f46e5" }); const topGroup = new THREE.Group(); const tb = new THREE.Mesh(new THREE.CylinderGeometry(0.248, 0.208, 0.54, 28), topMat); tb.position.set(0, 1.20, 0); topGroup.add(tb); topGroup.userData.mat = topMat; avatarRoot.add(topGroup); garmentGroups.Top = topGroup;
+        const extraMat = new THREE.MeshStandardMaterial({ color: "#374151" }); const extraGroup = new THREE.Group(); const eb = new THREE.Mesh(new THREE.CylinderGeometry(0.265, 0.225, 0.58, 28), extraMat); eb.position.set(0, 1.19, 0); extraGroup.add(eb); extraGroup.userData.mat = extraMat; avatarRoot.add(extraGroup); garmentGroups.Extra = extraGroup;
+        const botMat = new THREE.MeshStandardMaterial({ color: "#1e3a8a" }); const botGroup = new THREE.Group(); const p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.072, 0.46, 20), botMat); p1.position.set(-0.115, 0.65, 0); const p2 = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.072, 0.46, 20), botMat); p2.position.set(0.115, 0.65, 0); botGroup.add(p1, p2); botGroup.userData.mat = botMat; avatarRoot.add(botGroup); garmentGroups.Bottom = botGroup;
+        const capMat = new THREE.MeshStandardMaterial({ color: "#6366f1" }); const capGroup = new THREE.Group(); const dome = new THREE.Mesh(new THREE.SphereGeometry(0.285, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.44), capMat); dome.position.set(0, 1.85, -0.01); capGroup.add(dome); capGroup.userData.mat = capMat; avatarRoot.add(capGroup); garmentGroups.Gorras = capGroup;
         const shL = buildShoe3D(-1), shR = buildShoe3D(1), shGrp = new THREE.Group(); shGrp.add(shL, shR); shGrp.userData.mats = [shL.userData.bodyMat, shR.userData.bodyMat]; avatarRoot.add(shGrp); garmentGroups.Calzado = shGrp;
-
-        box.addEventListener("pointerdown", (e) => { isDragging3D = true; prevPointerX = e.clientX; });
-        window.addEventListener("pointermove", (e) => { if (!isDragging3D) return; targetRotY += (e.clientX - prevPointerX) * 0.012; prevPointerX = e.clientX; });
-        window.addEventListener("pointerup", () => { isDragging3D = false; });
-        function animate() { requestAnimationFrame(animate); if (avatarRoot && renderer && scene && camera) { avatarRoot.rotation.y += (targetRotY - avatarRoot.rotation.y) * 0.12; renderer.render(scene, camera); } }
-        animate();
+        box.addEventListener("pointerdown", (e) => { isDragging3D = true; prevPointerX = e.clientX; }); window.addEventListener("pointermove", (e) => { if (!isDragging3D) return; targetRotY += (e.clientX - prevPointerX) * 0.012; prevPointerX = e.clientX; }); window.addEventListener("pointerup", () => { isDragging3D = false; });
+        function animate() { requestAnimationFrame(animate); if (avatarRoot && renderer && scene && camera) { avatarRoot.rotation.y += (targetRotY - avatarRoot.rotation.y) * 0.12; renderer.render(scene, camera); } } animate();
       } catch {}
     }
 
@@ -1519,128 +1273,59 @@
     function loadAvatarConfig() {
       const { avatarKey } = getStorageKeys(activeProfile); const fallback = getDefaultAvatarForProfile(activeProfile); let cfg = fallback;
       try { const s = JSON.parse(localStorage.getItem(avatarKey) || "null"); if (s) cfg = { ...fallback, ...s }; } catch {}
-      ["skin", "hairColor", "hairStyle", "build", "mood", "glasses"].forEach(() => {});
-      document.getElementById("avatar-skin").value = cfg.skin; document.getElementById("avatar-hair-color").value = cfg.hairColor;
-      document.getElementById("avatar-hair-style").value = cfg.hairStyle; document.getElementById("avatar-build").value = cfg.build;
-      document.getElementById("avatar-mood").value = cfg.mood || "smile"; document.getElementById("avatar-glasses").value = cfg.glasses || "none";
-      renderAvatar();
+      document.getElementById("avatar-skin").value = cfg.skin; document.getElementById("avatar-hair-color").value = cfg.hairColor; document.getElementById("avatar-hair-style").value = cfg.hairStyle; document.getElementById("avatar-build").value = cfg.build; document.getElementById("avatar-mood").value = cfg.mood || "smile"; document.getElementById("avatar-glasses").value = cfg.glasses || "none"; renderAvatar();
     }
     async function renderAvatar() {
       init3DAvatar(); if (!avatarRoot || !THREE) return;
       const skin = document.getElementById("avatar-skin").value, hairColor = document.getElementById("avatar-hair-color").value, hairStyle = document.getElementById("avatar-hair-style").value, build = parseFloat(document.getElementById("avatar-build").value || "1"), mood = document.getElementById("avatar-mood").value, glasses = document.getElementById("avatar-glasses").value;
-      bodyMeshes.forEach(m => m.material.color.set(skin));
-      hairMeshes.forEach(m => { m.material.color.set(hairColor); if (m.name === "longHair") m.visible = hairStyle === "long"; });
-      avatarRoot.scale.set(build, 1, build);
-      if (mouthMesh) mouthMesh.scale.set(mood === "bigSmile" ? 1.25 : mood === "chill" ? 0.85 : 1, mood === "bigSmile" ? 1.35 : 1, 1);
-      if (glassesGroup) glassesGroup.visible = glasses === "glasses";
-      for (const [cat, grp] of Object.entries(garmentGroups)) {
-        const item = currentOutfit[cat]; if (!item) { grp.visible = false; continue; }
-        grp.visible = true; const hex = await extractDominantHexColor(item.photo, item.color);
-        if (grp.userData.mat) grp.userData.mat.color.set(hex);
-        if (Array.isArray(grp.userData.mats)) grp.userData.mats.forEach(m => m.color.set(hex));
-      }
+      bodyMeshes.forEach(m => m.material.color.set(skin)); hairMeshes.forEach(m => { m.material.color.set(hairColor); if (m.name === "longHair") m.visible = hairStyle === "long"; }); avatarRoot.scale.set(build, 1, build);
+      if (mouthMesh) mouthMesh.scale.set(mood === "bigSmile" ? 1.25 : mood === "chill" ? 0.85 : 1, mood === "bigSmile" ? 1.35 : 1, 1); if (glassesGroup) glassesGroup.visible = glasses === "glasses";
+      for (const [cat, grp] of Object.entries(garmentGroups)) { const item = currentOutfit[cat]; if (!item) { grp.visible = false; continue; } grp.visible = true; const hex = await extractDominantHexColor(item.photo, item.color); if (grp.userData.mat) grp.userData.mat.color.set(hex); if (Array.isArray(grp.userData.mats)) grp.userData.mats.forEach(m => m.color.set(hex)); }
     }
     ["avatar-skin", "avatar-hair-color", "avatar-hair-style", "avatar-build", "avatar-mood", "avatar-glasses"].forEach(id => document.getElementById(id).addEventListener("change", renderAvatar));
     document.getElementById("save-avatar-btn").addEventListener("click", () => { localStorage.setItem(getStorageKeys(activeProfile).avatarKey, JSON.stringify({ skin: document.getElementById("avatar-skin").value, hairColor: document.getElementById("avatar-hair-color").value, hairStyle: document.getElementById("avatar-hair-style").value, build: document.getElementById("avatar-build").value, mood: document.getElementById("avatar-mood").value, glasses: document.getElementById("avatar-glasses").value })); alert("Avatar guardado ✅"); });
     document.getElementById("avatar-regen-btn").addEventListener("click", () => generateOutfit());
 
     const photoModal = document.getElementById("photo-modal");
-    function openPhotoModalById(itemId) {
-      const item = items.find(i => String(i.id) === String(itemId)) || Object.values(currentOutfit).find(i => i && String(i.id) === String(itemId));
-      if (!item?.photo) return;
-      document.getElementById("modal-item-img").src = item.photo; document.getElementById("modal-item-title").textContent = item.name;
-      document.getElementById("modal-item-badges").innerHTML = `<span class="badge">${escapeHtml(item.category)}</span>` + (item.brand ? `<span class="brand-tag">${escapeHtml(item.brand)}</span>` : "");
-      document.getElementById("modal-item-meta").textContent = `Color: ${item.color}`; photoModal.classList.add("open");
-    }
+    function openPhotoModalById(itemId) { const item = items.find(i => String(i.id) === String(itemId)) || Object.values(currentOutfit).find(i => i && String(i.id) === String(itemId)); if (!item?.photo) return; document.getElementById("modal-item-img").src = item.photo; document.getElementById("modal-item-title").textContent = item.name; document.getElementById("modal-item-badges").innerHTML = `<span class="badge">${escapeHtml(item.category)}</span>` + (item.brand ? `<span class="brand-tag">${escapeHtml(item.brand)}</span>` : ""); document.getElementById("modal-item-meta").textContent = `Color: ${item.color}`; photoModal.classList.add("open"); }
     window.openPhotoModalById = openPhotoModalById;
-    document.getElementById("close-modal-btn").addEventListener("click", () => photoModal.classList.remove("open"));
-    photoModal.addEventListener("click", (e) => { if (e.target === photoModal) photoModal.classList.remove("open"); });
+    document.getElementById("close-modal-btn").addEventListener("click", () => photoModal.classList.remove("open")); photoModal.addEventListener("click", (e) => { if (e.target === photoModal) photoModal.classList.remove("open"); });
 
     async function loadProfileData() {
-      const token = ++activeLoadToken, target = activeProfile;
-      document.getElementById("profile-select").value = target;
-      const label = target === "natalia" ? "Natalia" : "Diego";
-      document.getElementById("profile-sub").textContent = `Perfil: ${label} · Sincronizando...`;
-      document.getElementById("easter-egg").textContent = target === "natalia" ? "Para Natalia — Con amor ❤️" : "Para Natalia — Con amor ✨";
+      const token = ++activeLoadToken, target = activeProfile; document.getElementById("profile-select").value = target; const label = target === "natalia" ? "Natalia" : "Diego";
+      document.getElementById("profile-sub").textContent = `Perfil: ${label} · Sincronizando...`; document.getElementById("easter-egg").textContent = target === "natalia" ? "Para Natalia — Con amor ❤️" : "Para Natalia — Con amor ✨";
       currentOutfit = {}; pinnedCategories.clear(); setEditingMode(null); loadAvatarConfig();
-      const { itemsKey, savedKey } = getStorageKeys(target);
-      items = loadLocalArray(itemsKey); savedOutfits = loadLocalArray(savedKey); renderAll();
+      const { itemsKey, savedKey } = getStorageKeys(target); items = loadLocalArray(itemsKey); savedOutfits = loadLocalArray(savedKey); renderAll();
       try {
-        const [ir, or, sr] = await Promise.all([
-          supabase.from("items").select("*").eq("profile", target).order("created_at", { ascending: false }),
-          supabase.from("saved_outfits").select("*").eq("profile", target).order("created_at", { ascending: false }),
-          supabase.from("notification_settings").select("*").eq("profile", target).maybeSingle()
-        ]);
+        const [ir, or, sr] = await Promise.all([supabase.from("items").select("*").eq("profile", target).order("created_at", { ascending: false }), supabase.from("saved_outfits").select("*").eq("profile", target).order("created_at", { ascending: false }), supabase.from("notification_settings").select("*").eq("profile", target).maybeSingle()]);
         if (token !== activeLoadToken || target !== activeProfile) return;
         items = (ir.data || []).map(r => ({ id: String(r.id), name: r.name, category: r.category, brand: r.brand || "", color: r.color || "Sin color", photo: r.photo_url || "" }));
         savedOutfits = (or.data || []).map(r => ({ id: String(r.id), occasion: r.occasion || "Cualquiera", date: r.created_at ? new Date(r.created_at).toLocaleDateString() : "", pieces: Array.isArray(r.pieces) ? r.pieces : [] }));
         if (sr?.data?.notify_time) { document.getElementById("notif-time").value = sr.data.notify_time; localStorage.setItem(`${NOTIF_TIME_KEY}_${target}`, sr.data.notify_time); }
-        saveLocalCache(target);
-        if (items.length && !Object.keys(currentOutfit).length) generateOutfit();
-        document.getElementById("profile-sub").textContent = `Perfil: ${label} · v0.24`; renderAll();
+        saveLocalCache(target); if (items.length && !Object.keys(currentOutfit).length) generateOutfit(); document.getElementById("profile-sub").textContent = `Perfil: ${label} · v0.25`; renderAll();
       } catch { document.getElementById("profile-sub").textContent = `Perfil: ${label} · Error de red (toca ↻)`; }
     }
 
-    function setupInstallBanner() {
-      const b = document.getElementById("install-banner");
-      if (isStandalonePWA()) { b.classList.remove("show"); return; }
-      document.getElementById("install-instructions").innerHTML = /iphone|ipad|ipod/i.test(navigator.userAgent) ? "En Safari, toca <strong>Compartir</strong> y <strong>Agregar a inicio</strong>." : "Toca <strong>⋮</strong> y elige <strong>Instalar app</strong>.";
-      b.classList.add("show"); document.getElementById("dismiss-install-btn").addEventListener("click", () => b.classList.remove("show"));
-    }
-
+    function setupInstallBanner() { const b = document.getElementById("install-banner"); if (isStandalonePWA()) { b.classList.remove("show"); return; } document.getElementById("install-instructions").innerHTML = /iphone|ipad|ipod/i.test(navigator.userAgent) ? "En Safari, toca <strong>Compartir</strong> y <strong>Agregar a inicio</strong>." : "Toca <strong>⋮</strong> y elige <strong>Instalar app</strong>."; b.classList.add("show"); document.getElementById("dismiss-install-btn").addEventListener("click", () => b.classList.remove("show")); }
     document.getElementById("profile-select").addEventListener("change", async (e) => { activeProfile = e.target.value; localStorage.setItem(PROFILE_KEY, activeProfile); await loadProfileData(); });
     document.getElementById("refresh-sync-btn").addEventListener("click", () => loadProfileData());
     function setStatus(msg, type = "") { const el = document.getElementById("status-msg"); el.innerHTML = msg; el.className = "status-msg " + type; }
-
-    function switchTab(tabName) {
-      if (!TAB_ORDER.includes(tabName)) return;
-      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tabName));
-      document.querySelectorAll(".bottom-nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
-      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === tabName));
-      setStatus(""); renderAll();
-    }
+    function switchTab(tabName) { if (!TAB_ORDER.includes(tabName)) return; document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tabName)); document.querySelectorAll(".bottom-nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName)); document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === tabName)); setStatus(""); renderAll(); }
     window.switchTab = switchTab;
     document.querySelectorAll(".tab, .bottom-nav-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
 
     let tsX = 0, tsY = 0; const vp = document.getElementById("panels-viewport");
     vp.addEventListener("touchstart", (e) => { if (!document.body.classList.contains("app-mode") || e.target.closest("input,select,button,.avatar-3d-box,.photo-modal,.outfit-canvas-board")) return; tsX = e.touches[0].clientX; tsY = e.touches[0].clientY; }, { passive: true });
-    vp.addEventListener("touchend", (e) => {
-      if (!document.body.classList.contains("app-mode") || (!tsX && !tsY)) return;
-      const dx = e.changedTouches[0].clientX - tsX, dy = e.changedTouches[0].clientY - tsY; tsX = 0; tsY = 0;
-      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) { const idx = TAB_ORDER.indexOf(document.querySelector(".panel.active")?.id || "outfit"); if (dx < 0 && idx < 3) switchTab(TAB_ORDER[idx + 1]); else if (dx > 0 && idx > 0) switchTab(TAB_ORDER[idx - 1]); }
-    }, { passive: true });
+    vp.addEventListener("touchend", (e) => { if (!document.body.classList.contains("app-mode") || (!tsX && !tsY)) return; const dx = e.changedTouches[0].clientX - tsX, dy = e.changedTouches[0].clientY - tsY; tsX = 0; tsY = 0; if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) { const idx = TAB_ORDER.indexOf(document.querySelector(".panel.active")?.id || "outfit"); if (dx < 0 && idx < 3) switchTab(TAB_ORDER[idx + 1]); else if (dx > 0 && idx > 0) switchTab(TAB_ORDER[idx - 1]); } }, { passive: true });
 
-    async function uploadPhotoToSupabase(dataUrl, itemId) {
-      if (!dataUrl) return "";
-      const blob = dataUrlToBlob(dataUrl); const ext = blob.type.includes("png") ? "png" : "jpg"; const filePath = `${activeProfile}/${itemId}.${ext}`;
-      const { error } = await supabase.storage.from(STORAGE_BUCKET).upload(filePath, blob, { contentType: blob.type || "image/png", upsert: true });
-      if (error) throw error; return `${supabase.storage.from(STORAGE_BUCKET).getPublicUrl(filePath).data.publicUrl}?t=${Date.now()}`;
-    }
+    async function uploadPhotoToSupabase(dataUrl, itemId) { if (!dataUrl) return ""; const blob = dataUrlToBlob(dataUrl); const ext = blob.type.includes("png") ? "png" : "jpg"; const filePath = `${activeProfile}/${itemId}.${ext}`; const { error } = await supabase.storage.from(STORAGE_BUCKET).upload(filePath, blob, { contentType: blob.type || "image/png", upsert: true }); if (error) throw error; return `${supabase.storage.from(STORAGE_BUCKET).getPublicUrl(filePath).data.publicUrl}?t=${Date.now()}`; }
 
     document.getElementById("add-form").addEventListener("submit", async (e) => {
-      e.preventDefault(); const btn = document.getElementById("add-btn"); const name = document.getElementById("name").value.trim(); if (!name) return;
-      btn.disabled = true; btn.innerHTML = `<span class="spinner-inline"></span>Guardando...`; setBgProgress(30, "Subiendo...", true);
-      try {
-        let chosen = preUploadOptions[selectedPreUploadIdx]?.dataUrl || "";
-        const f = document.getElementById("photo").files?.[0];
-        if (!chosen && f) { const raw = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); }); chosen = await removeBgToPngDefault(raw); }
-        const id = createId(); const photoUrl = chosen ? await uploadPhotoToSupabase(chosen, id) : "";
-        const item = { id, name, category: document.getElementById("category").value, brand: document.getElementById("brand").value.trim(), color: document.getElementById("color").value.trim() || "Sin color", photo: photoUrl };
-        const { error } = await supabase.from("items").insert({ id, profile: activeProfile, name: item.name, category: item.category, brand: item.brand || null, color: item.color, photo_url: photoUrl || null });
-        if (error) throw error;
-        items.unshift(item); saveLocalCache(); e.target.reset(); preUploadOptions = []; document.getElementById("pre-upload-choices").classList.remove("show"); setBgProgress(100, "Listo", true);
-        setTimeout(() => { setBgProgress(0, "", false); closeAddItemModal(); }, 450); renderAll(); setStatus("Prenda guardada ✅", "ok");
-      } catch (err) { setBgProgress(0, "", false); setStatus(err.message, "err"); }
-      finally { btn.disabled = false; btn.innerHTML = `+ Guardar prenda`; }
+      e.preventDefault(); const btn = document.getElementById("add-btn"); const name = document.getElementById("name").value.trim(); if (!name) return; btn.disabled = true; btn.innerHTML = `<span class="spinner-inline"></span>Guardando...`; setBgProgress(30, "Subiendo...", true);
+      try { let chosen = preUploadOptions[selectedPreUploadIdx]?.dataUrl || ""; const f = document.getElementById("photo").files?.[0]; if (!chosen && f) { const raw = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); }); chosen = await removeBgToPngDefault(raw); } const id = createId(); const photoUrl = chosen ? await uploadPhotoToSupabase(chosen, id) : ""; const item = { id, name, category: document.getElementById("category").value, brand: document.getElementById("brand").value.trim(), color: document.getElementById("color").value.trim() || "Sin color", photo: photoUrl }; const { error } = await supabase.from("items").insert({ id, profile: activeProfile, name: item.name, category: item.category, brand: item.brand || null, color: item.color, photo_url: photoUrl || null }); if (error) throw error; items.unshift(item); saveLocalCache(); e.target.reset(); preUploadOptions = []; document.getElementById("pre-upload-choices").classList.remove("show"); setBgProgress(100, "Listo", true); setTimeout(() => { setBgProgress(0, "", false); closeAddItemModal(); }, 450); renderAll(); setStatus("Prenda guardada ✅", "ok"); } catch (err) { setBgProgress(0, "", false); setStatus(err.message, "err"); } finally { btn.disabled = false; btn.innerHTML = `+ Guardar prenda`; }
     });
 
-    async function deleteItem(id) {
-      const { data, error } = await supabase.from("items").delete().eq("id", id).eq("profile", activeProfile).select();
-      if (error || !data?.length) return;
-      items = items.filter(i => i.id !== id); saveLocalCache(); renderAll();
-      try { await supabase.storage.from(STORAGE_BUCKET).remove([`${activeProfile}/${id}.png`, `${activeProfile}/${id}.jpg`]); } catch {}
-    }
-
+    async function deleteItem(id) { const { data, error } = await supabase.from("items").delete().eq("id", id).eq("profile", activeProfile).select(); if (error || !data?.length) return; items = items.filter(i => i.id !== id); saveLocalCache(); renderAll(); try { await supabase.storage.from(STORAGE_BUCKET).remove([`${activeProfile}/${id}.png`, `${activeProfile}/${id}.jpg`]); } catch {} }
     function isLongBottom(b) { if (!b) return false; const t = `${b.name} ${b.color}`.toLowerCase(); if (["short", "shorts", "bermuda", "falda"].some(k => t.includes(k))) return false; return ["pantalón", "pantalon", "jeans", "jogger", "pants"].some(k => t.includes(k)); }
     function pickRandom(cat, ex = null) { const p = items.filter(i => i.category === cat); if (!p.length) return null; const f = p.length > 1 && ex ? p.filter(i => i.id !== ex) : p; return f[Math.floor(Math.random() * f.length)]; }
     function generateOutfit() { ["Top", "Bottom", "Calzado", "Gorras", "Accesorios", "Extra"].forEach(c => { if (!pinnedCategories.has(c) || !currentOutfit[c]) currentOutfit[c] = pickRandom(c); }); currentOutfit["Calcetines"] = isLongBottom(currentOutfit["Bottom"]) ? null : (pinnedCategories.has("Calcetines") && currentOutfit["Calcetines"] ? currentOutfit["Calcetines"] : pickRandom("Calcetines")); renderAll(); }
@@ -1648,56 +1333,23 @@
     window.rerollSingleCategory = rerollSingleCategory;
     function togglePin(cat) { if (pinnedCategories.has(cat)) pinnedCategories.delete(cat); else pinnedCategories.add(cat); renderOutfit(); }
     window.togglePin = togglePin;
-
     function setEditingMode(id) { editingOutfitId = id; document.getElementById("editing-banner").classList.toggle("show", Boolean(id)); document.getElementById("save-outfit-btn").textContent = id ? "💾 Actualizar outfit" : "💾 Guardar outfit"; document.getElementById("save-as-new-btn").style.display = id ? "inline-block" : "none"; }
     document.getElementById("cancel-edit-btn").addEventListener("click", () => { setEditingMode(null); pinnedCategories.clear(); renderOutfit(); });
 
-    function renderOutfit() {
-      const c = document.getElementById("outfit-result"), a = document.getElementById("outfit-actions");
-      if (!items.length && !Object.values(currentOutfit).some(Boolean)) { c.innerHTML = `<div class="empty">Toca <b>+ Prenda</b> para agregar ropa.</div>`; a.style.display = "none"; return; }
-      const vis = isLongBottom(currentOutfit["Bottom"]) ? CATEGORIES.filter(x => x !== "Calcetines") : CATEGORIES;
-      c.innerHTML = vis.map(cat => { const item = currentOutfit[cat], pin = pinnedCategories.has(cat); return `<div class="slot ${pin ? "pinned" : ""}"><div class="badge">${cat}</div>${item ? `${item.photo ? `<img src="${escapeHtml(item.photo)}" onclick="openPhotoModalById('${item.id}')" />` : `<div class="placeholder-img">${escapeHtml(item.color)}</div>`}<div style="font-weight:600;font-size:0.84rem;">${escapeHtml(item.name)}</div><div style="display:flex;gap:4px;justify-content:center;margin-top:6px;"><button class="ghost" onclick="togglePin('${cat}')">${pin ? "📌" : "📍"}</button><button class="ghost" onclick="rerollSingleCategory('${cat}')">🔄</button></div>` : `<div class="placeholder-img">Vacío</div>`}</div>`; }).join("");
-      a.style.display = "flex";
-    }
+    function renderOutfit() { const c = document.getElementById("outfit-result"), a = document.getElementById("outfit-actions"); if (!items.length && !Object.values(currentOutfit).some(Boolean)) { c.innerHTML = `<div class="empty">Toca <b>+ Prenda</b> para agregar ropa.</div>`; a.style.display = "none"; return; } const vis = isLongBottom(currentOutfit["Bottom"]) ? CATEGORIES.filter(x => x !== "Calcetines") : CATEGORIES; c.innerHTML = vis.map(cat => { const item = currentOutfit[cat], pin = pinnedCategories.has(cat); return `<div class="slot ${pin ? "pinned" : ""}"><div class="badge">${cat}</div>${item ? `${item.photo ? `<img src="${escapeHtml(item.photo)}" onclick="openPhotoModalById('${item.id}')" />` : `<div class="placeholder-img">${escapeHtml(item.color)}</div>`}<div style="font-weight:600;font-size:0.84rem;">${escapeHtml(item.name)}</div><div style="display:flex;gap:4px;justify-content:center;margin-top:6px;"><button class="ghost" onclick="togglePin('${cat}')">${pin ? "📌" : "📍"}</button><button class="ghost" onclick="rerollSingleCategory('${cat}')">🔄</button></div>` : `<div class="placeholder-img">Vacío</div>`}</div>`; }).join(""); a.style.display = "flex"; }
     document.getElementById("gen-btn").addEventListener("click", generateOutfit);
 
-    async function persistOutfit(asNew = false) {
-      const occasion = document.getElementById("occasion").value, snap = Object.entries(currentOutfit).filter(([, v]) => v).map(([cat, v]) => ({ ...v, category: cat }));
-      if (!snap.length) return;
-      const isUpd = Boolean(editingOutfitId) && !asNew, tid = isUpd ? editingOutfitId : createId();
-      const { error } = isUpd ? await supabase.from("saved_outfits").update({ occasion, pieces: snap }).eq("id", tid).eq("profile", activeProfile) : await supabase.from("saved_outfits").insert({ id: tid, profile: activeProfile, occasion, pieces: snap });
-      if (error) { alert(error.message); return; }
-      if (isUpd) savedOutfits = savedOutfits.map(o => o.id === tid ? { ...o, occasion, pieces: snap } : o); else savedOutfits.unshift({ id: tid, occasion, date: new Date().toLocaleDateString(), pieces: snap });
-      setEditingMode(null); saveLocalCache(); renderAll(); alert(isUpd ? "Outfit actualizado ✅" : "Outfit guardado ✅");
-    }
-    document.getElementById("save-outfit-btn").addEventListener("click", () => persistOutfit(false));
-    document.getElementById("save-as-new-btn").addEventListener("click", () => persistOutfit(true));
+    async function persistOutfit(asNew = false) { const occasion = document.getElementById("occasion").value, snap = Object.entries(currentOutfit).filter(([, v]) => v).map(([cat, v]) => ({ ...v, category: cat })); if (!snap.length) return; const isUpd = Boolean(editingOutfitId) && !asNew, tid = isUpd ? editingOutfitId : createId(); const { error } = isUpd ? await supabase.from("saved_outfits").update({ occasion, pieces: snap }).eq("id", tid).eq("profile", activeProfile) : await supabase.from("saved_outfits").insert({ id: tid, profile: activeProfile, occasion, pieces: snap }); if (error) { alert(error.message); return; } if (isUpd) savedOutfits = savedOutfits.map(o => o.id === tid ? { ...o, occasion, pieces: snap } : o); else savedOutfits.unshift({ id: tid, occasion, date: new Date().toLocaleDateString(), pieces: snap }); setEditingMode(null); saveLocalCache(); renderAll(); alert(isUpd ? "Outfit actualizado ✅" : "Outfit guardado ✅"); }
+    document.getElementById("save-outfit-btn").addEventListener("click", () => persistOutfit(false)); document.getElementById("save-as-new-btn").addEventListener("click", () => persistOutfit(true));
 
     function toggleSavedExpand(id) { if (expandedSavedIds.has(id)) expandedSavedIds.delete(id); else expandedSavedIds.add(id); renderSaved(); }
     window.toggleSavedExpand = toggleSavedExpand;
     function editSavedOutfit(id) { const o = savedOutfits.find(x => x.id === id); if (!o) return; currentOutfit = {}; pinnedCategories.clear(); (o.pieces || []).forEach(p => { if (p?.category) { currentOutfit[p.category] = items.find(i => i.id === p.id) || p; pinnedCategories.add(p.category); } }); setEditingMode(id); switchTab("outfit"); }
     window.editSavedOutfit = editSavedOutfit;
-    async function deleteSavedOutfit(id) {
-      const { error } = await supabase.from("saved_outfits").delete().eq("id", String(id)).eq("profile", activeProfile);
-      if (error) return;
-      savedOutfits = savedOutfits.filter(o => String(o.id) !== String(id)); expandedSavedIds.delete(String(id)); saveLocalCache(); renderAll();
-    }
+    async function deleteSavedOutfit(id) { const { error } = await supabase.from("saved_outfits").delete().eq("id", String(id)).eq("profile", activeProfile); if (error) return; savedOutfits = savedOutfits.filter(o => String(o.id) !== String(id)); expandedSavedIds.delete(String(id)); saveLocalCache(); renderAll(); }
 
-    function scheduleDailyCheck() {
-      if (notifTimerId) clearInterval(notifTimerId);
-      const t = document.getElementById("notif-time").value || "08:00"; localStorage.setItem(`${NOTIF_TIME_KEY}_${activeProfile}`, t);
-      document.getElementById("notif-status").textContent = `Hora configurada para ${activeProfile === "natalia" ? "Natalia" : "Diego"}: ${t}`;
-      notifTimerId = setInterval(() => {
-        const now = new Date(), hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`, key = `${now.toISOString().slice(0, 10)}_${t}`;
-        if (hhmm === t && localStorage.getItem(NOTIF_LAST_SENT_KEY) !== key) { localStorage.setItem(NOTIF_LAST_SENT_KEY, key); triggerDailyNotification(false); }
-      }, 15000);
-    }
-    async function triggerDailyNotification(isTest = false) {
-      const q = MOTIVATIONAL_QUOTES[Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length)];
-      const sum = Object.entries(currentOutfit).filter(([, v]) => v).map(([k, v]) => `${k}: ${v.name}`).join(" · ") || "Sin outfit";
-      const box = document.getElementById("daily-preview"); box.style.display = "block"; box.innerHTML = `<strong>✨ Boost del día</strong><br/><em>"${escapeHtml(q)}"</em><br/><span>${escapeHtml(sum)}</span>`;
-      if (isTest && (!("Notification" in window) || Notification.permission !== "granted")) alert(`${q}\n\n${sum}`);
-    }
+    function scheduleDailyCheck() { if (notifTimerId) clearInterval(notifTimerId); const t = document.getElementById("notif-time").value || "08:00"; localStorage.setItem(`${NOTIF_TIME_KEY}_${activeProfile}`, t); document.getElementById("notif-status").textContent = `Hora configurada para ${activeProfile === "natalia" ? "Natalia" : "Diego"}: ${t}`; notifTimerId = setInterval(() => { const now = new Date(), hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`, key = `${now.toISOString().slice(0, 10)}_${t}`; if (hhmm === t && localStorage.getItem(NOTIF_LAST_SENT_KEY) !== key) { localStorage.setItem(NOTIF_LAST_SENT_KEY, key); triggerDailyNotification(false); } }, 15000); }
+    async function triggerDailyNotification(isTest = false) { const q = MOTIVATIONAL_QUOTES[Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length)]; const sum = Object.entries(currentOutfit).filter(([, v]) => v).map(([k, v]) => `${k}: ${v.name}`).join(" · ") || "Sin outfit"; const box = document.getElementById("daily-preview"); box.style.display = "block"; box.innerHTML = `<strong>✨ Boost del día</strong><br/><em>"${escapeHtml(q)}"</em><br/><span>${escapeHtml(sum)}</span>`; if (isTest && (!("Notification" in window) || Notification.permission !== "granted")) alert(`${q}\n\n${sum}`); }
     document.getElementById("enable-notif-btn").addEventListener("click", async () => { if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission(); scheduleDailyCheck(); await supabase.from("notification_settings").update({ notify_time: document.getElementById("notif-time").value, enabled: true }).eq("profile", activeProfile); alert("Horario guardado ✅"); });
     document.getElementById("test-notif-btn").addEventListener("click", () => triggerDailyNotification(true));
 
@@ -1708,39 +1360,21 @@
       const filtered = items.filter(i => (cf === "ALL" || i.category === cf) && (bf === "ALL" || (i.brand || "").trim() === bf) && (!tf || `${i.name} ${i.color} ${i.brand}`.toLowerCase().includes(tf)));
       const g = document.getElementById("closet-grouped");
       if (!filtered.length) { g.innerHTML = `<div class="empty">Sin prendas en este filtro.</div>`; return; }
+      const isApp = document.body.classList.contains("app-mode");
       g.innerHTML = (cf === "ALL" ? CATEGORIES : [cf]).map(cat => {
         const ci = filtered.filter(i => i.category === cat); if (!ci.length) return "";
-        return `<div class="category-section"><div class="category-title"><span>${cat}</span><span class="badge">${ci.length}</span></div><div class="closet-list">${ci.map(item => `<div class="item-card">${item.photo ? `<img src="${escapeHtml(item.photo)}" onclick="openPhotoModalById('${item.id}')" />` : `<div class="placeholder-img">${escapeHtml(item.color)}</div>`}<div class="item-title-compact">${escapeHtml(item.name)}</div><div class="item-meta-compact">${escapeHtml(item.color)}</div><div class="actions"><button class="ghost" type="button" onclick="openEditItemModal('${item.id}')">✏️</button><button class="hold-delete-btn" type="button" data-hold-type="item" data-hold-id="${item.id}" data-hold-name="${escapeHtml(item.name)}"><span class="hold-fill"></span><span class="hold-label">✕</span></button></div></div>`).join("")}</div></div>`;
+        return `<div class="category-section"><div class="category-title"><span>${cat}</span><span class="badge">${ci.length}</span></div><div class="closet-list">${ci.map(item => `<div class="item-card">${item.photo ? `<img src="${escapeHtml(item.photo)}" onclick="openPhotoModalById('${item.id}')" />` : `<div class="placeholder-img">${escapeHtml(item.color)}</div>`}<div class="item-title-compact">${escapeHtml(item.name)}</div><div class="item-meta-compact">${escapeHtml(item.color)}</div><div class="actions"><button class="ghost" type="button" onclick="openEditItemModal('${item.id}')">${isApp ? "Editar" : "✏️ Editar"}</button><button class="hold-delete-btn" type="button" data-hold-type="item" data-hold-id="${item.id}" data-hold-name="${escapeHtml(item.name)}" title="Mantén presionado para eliminar"><span class="hold-fill"></span><span class="hold-label">${isApp ? "Borrar" : "Eliminar"}</span></button></div></div>`).join("")}</div></div>`;
       }).join("");
       bindHoldDeleteButtons();
     }
     ["filter-category", "filter-brand", "filter-color"].forEach(id => document.getElementById(id).addEventListener("input", renderCloset));
 
-    function renderSaved() {
-      const list = document.getElementById("saved-list"); document.getElementById("saved-count").textContent = savedOutfits.length;
-      if (!savedOutfits.length) { list.innerHTML = `<div class="empty">Sin outfits guardados.</div>`; return; }
-      list.innerHTML = savedOutfits.map(o => {
-        const exp = expandedSavedIds.has(o.id), pieces = o.pieces || [];
-        return `<div class="saved-card ${exp ? "expanded" : ""}"><div class="saved-header" onclick="toggleSavedExpand('${o.id}')"><div><strong>${escapeHtml(o.occasion)}</strong><span style="color:var(--muted);font-size:0.8rem;"> · ${escapeHtml(o.date)}</span><div style="margin-top:6px;">${pieces.map(p => `<span class="badge">${escapeHtml(p.category)}: ${escapeHtml(p.name)}</span> `).join("")}</div></div><span class="badge">${exp ? "▲" : "▼"}</span></div>${exp ? `<div class="saved-pieces-grid">${pieces.map(p => { const url = items.find(i => i.id === p.id)?.photo || p.photo || ""; return `<div class="saved-piece"><div class="badge">${escapeHtml(p.category)}</div>${url ? `<img src="${escapeHtml(url)}" onclick="openPhotoModalById('${p.id}')" />` : `<div class="placeholder-img">Sin foto</div>`}<div style="font-size:0.8rem;">${escapeHtml(p.name)}</div></div>`; }).join("")}</div>` : ""}<div class="actions"><button class="ghost" type="button" onclick="toggleSavedExpand('${o.id}')">${exp ? "Cerrar" : "Ver fotos"}</button><button class="ghost" type="button" onclick="editSavedOutfit('${o.id}')">✏️ Editar</button><button class="hold-delete-btn" type="button" data-hold-type="outfit" data-hold-id="${o.id}" data-hold-name="${escapeHtml(o.occasion)}"><span class="hold-fill"></span><span class="hold-label">Eliminar</span></button></div></div>`;
-      }).join("");
-      bindHoldDeleteButtons();
-    }
-
-    document.getElementById("export-btn").addEventListener("click", () => { const b = new Blob([JSON.stringify({ app: "mi-closet-pwa", version: "0.24", profile: activeProfile, items, savedOutfits }, null, 2)], { type: "application/json" }); const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href = u; a.download = `closet-${activeProfile}.json`; a.click(); URL.revokeObjectURL(u); });
+    function renderSaved() { const list = document.getElementById("saved-list"); document.getElementById("saved-count").textContent = savedOutfits.length; if (!savedOutfits.length) { list.innerHTML = `<div class="empty">Sin outfits guardados.</div>`; return; } list.innerHTML = savedOutfits.map(o => { const exp = expandedSavedIds.has(o.id), pieces = o.pieces || []; return `<div class="saved-card ${exp ? "expanded" : ""}"><div class="saved-header" onclick="toggleSavedExpand('${o.id}')"><div><strong>${escapeHtml(o.occasion)}</strong><span style="color:var(--muted);font-size:0.8rem;"> · ${escapeHtml(o.date)}</span><div style="margin-top:6px;">${pieces.map(p => `<span class="badge">${escapeHtml(p.category)}: ${escapeHtml(p.name)}</span> `).join("")}</div></div><span class="badge">${exp ? "▲" : "▼"}</span></div>${exp ? `<div class="saved-pieces-grid">${pieces.map(p => { const url = items.find(i => i.id === p.id)?.photo || p.photo || ""; return `<div class="saved-piece"><div class="badge">${escapeHtml(p.category)}</div>${url ? `<img src="${escapeHtml(url)}" onclick="openPhotoModalById('${p.id}')" />` : `<div class="placeholder-img">Sin foto</div>`}<div style="font-size:0.8rem;">${escapeHtml(p.name)}</div></div>`; }).join("")}</div>` : ""}<div class="actions"><button class="ghost" type="button" onclick="toggleSavedExpand('${o.id}')">${exp ? "Cerrar" : "Ver fotos"}</button><button class="ghost" type="button" onclick="editSavedOutfit('${o.id}')">✏️ Editar</button><button class="hold-delete-btn" type="button" data-hold-type="outfit" data-hold-id="${o.id}" data-hold-name="${escapeHtml(o.occasion)}"><span class="hold-fill"></span><span class="hold-label">Eliminar</span></button></div></div>`; }).join(""); bindHoldDeleteButtons(); }
+    document.getElementById("export-btn").addEventListener("click", () => { const b = new Blob([JSON.stringify({ app: "mi-closet-pwa", version: "0.25", profile: activeProfile, items, savedOutfits }, null, 2)], { type: "application/json" }); const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href = u; a.download = `closet-${activeProfile}.json`; a.click(); URL.revokeObjectURL(u); });
     document.getElementById("import-file").addEventListener("change", async (e) => { const f = e.target.files?.[0]; if (!f) return; const d = JSON.parse(await f.text()); if (Array.isArray(d.items)) { items = d.items; savedOutfits = d.savedOutfits || []; saveLocalCache(); renderAll(); } e.target.value = ""; });
-
     function renderAll() { renderCloset(); renderSaved(); renderOutfit(); renderOutfitCanvas(); renderAvatar(); }
 
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", async () => {
-        try {
-          const reg = await navigator.serviceWorker.register("./sw.js");
-          if (reg.waiting) { waitingWorker = reg.waiting; document.getElementById("update-banner").classList.add("show"); }
-          reg.addEventListener("updatefound", () => { const nw = reg.installing; nw?.addEventListener("statechange", () => { if (nw.state === "installed" && navigator.serviceWorker.controller) { waitingWorker = nw; document.getElementById("update-banner").classList.add("show"); } }); });
-        } catch {}
-      });
-      navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload());
-    }
+    if ("serviceWorker" in navigator) { window.addEventListener("load", async () => { try { const reg = await navigator.serviceWorker.register("./sw.js"); if (reg.waiting) { waitingWorker = reg.waiting; document.getElementById("update-banner").classList.add("show"); } reg.addEventListener("updatefound", () => { const nw = reg.installing; nw?.addEventListener("statechange", () => { if (nw.state === "installed" && navigator.serviceWorker.controller) { waitingWorker = nw; document.getElementById("update-banner").classList.add("show"); } }); }); } catch {} }); navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload()); }
 
     try { applyAppModeClass(); setupInstallBanner(); init3DAvatar(); await loadProfileData(); scheduleDailyCheck(); }
     catch (err) { showBootNotice(err?.message || String(err)); renderAll(); }
