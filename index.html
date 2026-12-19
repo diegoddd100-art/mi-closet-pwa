@@ -7,10 +7,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Mi Clóset" />
-  <link rel="manifest" href="./manifest.json?v=25" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=25" />
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=25" />
-  <title>Mi Clóset · v0.25</title>
+  <link rel="manifest" href="./manifest.json?v=26" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=26" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=26" />
+  <title>Mi Clóset · v0.26</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -63,7 +63,6 @@
     body.app-mode input,
     body.app-mode select { border-radius: 12px; }
 
-    /* Clóset móvil ultra-condensado con acciones 50/50 */
     body.app-mode .closet-list {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
@@ -116,6 +115,20 @@
       font-size: 0.85rem; box-shadow: 0 10px 24px rgba(99, 102, 241, 0.45); cursor: pointer;
     }
     body.app-mode .fab-add-item { bottom: calc(74px + var(--safe-bottom)); }
+
+    .nfc-toast {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+      color: #d1fae5;
+    }
+    .nfc-toast.show { display: flex; }
 
     .update-banner, .boot-error-banner {
       display: none; align-items: center; justify-content: space-between; gap: 10px;
@@ -190,6 +203,25 @@
     .notif-controls-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; width: 100%; }
     .notif-actions-row { display: flex; gap: 8px; width: 100%; }
     .notif-actions-row button.ghost { flex: 1 1 0; width: auto; min-width: 0; text-align: center; }
+
+    .nfc-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+    .nfc-url-preview {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      color: #c7d2fe;
+      word-break: break-all;
+      background: #111318;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      margin: 8px 0;
+    }
 
     .spinner-inline {
       display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.28);
@@ -346,6 +378,8 @@
   <button id="exit-fullscreen-btn" class="exit-fullscreen-btn" type="button">✕ Salir de pantalla completa</button>
   <button id="fab-add-item-btn" class="fab-add-item" type="button">+ Prenda</button>
 
+  <div id="nfc-toast" class="nfc-toast"></div>
+
   <div id="boot-error-banner" class="boot-error-banner">
     <span id="boot-error-text">Aviso de inicio</span>
     <button class="ghost" type="button" onclick="window.location.reload()">Recargar</button>
@@ -367,7 +401,7 @@
   <div class="topbar">
     <div class="brand-title">
       <h1>👗 Mi Clóset</h1>
-      <p class="sub" id="profile-sub">Perfil: Diego · v0.25</p>
+      <p class="sub" id="profile-sub">Perfil: Diego · v0.26</p>
     </div>
     <div class="profile-switch">
       <label for="profile-select">Perfil</label>
@@ -476,8 +510,36 @@
       <div id="closet-grouped"></div>
 
       <details class="advanced-tools">
-        <summary>⚙️ Herramientas avanzadas (respaldo JSON)</summary>
-        <p class="note-hint">Exporta o importa una copia local de prendas y outfits de este perfil.</p>
+        <summary>⚙️ Herramientas avanzadas (NFC y respaldo JSON)</summary>
+
+        <!-- NUEVO: Programar / probar etiquetas NFC -->
+        <div class="nfc-box">
+          <strong style="font-size:0.86rem;">🏷️ Etiquetas NFC (Atajos / Laboratorio)</strong>
+          <p class="note-hint">En iPhone y Android, graba la URL generada en tu etiqueta usando <b>NFC Tools</b> (Add a record → URL). Si usas Android con Chrome, también puedes escribirla directo desde aquí.</p>
+          <div style="margin-top:8px;">
+            <label for="nfc-action-select">Acción al acercar la etiqueta</label>
+            <select id="nfc-action-select">
+              <option value="?action=add">Abrir + Agregar prenda</option>
+              <option value="?action=batch">Abrir Carga por Lote (Batch)</option>
+              <option value="?profile=diego">Cambiar a perfil Diego</option>
+              <option value="?profile=natalia">Cambiar a perfil Natalia</option>
+              <option value="?action=generate">Generar outfit nuevo</option>
+              <option value="?profile=diego&action=add">Diego + Agregar prenda</option>
+              <option value="?profile=natalia&action=add">Natalia + Agregar prenda</option>
+              <option value="?tab=closet">Ir a Clóset</option>
+              <option value="?tab=saved">Ir a Guardados</option>
+            </select>
+          </div>
+          <div id="nfc-url-preview" class="nfc-url-preview"></div>
+          <div class="actions">
+            <button class="ghost" id="nfc-copy-btn" type="button">📋 Copiar URL</button>
+            <button class="ghost" id="nfc-write-btn" type="button">📲 Escribir NFC (Android)</button>
+            <button class="ghost" id="nfc-sim-btn" type="button">⚡ Simular toque</button>
+          </div>
+          <div id="nfc-write-status" class="status-msg"></div>
+        </div>
+
+        <p class="note-hint" style="margin-top:12px;">Exporta o importa una copia local de prendas y outfits de este perfil.</p>
         <div class="actions">
           <button class="ghost" id="export-btn" type="button">⬇️ Exportar JSON</button>
           <label class="ghost" style="margin:0; display:inline-flex; align-items:center; gap:6px;">
@@ -758,6 +820,14 @@
       if (el && txt) { txt.textContent = msg; el.classList.add("show"); }
     }
 
+    function showNfcToast(msg) {
+      const t = document.getElementById("nfc-toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 4500);
+    }
+
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
     let THREE = null;
@@ -785,10 +855,10 @@
 
     const CATEGORIES = ["Top", "Bottom", "Calzado", "Calcetines", "Gorras", "Accesorios", "Extra"];
     const TAB_ORDER = ["outfit", "closet", "saved", "avatar"];
-    const PROFILE_KEY = "vibe_closet_active_profile_v25";
-    const APP_SIM_KEY = "vibe_closet_app_sim_v25";
-    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v25";
-    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v25";
+    const PROFILE_KEY = "vibe_closet_active_profile_v26";
+    const APP_SIM_KEY = "vibe_closet_app_sim_v26";
+    const NOTIF_TIME_KEY = "vibe_closet_notif_time_v26";
+    const NOTIF_LAST_SENT_KEY = "vibe_closet_notif_last_sent_v26";
 
     const MOTIVATIONAL_QUOTES = [
       "Hoy es un gran día para empezar con buena actitud y romperla en lo que hagas.",
@@ -831,9 +901,13 @@
     });
 
     const addItemModal = document.getElementById("add-item-modal");
-    function openAddItemModal() { addItemModal.classList.add("open"); }
+    function openAddItemModal(mode = "single") {
+      addItemModal.classList.add("open");
+      if (mode === "batch") document.getElementById("mode-batch-btn").click();
+      else document.getElementById("mode-single-btn").click();
+    }
     function closeAddItemModal() { addItemModal.classList.remove("open"); }
-    document.getElementById("fab-add-item-btn").addEventListener("click", openAddItemModal);
+    document.getElementById("fab-add-item-btn").addEventListener("click", () => openAddItemModal("single"));
     document.getElementById("close-add-item-btn").addEventListener("click", closeAddItemModal);
     addItemModal.addEventListener("click", (e) => { if (e.target === addItemModal) closeAddItemModal(); });
 
@@ -848,6 +922,95 @@
       document.getElementById("mode-single-btn").classList.remove("active-tool");
       document.getElementById("add-form").style.display = "none";
       document.getElementById("batch-upload-panel").style.display = "block";
+    });
+
+    // === NFC: Generador de URLs, escritura Web NFC (Android) y Deep Links ===
+    function getBaseAppUrl() {
+      return `${window.location.origin}${window.location.pathname}`;
+    }
+
+    function updateNfcUrlPreview() {
+      const sel = document.getElementById("nfc-action-select");
+      const preview = document.getElementById("nfc-url-preview");
+      if (!sel || !preview) return;
+      preview.textContent = `${getBaseAppUrl()}${sel.value}`;
+    }
+    document.getElementById("nfc-action-select").addEventListener("change", updateNfcUrlPreview);
+    updateNfcUrlPreview();
+
+    document.getElementById("nfc-copy-btn").addEventListener("click", async () => {
+      const url = document.getElementById("nfc-url-preview").textContent;
+      const st = document.getElementById("nfc-write-status");
+      try {
+        await navigator.clipboard.writeText(url);
+        st.textContent = "URL copiada ✅ Pégala en NFC Tools → Write → URL.";
+        st.className = "status-msg ok";
+      } catch {
+        st.textContent = "No se pudo copiar automático; mantén presionado el recuadro de arriba.";
+        st.className = "status-msg err";
+      }
+    });
+
+    document.getElementById("nfc-write-btn").addEventListener("click", async () => {
+      const url = document.getElementById("nfc-url-preview").textContent;
+      const st = document.getElementById("nfc-write-status");
+      if (!("NDEFReader" in window)) {
+        st.textContent = "Tu navegador no soporta escritura Web NFC (en iPhone usa la app NFC Tools con la URL de arriba).";
+        st.className = "status-msg err";
+        return;
+      }
+      try {
+        st.innerHTML = `<span class="spinner-inline"></span>Acerca tu etiqueta NFC al teléfono...`;
+        st.className = "status-msg";
+        const ndef = new NDEFReader();
+        await ndef.write({ records: [{ recordType: "url", data: url }] });
+        st.textContent = "Etiqueta NFC grabada correctamente ✅";
+        st.className = "status-msg ok";
+      } catch (err) {
+        st.textContent = "Error al escribir NFC: " + (err?.message || err);
+        st.className = "status-msg err";
+      }
+    });
+
+    async function applyDeepLinkQuery(queryStr) {
+      const params = new URLSearchParams(queryStr);
+      const reqProfile = params.get("profile");
+      const reqTab = params.get("tab");
+      const reqAction = params.get("action");
+      const triggered = [];
+
+      if (reqProfile && (reqProfile === "diego" || reqProfile === "natalia") && reqProfile !== activeProfile) {
+        activeProfile = reqProfile;
+        localStorage.setItem(PROFILE_KEY, activeProfile);
+        await loadProfileData();
+        triggered.push(`Perfil: ${reqProfile === "natalia" ? "Natalia" : "Diego"}`);
+      }
+
+      if (reqTab && TAB_ORDER.includes(reqTab)) {
+        switchTab(reqTab);
+        triggered.push(`Tab: ${reqTab}`);
+      }
+
+      if (reqAction === "add") {
+        openAddItemModal("single");
+        triggered.push("Abrir + Agregar prenda");
+      } else if (reqAction === "batch") {
+        openAddItemModal("batch");
+        triggered.push("Abrir Lote");
+      } else if (reqAction === "generate") {
+        switchTab("outfit");
+        generateOutfit();
+        triggered.push("Outfit generado");
+      }
+
+      if (triggered.length) {
+        showNfcToast(`🏷️ Atajo NFC ejecutado: ${triggered.join(" · ")}`);
+      }
+    }
+
+    document.getElementById("nfc-sim-btn").addEventListener("click", async () => {
+      const query = document.getElementById("nfc-action-select").value;
+      await applyDeepLinkQuery(query);
     });
 
     let lastTouchEndTime = 0;
@@ -865,7 +1028,7 @@
     });
 
     function getStorageKeys(profile) {
-      return { itemsKey: `vibe_closet_${profile}_items_v25`, savedKey: `vibe_closet_${profile}_saved_v25`, avatarKey: `vibe_closet_${profile}_avatar_v25` };
+      return { itemsKey: `vibe_closet_${profile}_items_v26`, savedKey: `vibe_closet_${profile}_saved_v26`, avatarKey: `vibe_closet_${profile}_avatar_v26` };
     }
     function createId() { return window.crypto?.randomUUID ? window.crypto.randomUUID() : "id_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9); }
     function escapeHtml(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
@@ -1302,7 +1465,7 @@
         items = (ir.data || []).map(r => ({ id: String(r.id), name: r.name, category: r.category, brand: r.brand || "", color: r.color || "Sin color", photo: r.photo_url || "" }));
         savedOutfits = (or.data || []).map(r => ({ id: String(r.id), occasion: r.occasion || "Cualquiera", date: r.created_at ? new Date(r.created_at).toLocaleDateString() : "", pieces: Array.isArray(r.pieces) ? r.pieces : [] }));
         if (sr?.data?.notify_time) { document.getElementById("notif-time").value = sr.data.notify_time; localStorage.setItem(`${NOTIF_TIME_KEY}_${target}`, sr.data.notify_time); }
-        saveLocalCache(target); if (items.length && !Object.keys(currentOutfit).length) generateOutfit(); document.getElementById("profile-sub").textContent = `Perfil: ${label} · v0.25`; renderAll();
+        saveLocalCache(target); if (items.length && !Object.keys(currentOutfit).length) generateOutfit(); document.getElementById("profile-sub").textContent = `Perfil: ${label} · v0.26`; renderAll();
       } catch { document.getElementById("profile-sub").textContent = `Perfil: ${label} · Error de red (toca ↻)`; }
     }
 
@@ -1370,14 +1533,25 @@
     ["filter-category", "filter-brand", "filter-color"].forEach(id => document.getElementById(id).addEventListener("input", renderCloset));
 
     function renderSaved() { const list = document.getElementById("saved-list"); document.getElementById("saved-count").textContent = savedOutfits.length; if (!savedOutfits.length) { list.innerHTML = `<div class="empty">Sin outfits guardados.</div>`; return; } list.innerHTML = savedOutfits.map(o => { const exp = expandedSavedIds.has(o.id), pieces = o.pieces || []; return `<div class="saved-card ${exp ? "expanded" : ""}"><div class="saved-header" onclick="toggleSavedExpand('${o.id}')"><div><strong>${escapeHtml(o.occasion)}</strong><span style="color:var(--muted);font-size:0.8rem;"> · ${escapeHtml(o.date)}</span><div style="margin-top:6px;">${pieces.map(p => `<span class="badge">${escapeHtml(p.category)}: ${escapeHtml(p.name)}</span> `).join("")}</div></div><span class="badge">${exp ? "▲" : "▼"}</span></div>${exp ? `<div class="saved-pieces-grid">${pieces.map(p => { const url = items.find(i => i.id === p.id)?.photo || p.photo || ""; return `<div class="saved-piece"><div class="badge">${escapeHtml(p.category)}</div>${url ? `<img src="${escapeHtml(url)}" onclick="openPhotoModalById('${p.id}')" />` : `<div class="placeholder-img">Sin foto</div>`}<div style="font-size:0.8rem;">${escapeHtml(p.name)}</div></div>`; }).join("")}</div>` : ""}<div class="actions"><button class="ghost" type="button" onclick="toggleSavedExpand('${o.id}')">${exp ? "Cerrar" : "Ver fotos"}</button><button class="ghost" type="button" onclick="editSavedOutfit('${o.id}')">✏️ Editar</button><button class="hold-delete-btn" type="button" data-hold-type="outfit" data-hold-id="${o.id}" data-hold-name="${escapeHtml(o.occasion)}"><span class="hold-fill"></span><span class="hold-label">Eliminar</span></button></div></div>`; }).join(""); bindHoldDeleteButtons(); }
-    document.getElementById("export-btn").addEventListener("click", () => { const b = new Blob([JSON.stringify({ app: "mi-closet-pwa", version: "0.25", profile: activeProfile, items, savedOutfits }, null, 2)], { type: "application/json" }); const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href = u; a.download = `closet-${activeProfile}.json`; a.click(); URL.revokeObjectURL(u); });
+    document.getElementById("export-btn").addEventListener("click", () => { const b = new Blob([JSON.stringify({ app: "mi-closet-pwa", version: "0.26", profile: activeProfile, items, savedOutfits }, null, 2)], { type: "application/json" }); const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href = u; a.download = `closet-${activeProfile}.json`; a.click(); URL.revokeObjectURL(u); });
     document.getElementById("import-file").addEventListener("change", async (e) => { const f = e.target.files?.[0]; if (!f) return; const d = JSON.parse(await f.text()); if (Array.isArray(d.items)) { items = d.items; savedOutfits = d.savedOutfits || []; saveLocalCache(); renderAll(); } e.target.value = ""; });
     function renderAll() { renderCloset(); renderSaved(); renderOutfit(); renderOutfitCanvas(); renderAvatar(); }
 
     if ("serviceWorker" in navigator) { window.addEventListener("load", async () => { try { const reg = await navigator.serviceWorker.register("./sw.js"); if (reg.waiting) { waitingWorker = reg.waiting; document.getElementById("update-banner").classList.add("show"); } reg.addEventListener("updatefound", () => { const nw = reg.installing; nw?.addEventListener("statechange", () => { if (nw.state === "installed" && navigator.serviceWorker.controller) { waitingWorker = nw; document.getElementById("update-banner").classList.add("show"); } }); }); } catch {} }); navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload()); }
 
-    try { applyAppModeClass(); setupInstallBanner(); init3DAvatar(); await loadProfileData(); scheduleDailyCheck(); }
-    catch (err) { showBootNotice(err?.message || String(err)); renderAll(); }
+    try {
+      applyAppModeClass();
+      setupInstallBanner();
+      init3DAvatar();
+      await loadProfileData();
+      scheduleDailyCheck();
+      if (window.location.search) {
+        await applyDeepLinkQuery(window.location.search);
+      }
+    } catch (err) {
+      showBootNotice(err?.message || String(err));
+      renderAll();
+    }
   </script>
 </body>
 </html>
